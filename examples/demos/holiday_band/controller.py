@@ -92,13 +92,18 @@ class StrokeController:
                 if self.released_stroke == i:
                     return up
             desired_force = (1.0 + 3.0 * stroke.accent) if self.kind == "piano" else 1.6 + 8.0 * stroke.accent
-            self.feedback = np.clip(self.feedback + dt * (force - desired_force), 0, 0.26)
+            gain = 1.0
+            if self.kind == "pluck":
+                # A pick loads a string by fractions of a newton before sliding free.
+                desired_force = 0.045 + 0.20 * stroke.accent
+                gain = 2.5
+            self.feedback = np.clip(self.feedback + dt * gain * (force - desired_force), 0, 0.26)
             if self.kind == "pluck" and phase > 0:
                 # Lift on the far side of the string before resetting for another pluck.
                 lift = self.releases[stroke.voice]
                 if phase < 0.065:
                     u = 0.5 - 0.5 * math.cos(math.pi * phase / 0.065)
-                    bottom = up + (minimum + travel * stroke.accent) * (down - up)
+                    bottom = up + max(0.0, minimum + travel * stroke.accent - self.feedback) * (down - up)
                     return (1 - u) * bottom + u * lift
                 u = 0.5 - 0.5 * math.cos(math.pi * (phase - 0.065) / 0.040)
                 return (1 - u) * lift + u * up
@@ -119,3 +124,28 @@ class StrokeController:
             u = 0.5 - 0.5 * math.cos(math.pi * u)
             return (1 - u) * up + u * end + 4 * u * (1 - u) * (mid - (up + end) / 2)
         return up
+
+
+class PedalController:
+    """Hold an ankle target through a phrase, relieving excess measured toe load."""
+
+    def __init__(self, names, windows, up=-0.50, down=-0.22):
+        self.up, self.down = up, down
+        self.names = list(names)
+        self.windows = windows
+        self.relief = 0.0
+
+    def command(self, t, force, dt):
+        if not (math.isfinite(t) and math.isfinite(force) and force >= 0 and math.isfinite(dt) and dt > 0):
+            raise ValueError("Expected finite time, nonnegative toe force and a positive timestep.")
+        travel = 0.0
+        for start, end in self.windows:
+            u = min((t - start) / 0.085, (end - t) / 0.080, 1.0)
+            if u > 0:
+                travel = 0.5 - 0.5 * math.cos(math.pi * u)
+                break
+        self.relief = float(np.clip(self.relief + dt * 0.06 * (force - 16), 0, 0.09)) if travel else 0.0
+        return np.array([self.up + travel * (self.down - self.up - self.relief)])
+
+    def to_dict(self):
+        return dict(kind="pedal", joints=self.names, windows_s=self.windows, up_rad=self.up, down_rad=self.down)

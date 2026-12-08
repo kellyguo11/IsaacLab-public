@@ -10,7 +10,21 @@ import math
 import newton
 import numpy as np
 import warp as wp
-from instruments import GOLD, GREEN, KICK_KH, KICK_RADIUS, WOOD, Voice, box, compliant, fixture, passive, pose
+from instruments import (
+    GOLD,
+    GREEN,
+    KICK_KH,
+    KICK_RADIUS,
+    PIANO_Y,
+    RED,
+    WOOD,
+    Voice,
+    box,
+    compliant,
+    fixture,
+    passive,
+    pose,
+)
 from resonance import Resonator
 
 # Offsets from the two front musicians. All stations use the same audience coordinate frame.
@@ -74,9 +88,35 @@ def grand_case(builder, mid):
     for x, y in ((0.42, mid - 0.55), (0.42, mid + 0.55), (2.05, mid + 0.37)):
         builder.add_shape_cone(-1, xform=pose(x, y, 0.42), radius=0.048, half_height=0.34, color=lacquer, cfg=passive())
         builder.add_shape_sphere(-1, xform=pose(x, y, 0.077), radius=0.043, color=GOLD, cfg=passive())
-    for y in (-0.045, 0, 0.045):
-        box(builder, -1, (0.55, mid + y, 0.085), (0.062, 0.014, 0.008), GOLD)
-    box(builder, -1, (0.62, mid, 0.43), (0.023, 0.068, 0.33), lacquer)
+    # A split pedal extension brings the middle and right pedals under the mounted G1's feet.
+    box(builder, -1, (0.19, PIANO_Y, 0.035), (0.019, 0.23, 0.014), lacquer)
+    beam(builder, (0.19, PIANO_Y, 0.04), (0.48, mid, 0.74), 0.017, lacquer)
+    box(builder, -1, (0.125, PIANO_Y + 0.193, 0.036), (0.060, 0.015, 0.007), GOLD)
+    pedals = []
+    for name, dy in (("sostenuto", 0.119), ("sustain", -0.119)):
+        pivot = (0.193, PIANO_Y + dy, 0.033)
+        body = builder.add_link(xform=pose(*pivot), label=name + "_lever")
+        core = newton.ModelBuilder.ShapeConfig(density=620, ke=1e5, kd=70, gap=0)
+        box(builder, body, (-0.052, 0, -0.002), (0.053, 0.042, 0.005), GOLD, core)
+        cfg = compliant(1.5e10)
+        shape = box(builder, body, (-0.052, 0, 0), (0.053, 0.042, 0.005), GOLD, cfg, name + "_tread")
+        joint = builder.add_joint_revolute(
+            -1,
+            body,
+            parent_xform=pose(*pivot),
+            axis=(0, -1, 0),
+            stiffness=4.2,
+            damping=0.12,
+            limit_lower=0.0,
+            limit_upper=0.16,
+            limit_ke=6000,
+            limit_kd=12,
+            armature=0.0008,
+            label=name + "_hinge",
+        )
+        builder.add_articulation([joint])
+        pedals.append(shape)
+    return pedals
 
 
 def beam(builder, a, b, radius, color):
@@ -195,9 +235,10 @@ def add_strings(builder, idx, station, pick):
         modes = Resonator(True, scale, density=tension / (2 * scale * frequency) ** 2, tension=tension, strike=0.22)
         body = builder.add_link(xform=pose(*at), label=f"{name}_{midi}")
         half = np.array([0.016, 0.0016, 0.0016])
-        cfg = newton.ModelBuilder.ShapeConfig(
-            density=float(modes.port_mass / (8 * np.prod(half))), ke=3e4, kd=12, gap=0.0
-        )
+        cfg = compliant(1.8e10)
+        cfg.ke, cfg.kd = 3e4, 12.0
+        cfg.sdf_target_voxel_size = 0.00045
+        cfg.density = float(modes.port_mass / (8 * np.prod(half)))
         shape = box(builder, body, (0, 0, 0), half.tolist(), (0.88, 0.79, 0.62), cfg)
         joint = builder.add_joint_prismatic(
             -1, body, parent_xform=pose(*at), axis=(0, 0, 1), armature=0.0, label=f"{name}_{midi}_motion"
@@ -222,7 +263,11 @@ def add_kick(builder, station):
     origin = (x, y, z)
     cfg = newton.ModelBuilder.ShapeConfig(density=670, ke=6e4, kd=70, gap=0.0)
     axle = builder.add_link(xform=pose(*origin), label="kick_pedal")
+    # A full-width rigid footboard carries the original G1 sole contact points.
     box(builder, axle, (0.071, 0, 0), (0.068, 0.036, 0.005), GOLD, cfg)
+    cover = compliant(1.5e10)
+    cover.density = 30
+    tread = box(builder, axle, (0.071, 0, 0.0008), (0.068, 0.017, 0.005), RED, cover)
     # The bumper sets maximum beater overtravel to about 6 mm past the head.
     box(builder, -1, (x + 0.116, y, 0.0049), (0.011, 0.030, 0.0049), GREEN, fixture())
     lateral = -0.078
@@ -251,7 +296,7 @@ def add_kick(builder, station):
     cx, cz, r = x + 0.373, z + 0.28, 0.218
     modes = Resonator(False, r, family="kick")
     head = builder.add_link(xform=pose(cx, y, cz), label="kick_head")
-    rot = wp.quat_from_axis_angle(wp.vec3(0, 1, 0), math.pi / 2)
+    rot = wp.quat_from_axis_angle(wp.vec3(0, 1, 0), -math.pi / 2)
     skin_cfg = compliant(1.8e10)
     skin_cfg.sdf_target_voxel_size = 0.003
     skin_cfg.density = float(modes.contact_mass / (math.pi * r * r * 0.016))
@@ -285,4 +330,4 @@ def add_kick(builder, station):
         cfg=fixture(),
         color=(0.085, 0.11, 0.12),
     )
-    return Voice("kick", (cx, y, cz), (cx + 0.16, y, cz), skin, tip, r, modes, "kick", 0)
+    return Voice("kick", (cx, y, cz), (cx + 0.16, y, cz), skin, tip, r, modes, "kick", 0), tread

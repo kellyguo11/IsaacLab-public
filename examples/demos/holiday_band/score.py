@@ -90,3 +90,19 @@ def accent(beat):
         min(bar, 15)
     ]
     return level * (1.0 if beat % 2 < 0.6 else 0.86)
+
+
+def pedal_phrases(bpm):
+    """Return start and release times for the left sostenuto and right damper pedal."""
+    beat = 60.0 / bpm
+
+    def time(b):
+        return 0.8 + b * beat
+
+    return [
+        [(time(b) - 0.034, time(b + 3.85)) for b in (8, 40)],
+        [
+            (time(b) - 0.055, time(b + end))
+            for b, end in ((4, 3.6), (12, 3.7), (28, 3.6), (44, 3.7), (56, 3.5), (60, 3.95))
+        ],
+    ]

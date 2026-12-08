@@ -126,7 +126,9 @@ def attacks(voices, forces, hz):
 
 def describe_touch(report, feedback, resolved, hz):
     """Associate raw sensor observations with measured attacks on each player's instrument."""
-    roles = ("piano", "drums_left", "drums_right", "kick")[: feedback.shape[1]]
+    roles = ("piano", "drums_left", "drums_right", "kick", "violin_1", "violin_2", "viola", "cello")[
+        : feedback.shape[1]
+    ]
     result = {role: {"strikes": 0, "with_resolved_touch": 0} for role in roles}
     for event in report["attacks"]:
         role = event.get("role")
@@ -248,3 +250,67 @@ def render(output, voices, forces, positions, hz, listener, parts, dampers, tran
     return dict(
         score=results, extra_attacks=len(hits) - len(used), audio_peak=float(peak), attacks=hits, dynamics=contrasts
     )
+
+
+def describe_pedals(active, latched, key_open, toe_force, hz):
+    """Measure hinge crossings, captured dampers and toe loads from the take."""
+    result = {}
+    for i, name in enumerate(("sostenuto", "sustain")):
+        crossings = np.flatnonzero(np.diff(np.r_[False, active[:, i], False]))
+        phrases = []
+        for start, end in crossings.reshape(-1, 2):
+            held = latched[start] if i == 0 else np.ones(key_open.shape[1], dtype=bool)
+            # Count time holding a released *played* key, even for all-damper sustain.
+            played = np.logical_or.accumulate(key_open[start:end], axis=0)
+            unkeyed = (held & played & ~key_open[start:end]).any(axis=1)
+            phrases.append(
+                dict(
+                    start_s=float(start / hz),
+                    end_s=float(end / hz),
+                    captured_midi=(np.flatnonzero(held) + 21).tolist() if i == 0 else [],
+                    seconds_holding_released_keys=float(unkeyed.sum() / hz),
+                    peak_toe_N=float(toe_force[start:end, i].max()),
+                )
+            )
+        result[name] = phrases
+    return result
+
+
+def pedal_comparison(output, voices, excitation, xyz, closed, key_open, phrases, listener, hz):
+    """Replay the same measured hammer loads through keyed-only and performed damper states."""
+    clips, entries = [], []
+    cursor = 0
+    for name in ("sostenuto", "sustain"):
+        eligible = [p for p in phrases[name] if p["seconds_holding_released_keys"] > 0.3]
+        if not eligible:
+            continue
+        phrase = eligible[0]
+        start = max(0, round((phrase["start_s"] - 0.18) * hz))
+        end = min(len(closed), round((phrase["end_s"] + 0.18) * hz))
+        sources = np.flatnonzero(np.any(np.abs(excitation[start:end, : closed.shape[1]]) > 1e-7, axis=0))
+        if not len(sources):
+            continue
+        pair = []
+        for dampers in (~key_open, closed):
+            mix = np.zeros(((end - start) * (RATE // hz), 2))
+            for i in sources:
+                dry = sound(voices[i], excitation[start:end, i], xyz[start:end, i], hz, dampers[start:end, i])
+                receive(mix, 0.32 * dry, voices[i].source, listener)
+            fade = min(RATE // 100, len(mix) // 2)
+            if fade:
+                mix[:fade] *= np.linspace(0, 1, fade)[:, None]
+                mix[-fade:] *= np.linspace(1, 0, fade)[:, None]
+            pair.append(mix)
+        entry = dict(pedal=name, concert_start_s=start / hz, concert_end_s=end / hz, clip_starts_s=[])
+        for mix in pair:
+            entry["clip_starts_s"].append(cursor / RATE)
+            gap = np.zeros((RATE // 3, 2))
+            clips.extend((mix, gap))
+            cursor += len(mix) + len(gap)
+        entries.append(entry)
+    path = output / "piano-pedals.wav"
+    if clips:
+        wavfile.write(path, RATE, np.concatenate(clips).astype(np.float32))
+    else:
+        path.unlink(missing_ok=True)
+    return entries

@@ -117,6 +117,11 @@ class ModalContacts:
             (1, 0, 2),
         )
         self.free = self.q.copy()
+        self.pedal_coords = [
+            builder.joint_q_start[builder.joint_label.index(name + "_hinge")] for name in ("sostenuto", "sustain")
+        ]
+        self.pedal_down = np.zeros(2, dtype=bool)
+        self.latched = np.zeros(self.num_dampers, dtype=bool)
 
     def displacement(self):
         return np.einsum("ij,ij->i", self.drive, self.q)
@@ -130,7 +135,15 @@ class ModalContacts:
         torque = np.where(compression > 0, np.maximum(0, 0.085 * compression + 0.00032 * speed), 0)
         self.efforts[self.jack_dofs] = torque
         self.efforts[self.key_dofs] = -slope * torque
-        self.closed = joint_q[self.damper_coords[: self.num_dampers]] < 0.006
+        self.key_open = joint_q[self.damper_coords[: self.num_dampers]] >= 0.006
+        # Lost motion at the rod and a small release clearance avoid contact chatter.
+        down = joint_q[self.pedal_coords] >= np.where(self.pedal_down, 0.053, 0.075)
+        if down[0] and not self.pedal_down[0]:
+            self.latched[:] = self.key_open
+        if not down[0]:
+            self.latched.fill(False)
+        self.pedal_down = down
+        self.closed = ~(self.key_open | self.latched | down[1])
         for name, opened, closed in zip(self.coeff_names, self.open_coeff, self.closed_coeff, strict=True):
             getattr(self, name)[: self.num_dampers] = np.where(self.closed[:, None], closed, opened)
         self.free = self.qq * self.q + self.qv * self.v

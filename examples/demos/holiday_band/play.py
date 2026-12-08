@@ -34,7 +34,8 @@ from newton.sensors import SensorContact, SensorTactile
 from players import MALLET_KH, PAD_KH, REVISION, TAXEL_WIDTH, add_robot
 from resonance import PHYSICS_HZ as HZ
 from resonance import ModalContacts
-from score import KICK, SNARE, arrangement
+from score import KICK, SNARE, arrangement, pedal_phrases
+from tactile import instrument_skins, pick_skins, sole_skins
 
 from isaaclab.app import add_launcher_args, launch_simulation
 from isaaclab.sim import SimulationCfg, SimulationContext
@@ -68,13 +69,15 @@ def perform(args):
         builder = mgr.builder
         builder.rigid_gap = 0.001
         drum_y = PIANO_Y - args.spacing
-        hands = add_robot(builder, directory, True, PIANO_Y) + add_robot(builder, directory, False, drum_y)
+        piano_hand, sostenuto_foot, sustain_foot = add_robot(builder, directory, True, PIANO_Y)
+        hands = [piano_hand, *add_robot(builder, directory, False, drum_y)]
         stations = quartet_stations(PIANO_Y, drum_y)
         for role, station in zip(QUARTET, stations, strict=True):
             hands += add_robot(builder, directory, True, station, role=role)
+        hands += [sostenuto_foot, sustain_foot]
         first_instrument_joint = builder.joint_count
         voices, keys = add_piano(builder)
-        grand_case(builder, PIANO_Y - 0.27 - 0.5 * KEY_PITCH)
+        piano_treads = grand_case(builder, PIANO_Y - 0.27 - 0.5 * KEY_PITCH)
         for name, x, dy, z, r, hand, family in (
             ("snare", 0.337, 0.147, 0.872, 0.135, 1, "snare"),
             ("rack_tom", 0.390, 0.415, 0.895, 0.108, 1, "drum"),
@@ -83,11 +86,13 @@ def perform(args):
             ("ride", 0.479, -0.445, 0.936, 0.148, 2, "ride"),
         ):
             voices.append(add_drum(builder, name, (x, drum_y + dy, z), r, hands[hand].tip, family))
-        voices.append(add_kick(builder, drum_y))
+        kick, kick_tread = add_kick(builder, drum_y)
+        voices.append(kick)
         for idx, station in enumerate(stations):
             voices += add_strings(builder, idx, station, hands[4 + idx].tip)
         dress_stage(builder, drum_y)
-        for hand, part in zip(hands, parts, strict=True):
+        phrases = pedal_phrases(args.bpm) if args.pedals == "score" else [[], []]
+        for hand, part in zip(hands, [*parts, *phrases], strict=True):
             up = hand.prepare(part, voices)
             for idx, q in zip(hand.joints, up, strict=True):
                 builder.joint_q[idx] = builder.joint_target_q[idx] = float(q)
@@ -138,7 +143,7 @@ def perform(args):
             counterpart_shapes=[voices[KICK].receiver],
             max_depth=0.016,
         )
-        cores = {hand.tip: hand.core for hand in hands[1:3]}
+        cores = {hand.tip: hand.core for hand in [*hands[1:3], *hands[4:8]]}
         impacts = SensorContact(
             backend.model,
             sensing_shapes=[v.receiver for v in voices],
@@ -149,11 +154,12 @@ def perform(args):
         cols = np.array(
             [impacts.counterpart_indices[row].index(v.exciter) for row, v in zip(rows, voices, strict=True)]
         )
-        core_rows = rows[SNARE:KICK]
+        core_voices = np.array([i for i, voice in enumerate(voices) if voice.exciter in cores])
+        core_rows = rows[core_voices]
         core_cols = np.array(
             [
                 impacts.counterpart_indices[row].index(cores[voice.exciter])
-                for row, voice in zip(core_rows, voices[SNARE:KICK], strict=True)
+                for row, voice in zip(core_rows, (voices[i] for i in core_voices), strict=True)
             ]
         )
         target = backend.control.joint_target_q.numpy()
@@ -169,8 +175,15 @@ def perform(args):
         kick_touch = np.zeros((ticks, 25), np.float32)
         kick_status = np.zeros((ticks, 25), np.int32)
         kick_force = np.zeros(ticks)
-        last_force = np.zeros(4)
-        interval_peak = np.zeros(4)
+        witnesses = instrument_skins(backend, hands, keys, voices, KICK, [*piano_treads, kick_tread], ticks)
+        picks = pick_skins(backend, [h.tip for h in hands[4:8]], [v.receiver for v in voices[KICK + 1 :]], ticks)
+        soles = sole_skins(
+            backend, [h.tip for h in (sostenuto_foot, sustain_foot, hands[3])], [*piano_treads, kick_tread], ticks
+        )
+        last_force = np.zeros(len(hands))
+        interval_peak = np.zeros(len(hands))
+        pedal_active = np.zeros((ticks, 2), dtype=bool)
+        sostenuto_latch = np.zeros((ticks, 69), dtype=bool)
         measured_axes = np.array([v.axis for v in voices])
         status = np.zeros(touch.shape, dtype=np.int32)
         commands, measured, action_state = [], [], []
@@ -193,22 +206,40 @@ def perform(args):
         modal = ModalContacts(backend, voices, builder)
         state = backend.state_0.joint_q.numpy()
         dampers = np.zeros((ticks, modal.num_dampers), dtype=bool)
+        key_open = np.zeros_like(dampers)
         port_q = state[modal.coords]
         joint_qd = backend.state_0.joint_qd.numpy()
         port_v = joint_qd[modal.dofs]
         max_modal_error = np.zeros(len(voices))
+        player_surfaces = [
+            (touch, feedback_force, (3, 3)),
+            (drum_touch[:, 0], drum_force[:, 0], (5, 5)),
+            (drum_touch[:, 1], drum_force[:, 1], (5, 5)),
+            (kick_touch, kick_force, (5, 5)),
+        ]
+        player_surfaces += [(picks.depth[:, i], picks.force[:, i], (6, 12)) for i in range(4)]
+        player_surfaces += [(soles.depth[:, i], soles.force[:, i], (5, 5)) for i in range(3)]
+        instrument_surfaces = [
+            (witnesses["key"], [v.name for v in voices[:SNARE]]),
+            (witnesses["kit"], [v.name for v in voices[SNARE : SNARE + 3]]),
+            (witnesses["kick_head"], [voices[KICK].name]),
+            (witnesses["string"], [v.name for v in voices[KICK + 1 :]]),
+            (witnesses["tread"], ["Sostenuto tread", "Sustain tread", "Kick tread"]),
+            *((witnesses[v.name], [v.name]) for v in voices[SNARE + 3 : KICK]),
+        ]
         for step in range(ticks):
             if not sim.is_running():
                 break
             if step % (HZ // CONTROL_HZ) == 0:
                 for i, hand in enumerate(hands):
-                    target[hand.joints] = hand.controller.command(
-                        step / HZ, last_force[i] if i < 4 else 0, 1 / CONTROL_HZ
-                    )
+                    target[hand.joints] = hand.controller.command(step / HZ, last_force[i], 1 / CONTROL_HZ)
                 interval_peak.fill(0)
                 backend.control.joint_target_q.assign(target)
             modal.before_step(port_q, port_v, state, joint_qd)
             dampers[step] = modal.closed
+            key_open[step] = modal.key_open
+            pedal_active[step] = modal.pedal_down
+            sostenuto_latch[step] = modal.latched
             sim.step(render=(step + 1) % (HZ // 30) == 0)
             skin.update(backend.state_0)
             touch[step] = skin.deformation.numpy()[0]
@@ -226,7 +257,13 @@ def perform(args):
             kick_status[step] = beater_skin.status.numpy()[0]
             mask = kick_status[step] & int(SensorTactile.Status.HIT | SensorTactile.Status.DEPTH_LIMIT) != 0
             kick_force[step] = KICK_KH * pitch**2 * kick_touch[step, mask].sum()
-            interval_peak = np.maximum(interval_peak, [index_force, *drum_force[step], kick_force[step]])
+            for bank in witnesses.values():
+                bank.read(backend.state_0, step)
+            pick_force = picks.read(backend.state_0, step)
+            toe_force = soles.read(backend.state_0, step)
+            interval_peak = np.maximum(
+                interval_peak, [index_force, *drum_force[step], kick_force[step], *pick_force, *toe_force[:2]]
+            )
             last_force = interval_peak.copy()
             digit.update(backend.state_0, backend.contacts, observables=mgr.get_solver_observables())
             normal_force[step] = digit.force_matrix.numpy()[0, :, 2].sum()
@@ -235,26 +272,35 @@ def perform(args):
             xyz = impacts.position_matrix.numpy()
             vertical = matrix[rows, cols, measured_axes]
             positions[step] = xyz[rows, cols]
-            # Felt and wooden core share one mallet. Combine their loads at the center of pressure.
-            outer = np.abs(vertical[SNARE:KICK])
+            # Each tool carries a sensing skin over a rigid core. Both transmit load to the playing surface.
+            outer = np.abs(vertical[core_voices])
             core = matrix[core_rows, core_cols, 2]
             weight = np.abs(core) / np.maximum(outer + np.abs(core), 1e-12)
-            positions[step, SNARE:KICK] += weight[:, None] * (xyz[core_rows, core_cols] - positions[step, SNARE:KICK])
-            vertical[SNARE:KICK] += core
+            positions[step, core_voices] += weight[:, None] * (xyz[core_rows, core_cols] - positions[step, core_voices])
+            vertical[core_voices] += core
             forces[step] = vertical
             if film and step % (HZ // 30) == 0:
+                window = slice(max(0, step - HZ // 4 + 1), step + 1)
+                panels = []
+                for depth, load, shape in player_surfaces:
+                    peak = window.start + np.argmax(load[window])
+                    panels.append((depth[peak].reshape(shape), float(load[peak])))
+                witnesses_in_shot = []
+                for bank, group in instrument_surfaces:
+                    time_index, channel = np.unravel_index(np.argmax(bank.force[window]), bank.force[window].shape)
+                    row = window.start + time_index
+                    witnesses_in_shot.append((group[channel], bank.depth[row, channel], bank.force[row, channel]))
                 film.frame(
                     sim,
                     step / HZ,
                     60 / args.bpm,
                     drum_y,
-                    np.column_stack(
-                        (
-                            feedback_force[max(0, step - 300) : step + 1],
-                            drum_force[max(0, step - 300) : step + 1],
-                            kick_force[max(0, step - 300) : step + 1],
-                        )
-                    ).max(axis=0),
+                    panels,
+                    modal.pedal_down,
+                    modal.latched,
+                    modal.closed,
+                    state[modal.pedal_coords],
+                    witnesses_in_shot,
                 )
             commands.append(target[joint_ids].copy())
             state = backend.state_0.joint_q.numpy()
@@ -271,11 +317,28 @@ def perform(args):
         if n == 0:
             raise RuntimeError("The simulation stopped before the first physics step.")
         forces, positions, touch, status = forces[:n], positions[:n], touch[:n], status[:n]
-        if not all(np.isfinite(a).all() for a in (forces, positions, touch, normal_force, action_state, measured)):
+        if not all(
+            np.isfinite(a).all()
+            for a in (
+                forces,
+                positions,
+                touch,
+                normal_force,
+                action_state,
+                measured,
+                *(bank.force[:n] for bank in [*witnesses.values(), picks, soles]),
+            )
+        ):
             raise RuntimeError("Non-finite simulated state or sensor output.")
         np.savez_compressed(
             args.output / "telemetry.npz",
             dt=1 / HZ,
+            **{k: v for name, bank in witnesses.items() for k, v in bank.telemetry(name, n).items()},
+            **picks.telemetry("pick", n),
+            **soles.telemetry("sole", n),
+            pedal_down=pedal_active[:n],
+            key_damper_lift=key_open[:n],
+            sostenuto_latched=sostenuto_latch[:n],
             force_N=forces,
             modal_excitation_N=transmitted[:n],
             surface_m_s=surface_velocity[:n],
@@ -299,14 +362,24 @@ def perform(args):
             voices=[v.name for v in voices],
         )
         plan = dict(
-            version=2,
+            version=3,
             control_hz=CONTROL_HZ,
             duration_s=duration,
             asset_revision=REVISION,
             hands={
                 role: hand.controller.to_dict()
                 for role, hand in zip(
-                    ("piano_right", "drums_left", "drums_right", "drums_foot", *QUARTET), hands, strict=True
+                    (
+                        "piano_right",
+                        "drums_left",
+                        "drums_right",
+                        "drums_foot",
+                        *QUARTET,
+                        "piano_sostenuto",
+                        "piano_sustain",
+                    ),
+                    hands,
+                    strict=True,
                 )
             },
             setup_rad={
@@ -318,7 +391,7 @@ def perform(args):
             drum_fixture_y_m=drum_y,
         )
         (args.output / "controller.json").write_text(json.dumps(plan, indent=2) + "\n")
-        from acoustics import describe_touch, render
+        from acoustics import describe_pedals, describe_touch, pedal_comparison, render
 
         report = render(
             args.output,
@@ -335,16 +408,59 @@ def perform(args):
         resolved = int(SensorTactile.Status.HIT)
         describe_touch(
             report,
-            np.column_stack((feedback_force[:n], drum_force[:n], kick_force[:n])),
+            np.column_stack((feedback_force[:n], drum_force[:n], kick_force[:n], picks.force[:n])),
             np.column_stack(
                 (
                     (status == resolved).any(axis=1),
                     (drum_status[:n] == resolved).any(axis=2),
                     (kick_status[:n] == resolved).any(axis=1),
+                    (picks.status[:n] == resolved).any(axis=2),
                 )
             ),
             HZ,
         )
+        report["piano_pedals"] = describe_pedals(
+            pedal_active[:n], sostenuto_latch[:n], key_open[:n], soles.force[:n], HZ
+        )
+        report["pedal_listening_pairs"] = pedal_comparison(
+            args.output,
+            voices,
+            transmitted[:n],
+            positions,
+            dampers[:n],
+            key_open[:n],
+            report["piano_pedals"],
+            args.listener,
+            HZ,
+        )
+        report["newton_taxels"] = {
+            name: dict(
+                count=int(bank.depth.shape[2]),
+                peak_estimated_N=float(bank.force[:n, i].max()),
+                resolved_steps=int((bank.status[:n, i] == resolved).any(axis=1).sum()),
+                depth_limited=int(np.count_nonzero(bank.status[:n, i] & int(SensorTactile.Status.DEPTH_LIMIT))),
+            )
+            for bank, names in ((picks, QUARTET), (soles, ("sostenuto_toe", "sustain_toe", "drum_toe")))
+            for i, name in enumerate(names)
+        }
+        for bank, names in instrument_surfaces:
+            for i, name in enumerate(names):
+                for event in report["attacks"]:
+                    if event["voice"] == name:
+                        at = round(event["time_s"] * HZ)
+                        win = slice(max(0, at - round(0.08 * HZ)), min(n, at + round(0.07 * HZ)))
+                        status_window = bank.status[win, i]
+                        event["instrument_resolved_touch"] = bool(np.any(status_window == resolved))
+                        event["instrument_depth_um"] = float(1e6 * bank.depth[win, i].max())
+        report["instrument_skins"] = {
+            name: dict(
+                arrays=bank.force.shape[1],
+                taxels_per_array=bank.depth.shape[-1],
+                resolved_steps_per_surface=(bank.status[:n] == resolved).any(axis=2).sum(axis=0).tolist(),
+                max_deformation_um=(1e6 * bank.depth[:n].max(axis=(0, 2))).tolist(),
+            )
+            for name, bank in witnesses.items()
+        }
         if film:
             film.close()
             film.finish()
@@ -377,6 +493,12 @@ if __name__ == "__main__":
     parser.add_argument("--robot-dir", type=Path, help="Local MuJoCo Menagerie unitree_g1 directory.")
     parser.add_argument("--output", type=Path, default=Path("logs/holiday-band"))
     parser.add_argument("--movie", action="store_true", help="Record a synchronized MP4 with the video extra.")
+    parser.add_argument(
+        "--pedals",
+        choices=("score", "up"),
+        default="score",
+        help="Play the scored piano pedals or keep both feet raised.",
+    )
     parser.add_argument("--bpm", type=float, default=112.0)
     parser.add_argument("--spacing", type=float, default=1.65, help="Distance between the pelvis fixtures in meters.")
     parser.add_argument("--listener", type=float, nargs=3, default=(2.3, 0, 1.3), metavar=("X", "Y", "Z"))

@@ -9,14 +9,17 @@ import mujoco
 import newton
 import numpy as np
 import warp as wp
-from controller import StrokeController
+from controller import PedalController, StrokeController
 from instruments import (
     GOLD,
     MALLET_OFFSET,
     MALLET_RADIUS,
     PAD_HALF,
     PAD_OFFSET,
+    PICK_KH,
+    PICK_RADIUS,
     RED,
+    SOLE_KH,
     WOOD,
     box,
     compliant,
@@ -70,11 +73,21 @@ def add_robot(builder, directory, pianist, base_y, role=None):
                 color=GOLD,
                 cfg=newton.ModelBuilder.ShapeConfig(density=1090, gap=0.0),
             )
+            core = robot.add_shape_sphere(
+                body,
+                xform=pose(*pick_offset),
+                radius=PICK_RADIUS - 0.0005,
+                color=WOOD,
+                cfg=newton.ModelBuilder.ShapeConfig(density=1050, ke=3e4, kd=12, gap=0),
+            )
+            skin = compliant(PICK_KH)
+            skin.density = 260
+            skin.sdf_target_voxel_size = 0.00040
             tip = robot.add_shape_sphere(
                 body,
                 xform=pose(*pick_offset),
-                radius=0.0034,
-                cfg=newton.ModelBuilder.ShapeConfig(density=1050, ke=3e4, kd=12, gap=0.0),
+                radius=PICK_RADIUS,
+                cfg=skin,
                 color=GOLD,
                 label="finger_pick",
             )
@@ -124,18 +137,31 @@ def add_robot(builder, directory, pianist, base_y, role=None):
         if pluck:
             hand.offset = np.asarray(pick_offset)
             hand.clearance, hand.stroke_height, hand.lift = 0.0034, -0.007, 0.022
-        if role == "drums":
+        if role == "drums" or pluck:
             hand.core = start_shape + core
         hand.tip = start_shape + tip
         hand.joints = np.array([len(builder.joint_q) + offsets[name] for name in hand.names])
         hands.append(hand)
-    if role == "drums":
-        for axis, q in (("right_hip_pitch_joint", -0.34), ("right_knee_joint", 0.68)):
+    pedal_feet = {"piano": ("left", "right"), "drums": ("right",)}
+    for side in pedal_feet.get(role, ()):
+        for axis, q in ((side + "_hip_pitch_joint", -0.34), (side + "_knee_joint", 0.68)):
             robot.joint_q[offsets[axis]] = robot.joint_target_q[offsets[axis]] = q
-        name = "right_ankle_pitch_joint"
+        name = side + "_ankle_pitch_joint"
         robot.joint_q[offsets[name]] = robot.joint_target_q[offsets[name]] = -0.52
         robot.joint_effort_limit[offsets[name]] = 9.0
         foot = Foot()
+        foot.role = role
+        distal = side + "_ankle_roll_link"
+        ankle = next(i for i, label in enumerate(robot.body_label) if label.rsplit("/", 1)[-1] == distal)
+        foot.tip = start_shape + box(
+            robot,
+            ankle,
+            (0.113, 0, -0.033 if role == "drums" else -0.036),
+            (0.011, 0.012, 0.004),
+            RED,
+            compliant(SOLE_KH),
+            side + "_toe_pad",
+        )
         foot.names = [name]
         foot.joints = np.array([len(builder.joint_q) + offsets[name]])
         hands.append(foot)
@@ -221,6 +247,9 @@ class Foot:
     role = "drums"
 
     def prepare(self, part, voices):
+        if self.role == "piano":
+            self.controller = PedalController(self.names, part)
+            return np.array([self.controller.up])
         up = np.array([-0.395])
         self.controller = StrokeController(
             self.names,

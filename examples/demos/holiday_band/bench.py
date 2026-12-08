@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-from controller import StrokeController
+from controller import PedalController, StrokeController
 
 # Unitree G1 arm7 SDK ordering, shared by the physical LowState and LowCmd messages.
 ARM_AXES = ("shoulder_pitch", "shoulder_roll", "shoulder_yaw", "elbow", "wrist_roll", "wrist_pitch", "wrist_yaw")
@@ -22,6 +22,7 @@ MOTOR_SLOTS = {
 
 
 MOTOR_SLOTS["right_ankle_pitch_joint"] = 10
+MOTOR_SLOTS["left_ankle_pitch_joint"] = 4
 ROLES = ("piano", "drums", "violin_1", "violin_2", "viola", "cello")
 
 
@@ -34,7 +35,13 @@ class G1ArmPlayer:
         self.role = role
         self.dt = 1 / plan["control_hz"]
         self.hands = [
-            StrokeController.from_dict(v) for k, v in plan["hands"].items() if k == role or k.startswith(role + "_")
+            (
+                PedalController(v["joints"], v["windows_s"], v["up_rad"], v["down_rad"])
+                if v.get("kind") == "pedal"
+                else StrokeController.from_dict(v)
+            )
+            for k, v in plan["hands"].items()
+            if k == role or k.startswith(role + "_")
         ]
         self.slots = [MOTOR_SLOTS[name] for hand in self.hands for name in hand.names]
         self.joints = [name for hand in self.hands for name in hand.names]
@@ -73,11 +80,18 @@ def verify_take(directory):
         forces = data["index_feedback_force_N"]
         data_mallets = data["mallet_feedback_N"]
         beater = data["beater_feedback_N"]
+        extended = plan["version"] >= 3
+        if extended:
+            picks, soles = data["pick_feedback_N"], data["sole_feedback_N"]
         for tick, recorded in enumerate(expected):
             previous = slice(max(0, (tick - 1) * stride), tick * stride)
             piano = float(forces[previous].max()) if tick else 0.0
             mallets = data_mallets[previous].max(axis=0) if tick else [0.0, 0.0]
             inputs = (piano, [*mallets, float(beater[previous].max()) if tick else 0.0], 0.0, 0.0, 0.0, 0.0)
+            if extended:
+                foot = soles[previous].max(axis=0) if tick else np.zeros(3)
+                string = picks[previous].max(axis=0) if tick else np.zeros(4)
+                inputs = ([piano, *foot[:2]], inputs[1], *string)
             targets = [p.step(tick, f) for p, f in zip(players, inputs, strict=True)]
             replay = [cmd[slot] for player, cmd in zip(players, targets, strict=True) for slot in player.slots]
             np.testing.assert_allclose(replay, recorded, atol=2e-6, rtol=0, err_msg=f"Control tick {tick}")
