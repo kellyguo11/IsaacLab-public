@@ -27,12 +27,15 @@ from scipy.spatial.transform import Rotation
 
 ARM_JOINTS = ("shoulder_pitch", "shoulder_roll", "shoulder_yaw", "elbow", "wrist_roll", "wrist_pitch", "wrist_yaw")
 PAD_KH = 2.4e7
+MALLET_KH = 2.4e7
 TAXEL_WIDTH = 0.004
 REVISION = "a03e87bf13502b0b48ebbf2808928fd96ebf9cf3"
 
 
-def add_robot(builder, directory, pianist, base_y):
+def add_robot(builder, directory, pianist, base_y, role=None):
     """Import the manufacturer's link inertias, joint limits, actuator force limits and geometry."""
+    role = role or ("piano" if pianist else "drums")
+    pluck = role not in ("piano", "drums")
     source = directory / ("g1_with_hands.xml" if pianist else "g1.xml")
     robot = newton.ModelBuilder()
     robot.rigid_gap = 0.001
@@ -53,7 +56,29 @@ def add_robot(builder, directory, pianist, base_y):
     for side in roles:
         distal = f"{side}_hand_index_1_link" if pianist else f"{side}_wrist_yaw_link"
         body = next(i for i, name in enumerate(robot.body_label) if name.rsplit("/", 1)[-1] == distal)
-        if pianist:
+        if pluck:
+            pick_offset = (0.063, 0, -0.041)
+            delta = np.asarray(pick_offset) - PAD_OFFSET
+            robot.add_shape_capsule(
+                body,
+                xform=wp.transform(
+                    wp.vec3(*((np.asarray(PAD_OFFSET) + pick_offset) / 2)),
+                    wp.quat_between_vectors(wp.vec3(0, 0, 1), wp.vec3(*(delta / np.linalg.norm(delta)))),
+                ),
+                radius=0.0016,
+                half_height=float(np.linalg.norm(delta) / 2),
+                color=GOLD,
+                cfg=newton.ModelBuilder.ShapeConfig(density=1090, gap=0.0),
+            )
+            tip = robot.add_shape_sphere(
+                body,
+                xform=pose(*pick_offset),
+                radius=0.0034,
+                cfg=newton.ModelBuilder.ShapeConfig(density=1050, ke=3e4, kd=12, gap=0.0),
+                color=GOLD,
+                label="finger_pick",
+            )
+        elif pianist:
             tip = robot.add_shape_box(
                 body,
                 xform=wp.transform(wp.vec3(*PAD_OFFSET), wp.quat_from_axis_angle(wp.vec3(0, 1, 0), -0.42)),
@@ -77,23 +102,50 @@ def add_robot(builder, directory, pianist, base_y):
                 cfg=newton.ModelBuilder.ShapeConfig(density=590, gap=0.0),
                 color=WOOD,
             )
+            core = robot.add_shape_sphere(
+                body,
+                xform=pose(*MALLET_OFFSET),
+                radius=0.0115,
+                color=WOOD,
+                cfg=newton.ModelBuilder.ShapeConfig(density=270, ke=1e5, kd=75, gap=0),
+                label=side + "_mallet_core",
+            )
             tip = robot.add_shape_sphere(
                 body,
                 xform=pose(*MALLET_OFFSET),
                 radius=MALLET_RADIUS,
                 color=GOLD,
-                cfg=newton.ModelBuilder.ShapeConfig(density=500, ke=6e4, kd=40, gap=0.0),
+                cfg=compliant(MALLET_KH),
+                label=side + "_tactile_mallet",
             )
         hand = Hand(source, side, distal, pianist, base_y)
+        hand.role = role
+        hand.pluck = pluck
+        if pluck:
+            hand.offset = np.asarray(pick_offset)
+            hand.clearance, hand.stroke_height, hand.lift = 0.0034, -0.007, 0.022
+        if role == "drums":
+            hand.core = start_shape + core
         hand.tip = start_shape + tip
         hand.joints = np.array([len(builder.joint_q) + offsets[name] for name in hand.names])
         hands.append(hand)
-    builder.add_builder(robot, xform=pose(0, base_y, 0), label_prefix="piano" if pianist else "percussion")
+    if role == "drums":
+        for axis, q in (("right_hip_pitch_joint", -0.34), ("right_knee_joint", 0.68)):
+            robot.joint_q[offsets[axis]] = robot.joint_target_q[offsets[axis]] = q
+        name = "right_ankle_pitch_joint"
+        robot.joint_q[offsets[name]] = robot.joint_target_q[offsets[name]] = -0.52
+        robot.joint_effort_limit[offsets[name]] = 9.0
+        foot = Foot()
+        foot.names = [name]
+        foot.joints = np.array([len(builder.joint_q) + offsets[name]])
+        hands.append(foot)
+    builder.add_builder(robot, xform=pose(0, base_y, 0), label_prefix=role)
     return hands
 
 
 class Hand:
     def __init__(self, source, side, distal, piano, base_y):
+        self.side = side
         self.piano = piano
         self.base_y = base_y
         self.names = [f"{side}_{joint}_joint" for joint in ARM_JOINTS]
@@ -120,16 +172,28 @@ class Hand:
 
         solved = least_squares(error, seed, bounds=self.limits, max_nfev=120, ftol=1e-10)
         if np.linalg.norm(error(solved.x)[:3]) > 0.0015:
+            solved = least_squares(
+                error, np.array([0.05, 0, 0, 1, 0, 0, 0]), bounds=self.limits, max_nfev=180, ftol=1e-10
+            )
+        if np.linalg.norm(error(solved.x)[:3]) > 0.0015:
             raise ValueError(f"G1 cannot reach the playing position {xyz} within 1.5 mm")
         return solved.x
 
     def prepare(self, part, voices):
         poses = {}
+        releases = {}
+        preparations = {}
         seed = np.array([0.05, -0.1 if self.piano else 0.0, 0.0, 1.0, 0.0, 0.0, 0.0])
         for voice in sorted({s.voice for s in part}):
             target = np.array(voices[voice].target) - [0, self.base_y, -self.clearance]
-            up = self.inverse(target + [0, 0, self.lift], seed)
-            down = self.inverse(target + [0, 0, self.stroke_height], up)
+            up = self.inverse(target + [0, -0.006 if self.pluck else 0, self.lift], seed)
+            relief = {"snare": 0.002, "rack_tom": 0.006, "floor_tom": 0.004, "ride": 0.007, "hi_hat": 0.001}
+            height = self.stroke_height + relief.get(voices[voice].name, 0.0)
+            down = self.inverse(target + [0, 0.005 if self.pluck else 0, height], up)
+            if not self.pluck:
+                preparations[voice] = self.inverse(target + [0, 0, self.lift + (0.012 if self.piano else 0.018)], up)
+            if self.pluck:
+                releases[voice] = self.inverse(target + [0, 0.009, self.lift], down)
             poses[voice] = (up, down)
             seed = up
         transfers = {}
@@ -140,5 +204,31 @@ class Hand:
             middle = (np.array(voices[key[0]].target) + voices[key[1]].target) / 2
             middle += [0, -self.base_y, self.clearance + self.lift + 0.012]
             transfers[key] = self.inverse(middle, poses[key[0]][0])
-        self.controller = StrokeController(self.names, part, poses, transfers, advance_s=0.055 if self.piano else 0.007)
-        return poses[part[0].voice][0]
+        self.controller = StrokeController(
+            self.names,
+            part,
+            poses,
+            transfers,
+            advance_s=-0.015 if self.pluck else 0.011 if self.piano else -0.013 if self.side == "left" else 0.015,
+            kind="pluck" if self.pluck else self.role,
+            releases=releases,
+            preparations=preparations,
+        )
+        return self.controller.ready(part[0])
+
+
+class Foot:
+    role = "drums"
+
+    def prepare(self, part, voices):
+        up = np.array([-0.395])
+        self.controller = StrokeController(
+            self.names,
+            part,
+            {part[0].voice: (up, np.array([0.20]))},
+            {},
+            -0.036,
+            "kick",
+            preparations={part[0].voice: np.array([-0.55])},
+        )
+        return up

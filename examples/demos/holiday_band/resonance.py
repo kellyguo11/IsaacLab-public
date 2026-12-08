@@ -18,19 +18,32 @@ MEMBRANE_TENSION = 730.0
 PHYSICS_HZ = 1200
 
 
+def transition(frequency, decay, mass, rate):
+    """Exact displacement/velocity map under constant force for one sample."""
+    w2 = (2 * math.pi * frequency) ** 2
+    wd = np.sqrt(w2 - decay**2)
+    pole = np.exp(-decay / rate)
+    b = pole * np.sin(wd / rate) / wd
+    a = pole * np.cos(wd / rate) + decay * b
+    return a, b, -w2 * b, a - 2 * decay * b, (1 - a) / (w2 * mass), b / mass
+
+
 class Resonator:
-    def __init__(self, string, size):
+    def __init__(
+        self, string, size, density=WIRE_DENSITY, tension=WIRE_TENSION, family="grand", strike=STRIKE_FRACTION
+    ):
         self.string = string
         if string:
             n = np.arange(1, 15)
-            self.frequency = n * math.sqrt(WIRE_TENSION / WIRE_DENSITY) / (2 * size) * np.sqrt(1 + 0.00012 * n * n)
-            self.mass = np.full(len(n), WIRE_DENSITY * size / 2)
+            self.frequency = n * math.sqrt(tension / density) / (2 * size) * np.sqrt(1 + 0.00012 * n * n)
+            self.mass = np.full(len(n), density * size / 2)
             self.decay = 2.4 + 0.20 * n * n
-            self.drive = np.sin(n * math.pi * STRIKE_FRACTION)
+            self.drive = np.sin(n * math.pi * strike)
             self.radiation = np.sin(n * math.pi * 0.91) / n**1.35
         else:
-            self.order = np.repeat(np.arange(3), 3)
-            self.root = np.concatenate([jn_zeros(m, 3) for m in range(3)])
+            orders, roots = (7, 6) if family in ("hat", "ride") else (3, 3)
+            self.order = np.repeat(np.arange(orders), roots)
+            self.root = np.concatenate([jn_zeros(m, roots) for m in range(orders)])
             self.frequency = self.root * math.sqrt(MEMBRANE_TENSION / MEMBRANE_DENSITY) / (2 * math.pi * size)
             self.mass = math.pi * size**2 * MEMBRANE_DENSITY * jv(self.order + 1, self.root) ** 2
             self.decay = 8 + 0.022 * self.frequency
@@ -38,35 +51,33 @@ class Resonator:
             self.radiation = np.where(
                 self.order == 0, 2 * jv(1, self.root) / self.root, 0.12 * jv(self.order, self.root * 0.27) / self.root
             )
-        # Exact transition for a damped oscillator under a constant load over one contact tick.
-        w2 = (2 * math.pi * self.frequency) ** 2
-        wd = np.sqrt(w2 - self.decay**2)
-        pole = np.exp(-self.decay / PHYSICS_HZ)
-        b = pole * np.sin(wd / PHYSICS_HZ) / wd
-        self.qq = pole * np.cos(wd / PHYSICS_HZ) + self.decay * b
-        self.qv = b
-        self.vq = -w2 * b
-        self.vv = self.qq - 2 * self.decay * b
-        self.load_q = (1 - self.qq) / (w2 * self.mass)
-        self.load_v = b / self.mass
+            if family in ("hat", "ride"):
+                # Thin bronze plate bending waves disperse with the square of radial wavenumber.
+                bronze_density, thickness = 8700.0, 0.0011
+                self.mass *= bronze_density * thickness / MEMBRANE_DENSITY
+                flexural = 100e9 * thickness**2 / (12 * bronze_density * (1 - 0.34**2))
+                self.frequency = self.root**2 * math.sqrt(flexural) / (2 * math.pi * size**2)
+                self.decay = (30 if family == "hat" else 2.4) + 0.009 * self.frequency
+            elif family == "kick":
+                self.frequency *= 0.67
+                self.decay *= 0.70
+        coeff = transition(self.frequency, self.decay, self.mass, PHYSICS_HZ)
+        self.qq, self.qv, self.vq, self.vv, self.load_q, self.load_v = coeff
         # Semi-implicit Newton integration gives delta_x = F*h^2/m.
         # Match its loaded displacement to the modal driving-point compliance.
         self.port_mass = 1 / (PHYSICS_HZ**2 * np.sum(self.drive**2 * self.load_q))
+        if not string:
+            # Local moving patch attached to the bearing edge and coupled elastically
+            # to the distributed modes. The solver integrates the support implicitly.
+            self.contact_mass = {"kick": 0.065, "ride": 0.13, "hat": 0.10}.get(family, 0.035)
+            self.support_k = {"kick": 6500.0, "ride": 9500.0, "hat": 13000.0}.get(family, 7200.0)
+            self.coupling_k = 0.75 * self.support_k
+            self.support_d = 0.65 * np.sqrt(self.contact_mass * self.support_k)
         self.q = np.zeros_like(self.frequency)
         self.v = np.zeros_like(self.frequency)
 
     def membrane_shape(self, radius_fraction):
         return jv(self.order, self.root * np.asarray(radius_fraction)[..., None])
-
-    def free_displacement(self):
-        return self.drive @ (self.qq * self.q + self.qv * self.v)
-
-    def advance(self, force):
-        load = self.drive * force
-        self.q, self.v = (
-            self.qq * self.q + self.qv * self.v + self.load_q * load,
-            self.vq * self.q + self.vv * self.v + self.load_v * load,
-        )
 
 
 class ModalContacts:
@@ -81,16 +92,67 @@ class ModalContacts:
         self.dofs = np.asarray(builder.joint_qd_start)[joints]
         self.mass = np.array([m.port_mass for m in self.modes])
         self.efforts = backend.control.joint_f.numpy()
+        self.gravity = np.array([9.81 if voice.axis == 2 else 0.0 for voice in voices])
+        self.membranes = [(i, m, v) for i, (m, v) in enumerate(zip(self.modes, voices, strict=True)) if not m.string]
+        width = max(len(m.q) for m in self.modes)
+        for name in ("q", "v", "drive", "qq", "qv", "vq", "vv", "load_q", "load_v"):
+            setattr(self, name, np.stack([np.pad(getattr(m, name), (0, width - len(m.q))) for m in self.modes]))
+        self.damper_coords = np.array(
+            [builder.joint_q_start[builder.joint_label.index(f"key_hinge_{i}")] for i in range(88)]
+        )
+        key_joints = [builder.joint_label.index(f"key_hinge_{i}") for i in range(88)]
+        jack_joints = [builder.joint_label.index(f"jack_pivot_{midi}") for midi in range(21, 109)]
+        self.key_dofs = np.asarray(builder.joint_qd_start)[key_joints]
+        self.jack_dofs = np.asarray(builder.joint_qd_start)[jack_joints]
+        self.jack_coords = np.asarray(builder.joint_q_start)[jack_joints]
+        # Felt dampers cover the bass and middle registers of this action.
+        self.num_dampers = 69
+        self.coeff_names = ("qq", "qv", "vq", "vv", "load_q", "load_v")
+        self.open_coeff = [getattr(self, name)[: self.num_dampers].copy() for name in self.coeff_names]
+        self.closed_coeff = np.transpose(
+            [
+                np.pad(transition(m.frequency, m.decay + 33, m.mass, PHYSICS_HZ), ((0, 0), (0, width - len(m.q))))
+                for m in self.modes[: self.num_dampers]
+            ],
+            (1, 0, 2),
+        )
+        self.free = self.q.copy()
 
-    def before_step(self, position, velocity):
-        free = np.array([mode.free_displacement() for mode in self.modes])
-        # Vibrational displacements are relative to the gravity-loaded equilibrium.
-        self.efforts[self.dofs] = self.mass * (9.81 + PHYSICS_HZ**2 * (free - position - velocity / PHYSICS_HZ))
+    def displacement(self):
+        return np.einsum("ij,ij->i", self.drive, self.q)
+
+    def before_step(self, position, velocity, joint_q, joint_qd):
+        # Unilateral let-off cam. The stationary button acts on the jack toe.
+        # The transposed cam Jacobian returns its reaction to the key.
+        slope = 9.0
+        compression = slope * (joint_q[self.damper_coords] - 0.039) - joint_q[self.jack_coords]
+        speed = slope * joint_qd[self.key_dofs] - joint_qd[self.jack_dofs]
+        torque = np.where(compression > 0, np.maximum(0, 0.085 * compression + 0.00032 * speed), 0)
+        self.efforts[self.jack_dofs] = torque
+        self.efforts[self.key_dofs] = -slope * torque
+        self.closed = joint_q[self.damper_coords[: self.num_dampers]] < 0.006
+        for name, opened, closed in zip(self.coeff_names, self.open_coeff, self.closed_coeff, strict=True):
+            getattr(self, name)[: self.num_dampers] = np.where(self.closed[:, None], closed, opened)
+        self.free = self.qq * self.q + self.qv * self.v
+        free = np.einsum("ij,ij->i", self.drive, self.free)
+        self.efforts[self.dofs] = self.mass * (self.gravity + PHYSICS_HZ**2 * (free - position - velocity / PHYSICS_HZ))
+        for i, mode, voice in self.membranes:
+            self.efforts[self.dofs[i]] = mode.contact_mass * self.gravity[i] + mode.coupling_k * free[i]
         self.backend.control.joint_f.assign(self.efforts)
 
-    def after_step(self, vertical_force, positions, voices):
-        for mode, force, position, voice in zip(self.modes, vertical_force, positions, voices, strict=True):
-            if not mode.string and abs(force) > 1.0e-8:
-                radius = np.linalg.norm(position[:2] - np.asarray(voice.source[:2])) / voice.size
-                mode.drive = mode.membrane_shape(np.clip(radius, 0, 1))
-            mode.advance(force)
+    def after_step(self, force, positions, surface_q):
+        transmitted = force.copy()
+        for i, mode, voice in self.membranes:
+            if abs(force[i]) > 1e-8:
+                xyz = positions[i] - np.array(voice.target if voice.family == "kick" else voice.source)
+                radius = np.linalg.norm(np.delete(xyz, voice.axis)) / voice.size
+                self.drive[i, : len(mode.q)] = mode.membrane_shape(np.clip(radius, 0, 1))
+            # Equal and opposite elastic load, including the modal compliance over this tick.
+            weights = self.drive[i]
+            compliance = np.dot(weights**2, self.load_q[i])
+            free = weights @ self.free[i]
+            transmitted[i] = mode.coupling_k * (surface_q[i] - free) / (1 + mode.coupling_k * compliance)
+        load = self.drive * transmitted[:, None]
+        self.v = self.vq * self.q + self.vv * self.v + self.load_v * load
+        self.q = self.free + self.load_q * load
+        return transmitted

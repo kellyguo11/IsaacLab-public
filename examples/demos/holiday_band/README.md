@@ -1,75 +1,64 @@
-# Jingle Bells for two G1s
+# Jingle Bells for grand piano, drum kit and string quartet
 
-Two fixture-mounted Unitree G1 humanoids play the 16-bar *Jingle Bells* refrain at 112 BPM. The pianist uses the articulated-hand G1 and a compliant pad on its right index finger. The drummer uses the 29-DOF rubber-hand G1 and two mounted mallets. The instrument set is a custom five-key acoustic piano (C4–G4) and two single-headed concert toms.
+Six fixture-mounted Unitree G1 humanoids play the sixteen-bar Christmas refrain in C major at 112 BPM. The piano carries the melody. The drums play a backbeat, ride changes and tom fills. Two violins, a viola and a cello play staggered open-string pizzicato. All six play in the same Newton scene. The original two-player performance is preserved on `demo/newton-holiday-band` at `5885f73a02`.
 
-## Record the performance
+## Record and listen
 
-From this Isaac Lab checkout, run the following command on a CUDA machine. The first run downloads the pinned G1 models and compiles the Newton kernels.
-
-```bash
-uv run --extra video python examples/demos/holiday_band/play.py --movie --output logs/holiday-band
-```
-
-Open `logs/holiday-band/jingle-bells.mp4` to see and hear the performance. The camera cuts between the stage, hammers and drums. The microphones stay in the audience. The sound is rendered after the physics pass, so video playback runs at concert tempo regardless of simulation speed.
-
-Omit `--movie` to watch the Newton viewer while recording audio. Use `--viz none` for an audio-only run. An existing Menagerie checkout can supply the robot models through `--robot-dir /path/to/mujoco_menagerie/unitree_g1`. For a short rehearsal with a different seating position and station spacing, run:
+From this Isaac Lab checkout on a CUDA machine, run
 
 ```bash
-uv run python examples/demos/holiday_band/play.py --viz none --seconds 8 --spacing 1.6 --listener 2.4 -0.6 1.3 --output logs/rehearsal
+uv run --extra video python examples/demos/holiday_band/play.py --movie --output logs/chamber-concert
 ```
 
-All distances are in meters. The robots face +X, +Z is up, and the microphone pair faces the stage along −X. `--bpm` accepts 60–120. The score check in each take reports the actual performance at the chosen tempo.
+Play `logs/chamber-concert/jingle-bells.mp4` for the camera cuts and the stereo audience recording. The four force meters show peak estimated normal force over the preceding 250 ms. The bar number and written dynamic range from piano to fortissimo. Listen for the quiet opening, first tutti, quieter return at bar nine and crescendo into the ending.
 
-## Contact and sound
+`soft-and-strong.wav` isolates repeated notes from the concert. Each pair presents a soft stroke followed by a strong one, in the order E4, snare, hi-hat and kick. Within each pair the microphone position, radiation gain and instrument are identical. The comparison uses strokes nearest each group's median microphone level. The `dynamics` entries in `performance.json` give the clip times, median contact impulse and 100 ms microphone RMS for each group. Short rehearsals only produce comparisons for voices that have both dynamics. Plot these measurements across the whole piece with `uv run python examples/demos/holiday_band/plot_dynamics.py logs/chamber-concert`. The shaded interval in `dynamics.png` marks the quiet return beginning at bar nine.
 
-The score supplies time, accent and destination to three arm controllers. Bounded inverse kinematics provides joint waypoints. Position drives apply torque to the articulated robots. Newton solves rigid dynamics, self-collisions and hydroelastic key contacts at 1,200 Hz. The arm controllers run at 200 Hz. The piano and drum arms start their strokes 55 ms and 7 ms early respectively to compensate for measured mechanical latency.
+Omit `--movie` for the interactive Newton viewer or use `--viz none` for an audio-only run. The stereo audio is reconstructed after the physics pass. `--seconds` trims a rehearsal. `--bpm` accepts 60–120. `--spacing` sets the distance between the piano and drum pelvis fixtures in meters. `--listener X Y Z` moves the fixed audience microphone pair. The first run fetches the pinned G1 models. An existing Menagerie checkout can supply them with `--robot-dir /path/to/mujoco_menagerie/unitree_g1`.
 
-* Each key is an independent spring-return lever. Its tail pushes a freely sliding hammer into a compliant string contact point. Fourteen damped modes per wire determine the motion at the hammer point. Length, linear density, tension and bending stiffness set the pitches and overtones.
-* Each drum has a hollow, rigid shell and nine circular-membrane modes. Newton measures the force and world position of each mallet impact. The contact load excites each mode according to its shape at the strike location.
-* A three-by-three taxel array on the index pad reads skin displacement in meters. Local pressure follows Newton's linear material law. The controller integrates pressure over the sampled area and relieves the stroke above its accent-dependent setpoint. A separate Newton contact sensor records the solver's vertical force for comparison. The take records the raw taxel status and counts depth-limited readings. [Jessica Yin's Newton implementation](https://github.com/newton-physics/newton/pull/5733)
-* Measured hammer and mallet force histories drive the audio. A stiff-string mode expansion, soundboard resonances and circular-membrane modes evolve at 48 kHz. The tom response depends on strike radius. Direct sound and first reflections from the stage and rear wall reach the two microphones with distance-dependent attenuation and propagation delay.
+## Playing mechanics
 
-The modal state feeds back into Newton on every physics tick. The moving contact surface has the equivalent mass that gives the center driving point its discrete compliance. A generalized force advances the freely ringing surface, then Newton solves contact with the incoming hammer or mallet. The measured signed load advances the modal state. The take reports the largest difference between contact-surface and modal displacement for every voice. The drum uses a flat contact surface with a center-matched mass, so an off-center strike introduces a spatial approximation.
+* **Grand piano.** The keyboard runs from A0 through C8 at 23.5 mm white-key pitch. Every key has a hinge, a jack pivot, a unilateral let-off cam calibrated by a stationary button, a gravity-return hinged felt hammer and a horizontal string course. Individual key travel raises the modeled felt damper in the bass and middle registers. The compact grand has a bent rim, soundboard, bridge supports and an open lid. The player's index pad has nine Newton taxels on a 12 × 12 mm face. The estimated normal force relieves excess travel during a stroke. [Grand action](https://www.yamaha.com/en/musical_instrument_guide/piano/mechanism/mechanism003.html) · [Piano stringing](https://www.yamaha.com/en/musical_instrument_guide/piano/mechanism/mechanism004.html)
+* **Drum kit.** The drummer plays snare, rack tom, floor tom, closed hi-hat, ride and kick. A 5 × 5 array of taxels follows the curved striking surface of each 30 mm mallet. Both tips and all five hand-played surfaces use Newton hydroelastic contact. A solid core backs each felt tip, and the model sums the forces on the core and felt at their center of pressure. Peak normal force within each 200 Hz control interval feeds back independently to the corresponding wrist. Crossing the accent-dependent limit triggers the rebound for that stroke. A third 25-taxel array on the kick beater feeds contact force back to the G1's right ankle. The ankle turns a hinged footboard and offset crank that swing the beater into the vertical kick head. The recording uses the signed solver loads and contact locations. [Newton tactile sensor](https://newton-physics.github.io/newton/latest/api/_generated/newton.sensors.SensorTactile.html) · [Jessica Yin's implementation](https://github.com/newton-physics/newton/pull/5733)
+* **String quartet.** Each instrument has four independently resonant strings in standard fifths. The speaking lengths are 328 mm for the violins, 370 mm for the viola and 690 mm for the cello. A fingertip pick sweeps across a string, unloads it and returns above it. The modeled pickup point lies 22% of the speaking length from the bridge. A fixture holds each body at a known pose. Open-string pitches, string length, tension and linear density determine the notes. [Violin strings](https://www.yamaha.com/en/musical_instrument_guide/violin/mechanism/mechanism002.html) · [Viola](https://www.yamaha.com/en/musical_instrument_guide/violin/structure/structure004.html) · [Cello](https://www.yamaha.com/en/musical_instrument_guide/violin/structure/structure005.html)
 
-The five-string piano has open strings and a guided action. The acoustic model uses two soundboard resonances and direct and reflected radiation in air. Detailed concert-grand escapement, soundboard deformation, calibrated sound pressure and room diffraction would require additional instrument and room data.
+Rigid-body dynamics and contact run at 1,200 Hz. The score supplies stroke destinations, accent and timing to bounded robot joint controllers at 200 Hz. The wires feed their free displacement back to the Newton contact point. A drum or cymbal contact moves a local mass supported by the bearing edge. An elastic connection transfers force in both directions between this mass and the distributed modes. Each impact position selects the spatial mode weights. The audio pass reconstructs modal radiation at 48 kHz and includes the low-frequency pressure from acceleration of the moving drum surfaces. Instrument positions determine attenuation and arrival time at the two microphones, including the first floor and rear-wall reflections. Each instrument family uses a fixed radiation gain throughout the piece.
 
-## Inspect a take
+These are reduced-order physical instruments. A grand course has one equivalent vibrating wire, key-dependent damper loss and two soundboard resonances. The three grand pedals are visual hardware. The kit uses membrane modes, dispersive bronze-plate modes and a snare-side head driven by cavity pressure. The snare wires engage when that head traverses their individual clearances. The hi-hat stays closed. The quartet uses open strings with bridge and body resonances. Bow friction, stopped notes, sympathetic unison beating and room diffraction would require further modeling. Absolute microphone SPL and the nominal material parameters have not been calibrated to a measured instrument.
+
+## Reference performance
+
+All 227 score events sounded within 32.2 ms of their targets in the reference CUDA take. The viola made one additional light C3 contact at 34.46 s, with an impulse of 0.0012 N·s. All 131 piano and kit attacks registered on the tactile arrays. The right mallet reached the depth limit on 159 individual taxel readings. The other arrays stayed within range.
+
+| Repeated note or surface | Median peak touch, soft → strong | Increase in microphone level |
+| --- | ---: | ---: |
+| Piano E4 | 3.3 → 7.1 N | 4.8 dB |
+| Snare | 21.7 → 41.0 N | 3.9 dB |
+| Closed hi-hat | 10.5 → 37.6 N | 13.2 dB |
+| Kick | 135.1 → 160.0 N | 2.5 dB |
+
+Levels are medians over the first 100 ms of each isolated instrument attack at the audience microphones. The stereo master retained headroom throughout. On the piano fingertip, the instantaneous vertical solver peak reached 287 N and the maximum integrated taxel estimate reached 9.5 N. These measurements require independent load-cell calibration before setting hardware force limits.
+
+## Inspect and replay
 
 | File | Contents |
 | --- | --- |
-| `jingle-bells.wav` | Stereo floating-point microphone recording |
-| `performance.json` | Measured attacks, impulses, score matches, timing errors, extra strikes and touch measurements |
-| `telemetry.npz` | Signed vertical contact forces in N, world-space contacts in m, raw taxels in m and status flags, mechanical joint coordinates, arm setpoints and measured positions in rad |
-| `controller.json` | The score, per-hand joint names, IK waypoints, full initial robot pose, instrument targets, asset revision and control frequency |
+| `jingle-bells.wav` | Full stereo microphone capture, floating-point PCM |
+| `soft-and-strong.wav` | Matched-instrument listening comparisons from the same take |
+| `performance.json` | Per-part score matches, extra contacts, onsets, impulses, measured dynamics and sensor limits |
+| `telemetry.npz` | Signed contact and transmitted modal forces in N, world contact locations in m, raw taxel deformation in m, flags, drum and finger force estimates, instrument coordinates, damper states, robot targets and encoders in rad |
+| `controller.json` | Score, joint names, full initial posture, stroke paths, release poses, fixture targets and asset revision |
 
-The reference CUDA take at 112 BPM matched 51 piano attacks and 65 tom strikes with zero extras. Maximum absolute onset error was 24 ms for piano and 1.4 ms for percussion. All 51 key strokes produced resolved tactile hits. The maximum difference between modal and Newton displacement was 0.096 mm at the drumheads. The 200 Hz bench replay reproduced all 7,298 control updates across 21 arm joints.
+The on-screen force is a taxel-based estimate integrated over the sampled skin. The separate Newton contact resultant can show brief peaks as the pad unloads. The take records depth-limited taxels, which bound the corresponding force estimates. Both measurements need bench calibration before they can set physical force limits.
 
-An attack is matched to at most one score event on the same instrument and pitch within 120 ms. The report groups closely spaced mechanical rebounds. The audio uses the entire measured force history, including contacts below the reporting threshold.
+An attack matches at most one expected event of the same pitch and instrument within 120 ms. The report groups closely spaced rebounds. All measured contact loads contribute to the audio, including contacts below the reporting threshold.
 
-## Transfer to a physical bench
-
-The portable controller runs with Python and NumPy. Reproduce a recorded take through the G1 arm motor mapping with:
+Replay the recorded tactile signals through the exported G1 motor mapping with
 
 ```bash
-uv run python examples/demos/holiday_band/bench.py logs/holiday-band
+uv run python examples/demos/holiday_band/bench.py logs/chamber-concert
 ```
 
-`G1ArmPlayer(plan, "piano")` drives the seven right-arm joints. `G1ArmPlayer(plan, "drums")` drives both arms. Each player consumes a shared 200 Hz tick and the latest normal fingertip force in newtons (zero for the drummer). Its `write_arm_positions` method assigns named joint targets to the 29-DOF G1's arm motor slots in a caller-owned HG LowCmd. The hardware application owns synchronization, encoder feedback, control-mode handover, gains, motion limits and transport. [Unitree arm7 SDK example](https://github.com/unitreerobotics/unitree_sdk2_python/blob/master/example/g1/high_level/g1_arm7_sdk_dds_example.py)
+The bench player covers 50 motor axes across six G1s, including the drummer's right ankle. It writes position targets into an application-owned Unitree HG command. The drummer needs lower-body control authority for the pedal. The hardware application supplies transport, gains, encoder monitoring, control-mode handover and motor limits. The default pelvis origins are fixed 793 mm above the stage. `controller.json` provides fixture locations and registration targets in stage coordinates. Dimensions for the cases, stroke surfaces, pads, picks and pedal linkage are in `instruments.py`, `players.py` and `lutherie.py`. [Unitree SDK arm mapping](https://github.com/unitreerobotics/unitree_sdk2_python/blob/master/example/g1/high_level/g1_arm7_sdk_dds_example.py)
 
-The default physical setup has the following nominal targets.
-
-| Measurement | Simulation value |
-| --- | --- |
-| Pelvis origin | 793 mm above the stage, heading +X, fixed to the fixture |
-| Key surfaces | 880 mm above the stage, 29 mm pitch. E4 lies 405 mm forward and 270 mm to the right of the pianist's base axis |
-| Keyboard action | 84 mm from the playing point to the pivot, 88 mm from pivot to hammer. Return stiffness 0.28 N·m/rad |
-| C4 through G4 strings | Speaking lengths 693.4, 617.8, 550.4, 519.5 and 462.8 mm. Nominal tension 520 N per wire, linear density 3.95 g/m |
-| Index pad | 12 × 12 × 8 mm, nine sampling sites on 4 mm centers. The nominal pressure gradient is 24 MPa/m |
-| Tom heads | 284 and 208 mm diameter, playing surfaces 875 mm above the stage, centers 410 mm apart. Membrane tension 730 N/m and surface density 0.27 kg/m² |
-| Drum mallets | 15 mm tip radius. Tip centers are 245 mm along local wrist +X and 55 mm along local −Z |
-
-The reference take reached an 8.1 N vertical finger–key force in the contact solver. The peak area-integrated taxel estimate was 24.7 N. These measurements sample different quantities during transient contact. Their difference makes a load-cell calibration important before choosing physical touch setpoints.
-
-The physical rig needs the same fixed pelvis pose, hand configuration, mallet mounts and instrument registration. `instruments.py` defines the dimensions, moving surfaces, tuning, pad and mallet offsets. Fit the electrical pad output to a reference force measurement, register the key and drum surfaces to each robot, then measure travel, strike force, pitch and decay on the bench. Use these measurements to replace the nominal drive, compliance and acoustic parameters. A free-standing performance also requires a validated balance controller.
-
-The G1 assets are fetched from a pinned Menagerie revision under their BSD-3-Clause license. The published models use position actuators with nominal gains. Physical deployment remains contingent on calibration and a hardware trial. [Asset description and license](https://github.com/google-deepmind/mujoco_menagerie/tree/a03e87bf13502b0b48ebbf2808928fd96ebf9cf3/unitree_g1)
+Physical transfer needs matching fixtures and tooling, independent load-cell calibration of all four tactile arrays, bench measurements of action travel and acoustic decay, and validation on the mounted robots. The simulation uses nominal G1 gains and open-source G1 inertias and geometry. A free-standing performance also requires a balance controller. [Pinned G1 asset and license](https://github.com/google-deepmind/mujoco_menagerie/tree/a03e87bf13502b0b48ebbf2808928fd96ebf9cf3/unitree_g1)

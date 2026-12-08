@@ -12,9 +12,20 @@ from dataclasses import asdict
 import numpy as np
 from score import Stroke
 
+# Attack duration, minimum stroke and accent travel for each action.
+STROKES = {
+    "piano": (0.115, 0.86, 0.15),
+    "drums": (0.115, 0.83, 0.26),
+    "pluck": (0.10, 0.86, 0.21),
+    "kick": (0.10, 0.85, 0.075),
+}
+
 
 class StrokeController:
-    def __init__(self, names, part, poses, transfers, advance_s):
+    def __init__(self, names, part, poses, transfers, advance_s, kind="piano", releases=None, preparations=None):
+        self.preparations = preparations or {}
+        self.releases = releases or {}
+        self.kind = kind
         self.names = list(names)
         self.part = part
         self.times = [s.time for s in part]
@@ -22,10 +33,14 @@ class StrokeController:
         self.transfers = transfers
         self.feedback = 0.0
         self.advance_s = advance_s
+        self.released_stroke = -1
 
     def to_dict(self):
         """Export the calibrated joint-space waypoints, score and crossing paths."""
         return dict(
+            kind=self.kind,
+            preparations={str(i): v.tolist() for i, v in self.preparations.items()},
+            releases={str(i): v.tolist() for i, v in self.releases.items()},
             joints=self.names,
             advance_s=self.advance_s,
             strokes=[asdict(s) for s in self.part],
@@ -42,32 +57,64 @@ class StrokeController:
             {int(i): np.asarray(q) for i, q in data["poses"].items()},
             {(v["start"], v["end"]): np.asarray(v["midpoint_rad"]) for v in data["transfers"]},
             data["advance_s"],
+            data.get("kind", "piano"),
+            {int(i): np.asarray(v) for i, v in data.get("releases", {}).items()},
+            {int(i): np.asarray(v) for i, v in data.get("preparations", {}).items()},
         )
+
+    def ready(self, stroke):
+        low = self.poses[stroke.voice][0]
+        if stroke.voice not in self.preparations:
+            return low
+        fraction = np.clip((stroke.accent - 0.27) / 0.75, 0.0, 1.0)
+        return low + fraction * (self.preparations[stroke.voice] - low)
 
     def command(self, t, force, dt):
         """Interpolate bounded joint targets and relieve index pressure above the accent setpoint."""
         if not (math.isfinite(t) and math.isfinite(force) and force >= 0 and math.isfinite(dt) and dt > 0):
             raise ValueError("Expected finite time, nonnegative fingertip force in newtons and a positive timestep.")
         t += self.advance_s
-        i = max(0, bisect.bisect_right(self.times, t + 0.10) - 1)
+        i = max(0, bisect.bisect_right(self.times, t + 0.145) - 1)
         stroke = self.part[i]
-        up, down = self.poses[stroke.voice]
+        up, down = self.ready(stroke), self.poses[stroke.voice][1]
         phase = t - stroke.time
-        if -0.10 <= phase <= 0.105:
-            u = (phase + 0.10) / 0.10 if phase < 0 else max(0.0, 1 - phase / 0.105)
+        attack_s, minimum, travel = STROKES[self.kind]
+        attack = attack_s * (1.22 - 0.44 * stroke.accent)
+        if self.kind == "kick":
+            attack = 0.10 * (1.42 - 0.63 * stroke.accent)
+        if -attack <= phase <= 0.105:
+            u = (phase + attack) / attack if phase < 0 else max(0.0, 1 - phase / 0.105)
             weight = 0.5 - 0.5 * math.cos(math.pi * min(u, 1.0))
-            desired_force = 1.0 + 2.0 * stroke.accent
+            if self.kind in ("drums", "kick"):
+                limit = (6 + 20 * stroke.accent) if self.kind == "drums" else (12 + 36 * stroke.accent)
+                if force > limit:
+                    self.released_stroke = i
+                if self.released_stroke == i:
+                    return up
+            desired_force = (1.0 + 3.0 * stroke.accent) if self.kind == "piano" else 1.6 + 8.0 * stroke.accent
             self.feedback = np.clip(self.feedback + dt * (force - desired_force), 0, 0.26)
-            return up + max(0, weight * (0.88 + 0.12 * stroke.accent) - self.feedback) * (down - up)
+            if self.kind == "pluck" and phase > 0:
+                # Lift on the far side of the string before resetting for another pluck.
+                lift = self.releases[stroke.voice]
+                if phase < 0.065:
+                    u = 0.5 - 0.5 * math.cos(math.pi * phase / 0.065)
+                    bottom = up + (minimum + travel * stroke.accent) * (down - up)
+                    return (1 - u) * bottom + u * lift
+                u = 0.5 - 0.5 * math.cos(math.pi * (phase - 0.065) / 0.040)
+                return (1 - u) * lift + u * up
+            depth = max(0, weight * (minimum + travel * stroke.accent) - self.feedback)
+            return up + depth * (down - up)
         self.feedback = 0.0
         if i + 1 < len(self.part):
-            travel = self.times[i + 1] - self.times[i] - 0.205
+            travel = self.times[i + 1] - self.times[i] - 0.250
             u = np.clip((phase - 0.105) / max(1e-6, travel), 0, 1)
             next_voice = self.part[i + 1].voice
+            end = self.ready(self.part[i + 1])
             if next_voice == stroke.voice:
-                return up
-            end = self.poses[next_voice][0]
-            mid = self.transfers[(stroke.voice, next_voice)]
+                return up + u * (end - up)
+            mid = self.transfers[(stroke.voice, next_voice)] + 0.5 * (
+                up - self.poses[stroke.voice][0] + end - self.poses[next_voice][0]
+            )
             # Quadratic through the elevated midpoint, with zero velocity at each end.
             u = 0.5 - 0.5 * math.cos(math.pi * u)
             return (1 - u) * up + u * end + 4 * u * (1 - u) * (mid - (up + end) / 2)

@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Five independently hinged key actions with free hammers, and two mounted concert toms."""
+"""Grand piano actions, concert drum hardware and stage geometry."""
 
 import math
 from dataclasses import dataclass
@@ -16,13 +16,13 @@ from resonance import STRIKE_FRACTION, WIRE_DENSITY, WIRE_TENSION, Resonator
 PIANO_Y = 0.55
 KEY_Z = 0.88
 KEY_X = 0.405
-KEY_PITCH = 0.029
+KEY_PITCH = 0.0235
 PAD_OFFSET = (0.046, 0.0, -0.026)
 PAD_HALF = (0.006, 0.006, 0.004)
 MALLET_OFFSET = (0.245, 0.0, -0.055)
 MALLET_RADIUS = 0.015
-# Common tension and wire gauge, individual speaking lengths. SI units throughout.
-LENGTHS = np.sqrt(WIRE_TENSION / WIRE_DENSITY) / (2 * 440 * 2 ** ((np.array([60, 62, 64, 65, 67]) - 69) / 12))
+KICK_RADIUS = 0.021
+KICK_KH = 5.0e7
 WOOD = (0.29, 0.095, 0.047)
 GOLD = (0.89, 0.62, 0.21)
 GREEN = (0.035, 0.21, 0.13)
@@ -78,54 +78,114 @@ class Voice:
     exciter: int  # hammer or mallet shape
     size: float  # string length or membrane radius
     modes: Resonator
+    family: str = "grand"
+    axis: int = 2
 
 
 def add_piano(builder):
     """Pressing a lever launches a guided hammer against its own string termination."""
     voices, keys = [], []
     felt = newton.ModelBuilder.ShapeConfig(density=520, ke=6e4, kd=50, gap=0.0)
-    for i, length in enumerate(LENGTHS.tolist()):
-        y = PIANO_Y - 0.27 + (2 - i) * KEY_PITCH
+    white_index = -1
+    for i, midi in enumerate(range(21, 109)):
+        black = midi % 12 in (1, 3, 6, 8, 10)
+        white_index += int(not black)
+        y = PIANO_Y - 0.27 + (25 - white_index - 0.5 * black) * KEY_PITCH
+        hz = 440 * 2 ** ((midi - 69) / 12)
+        length = min(1.67, np.sqrt(WIRE_TENSION / WIRE_DENSITY) / (2 * hz))
+        density = WIRE_TENSION / (2 * hz * length) ** 2
         pivot = (KEY_X + 0.084, y, KEY_Z - 0.008)
-        key = builder.add_link(xform=pose(*pivot), label=f"key_{i}")
-        keys.append(box(builder, key, (-0.008, 0, 0), (0.112, 0.0136, 0.008), IVORY, compliant(1.8e10)))
+        key = builder.add_link(xform=pose(*pivot), label=f"key_{midi}")
+        # Narrow shanks pass between neighboring black actions behind the white key fronts.
+        box(builder, key, (0.027 if black else 0.009, 0, 0), (0.077 if black else 0.095, 0.0048, 0.008), WOOD, felt)
+        if not black:
+            balance = newton.ModelBuilder.ShapeConfig(
+                density=7400, has_shape_collision=False, has_particle_collision=False
+            )
+            box(builder, key, (0.070, 0, -0.004), (0.012, 0.0046, 0.007), GOLD, balance)
+        if black:
+            key_x, height, half_length, width = -0.010, 0.013, 0.044, 0.0063
+        else:
+            key_x, height, half_length, width = -0.092, 0.0, 0.032, 0.0112
+        keys.append(
+            box(
+                builder,
+                key,
+                (key_x, 0, height),
+                (half_length, width, 0.008),
+                (0.035, 0.040, 0.046) if black else IVORY,
+                compliant(1.8e10),
+            )
+        )
         joint = builder.add_joint_revolute(
             -1,
             key,
             parent_xform=pose(*pivot),
             axis=(0, -1, 0),
             limit_lower=-0.003,
-            limit_upper=0.13,
+            limit_upper=0.110,
             stiffness=0.28,
             damping=0.003,
             armature=0.00007,
             label=f"key_hinge_{i}",
         )
-        builder.add_articulation([joint])
+        key_joint = joint
         x = pivot[0] + 0.088
-        # Free hammer sits on its travel stop with a small clearance above the key tail.
-        hammer_origin = (x, y, KEY_Z + 0.012)
-        hammer = builder.add_link(xform=pose(*hammer_origin), label=f"hammer_{i}")
-        box(builder, hammer, (0, 0, -0.005), (0.007, 0.008, 0.005), WOOD, felt)
-        tip = builder.add_shape_sphere(hammer, xform=pose(0, 0, 0.011), radius=0.008, cfg=felt, color=RED)
-        joint = builder.add_joint_prismatic(
+        # The jack pivots against a stationary regulating button near the end of travel.
+        # Its crown rolls clear of the hammer knuckle, allowing the hammer to rebound.
+        jack_local = (0.084, 0, 0.006)
+        jack_origin = (pivot[0] + jack_local[0], y, pivot[2] + jack_local[2])
+        jack = builder.add_link(xform=pose(*jack_origin), label=f"jack_{midi}")
+        box(builder, jack, (0.002, 0, 0.008), (0.002, 0.0024, 0.008), WOOD, felt)
+        builder.add_shape_sphere(jack, xform=pose(0.004, 0, 0.0165), radius=0.0023, color=IVORY, cfg=felt)
+        box(builder, jack, (0.007, 0, 0.003), (0.005, 0.0036, 0.0015), WOOD, felt)
+        joint = builder.add_joint_revolute(
+            key,
+            jack,
+            parent_xform=pose(*jack_local),
+            axis=(0, 1, 0),
+            limit_lower=-0.02,
+            limit_upper=0.92,
+            stiffness=0.009,
+            damping=0.00008,
+            armature=0.00000035,
+            label=f"jack_pivot_{midi}",
+        )
+        # Include the jack in the same kinematic tree as its parent.
+        builder.add_articulation([key_joint, joint])
+        box(
+            builder,
+            -1,
+            (jack_origin[0] + 0.011, y + 0.0026, jack_origin[2] + 0.0095),
+            (0.0022, 0.0016, 0.0015),
+            GOLD,
+        )
+        hammer_origin = (x, y, KEY_Z + 0.028)
+        flange = (x + 0.079, y, hammer_origin[2])
+        hammer = builder.add_link(xform=pose(*flange), label=f"hammer_{midi}")
+        box(builder, hammer, (-0.043, 0, 0.001), (0.036, 0.0021, 0.0024), WOOD, felt)
+        box(builder, hammer, (-0.079, 0, -0.005), (0.006, 0.0042, 0.005), WOOD, felt)
+        tip = builder.add_shape_capsule(
+            hammer, xform=pose(-0.079, 0, 0.011), radius=0.0039, half_height=0.0040, cfg=felt, color=(0.79, 0.65, 0.56)
+        )
+        joint = builder.add_joint_revolute(
             -1,
             hammer,
-            parent_xform=pose(*hammer_origin),
-            axis=(0, 0, 1),
+            parent_xform=pose(*flange),
+            axis=(0, 1, 0),
             limit_lower=0.0,
-            limit_upper=0.022,
-            damping=0.012,
-            armature=0.003,
+            limit_upper=0.28,
+            damping=0.00010,
+            armature=0.000018,
             collision_filter_parent=False,
-            label=f"hammer_guide_{i}",
+            label=f"hammer_flange_{midi}",
         )
         builder.add_articulation([joint])
-        string_z = hammer_origin[2] + 0.019 + 0.0030
+        string_z = hammer_origin[2] + 0.019 + 0.0020
         # A local contact patch represents the string's transverse driving point.
         strike = (x, y, string_z + 0.001)
         string = builder.add_link(xform=pose(*strike), label=f"string_{i}")
-        modes = Resonator(string=True, size=length)
+        modes = Resonator(string=True, size=length, density=density)
         mass = float(modes.port_mass)
         receiver = box(
             builder,
@@ -147,50 +207,78 @@ def add_piano(builder):
         )
         builder.add_articulation([joint])
         start = x - STRIKE_FRACTION * length
-        box(builder, -1, (start + length / 2, y, string_z + 0.001), (length / 2, 0.00075, 0.00075), GOLD)
+        course = 1 if midi < 32 else 2 if midi < 49 else 3
+        for strand in range(course):
+            box(
+                builder,
+                -1,
+                (start + length / 2, y + (strand - (course - 1) / 2) * 0.0022, string_z + 0.001),
+                (length / 2, 0.00075, 0.00075),
+                GOLD,
+            )
         for anchor_x in (start, start + length):
             box(builder, -1, (anchor_x, y, (string_z + 0.853) / 2), (0.003, 0.005, (string_z - 0.853) / 2), WOOD)
             builder.add_shape_sphere(-1, xform=pose(anchor_x, y, string_z), radius=0.002, cfg=passive(), color=GOLD)
         voices.append(
             Voice(
-                "CDEFG"[i] + "4", (KEY_X, y, KEY_Z), (start + length * 0.65, y, string_z), receiver, tip, length, modes
+                ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")[midi % 12] + str(midi // 12 - 1),
+                (KEY_X + 0.074 * black, y, KEY_Z + height),
+                (start + length * 0.65, y, string_z),
+                receiver,
+                tip,
+                length,
+                modes,
             )
         )
-    mid = PIANO_Y - 0.27
-    box(builder, -1, (0.81, mid, 0.836), (0.46, 0.103, 0.017), WOOD, fixture())
-    for side in (-1, 1):
-        box(builder, -1, (0.80, mid + side * 0.094, 0.873), (0.45, 0.009, 0.039), GREEN, fixture())
-        box(builder, -1, (0.80, mid + side * 0.094, 0.915), (0.45, 0.009, 0.003), GOLD)
-        for x in (0.43, 1.18):
-            box(builder, -1, (x, mid + side * 0.078, 0.411), (0.019, 0.017, 0.411), WOOD, fixture())
     return voices, keys
 
 
-def add_drum(builder, y, side, radius, tip):
-    x, y, z = 0.42, y + side * 0.205, 0.873
-    body = builder.add_link(xform=pose(x, y, z), label=f"tom_{side}")
-    modes = Resonator(string=False, size=radius)
+def add_drum(builder, name, center, radius, tip, family="drum"):
+    x, y, z = center
+    body = builder.add_link(xform=pose(x, y, z), label=name)
+    modes = Resonator(string=False, size=radius, family=family)
+    plate = family in ("hat", "ride")
+    cfg = compliant(1.8e10)
+    cfg.sdf_target_voxel_size = 0.003
+    cfg.density = float(modes.contact_mass) / (math.pi * radius**2 * 0.016)
     head = builder.add_shape_cylinder(
         body,
+        xform=pose(0, 0, -0.008),
         radius=radius,
-        half_height=0.002,
-        color=IVORY,
-        cfg=newton.ModelBuilder.ShapeConfig(
-            density=float(modes.port_mass) / (math.pi * radius**2 * 0.004), ke=7e4, kd=55, gap=0.0
-        ),
+        half_height=0.008,
+        color=GOLD if plate else IVORY,
+        cfg=cfg,
+        label=name + "_surface",
     )
     joint = builder.add_joint_prismatic(
         -1,
         body,
         parent_xform=pose(x, y, z),
         axis=(0, 0, 1),
-        stiffness=0.0,
-        damping=0.0,
+        stiffness=modes.support_k + modes.coupling_k,
+        damping=float(modes.support_d),
         armature=0.0,
-        label=f"drumhead_{side}",
+        limit_lower=-0.008,
+        limit_upper=0.008,
+        label=f"{name}_displacement",
     )
     builder.add_articulation([joint])
-    # A hollow shell leaves the vibrating head free to travel below the bearing edge.
+    if plate:
+        builder.add_shape_cone(
+            body, xform=pose(0, 0, 0.014), radius=0.043, half_height=0.014, color=GOLD, cfg=passive()
+        )
+        if family == "hat":
+            builder.add_shape_cylinder(
+                -1,
+                xform=pose(x, y, z - 0.027),
+                radius=radius,
+                half_height=0.003,
+                color=(0.65, 0.42, 0.10),
+                cfg=passive(),
+            )
+        box(builder, -1, (x, y, z / 2), (0.009, 0.009, z / 2 - 0.012), GOLD)
+        target = (x + 0.052, y + 0.009, z) if family == "hat" else (x - 0.066, y + 0.030, z)
+        return Voice(name, target, (x, y, z), head, tip, radius, modes, family)
     for angle in np.arange(32) * 2 * math.pi / 32:
         stave_radius = radius + 0.007
         center = wp.vec3(x + stave_radius * math.cos(angle), y + stave_radius * math.sin(angle), z - 0.082)
@@ -201,7 +289,7 @@ def add_drum(builder, y, side, radius, tip):
             hx=0.003,
             hy=stave_radius * math.tan(math.pi / 32),
             hz=0.078,
-            color=RED if side > 0 else GREEN,
+            color=RED if family == "snare" else GREEN,
             cfg=fixture(),
         )
     for dz in (-0.014, -0.15):
@@ -218,13 +306,13 @@ def add_drum(builder, y, side, radius, tip):
         )
     box(builder, -1, (x, y, 0.36), (0.013, 0.013, 0.36), GOLD, fixture())
     box(builder, -1, (x, y, 0.013), (0.103, 0.08, 0.013), GREEN)
-    return Voice("low_tom" if side > 0 else "high_tom", (x, y, z + 0.002), (x, y, z), head, tip, radius, modes)
+    return Voice(name, (x, y, z), (x, y, z), head, tip, radius, modes, family)
 
 
 def dress_stage(builder, drum_y):
     # The brass-edged riser supports the performers. Leave the floor below it.
     center_y = (PIANO_Y + drum_y) / 2
-    radius = max(1.63, (PIANO_Y - drum_y) / 2 + 0.88)
+    radius = max(4.75, (PIANO_Y - drum_y) / 2 + 3.5)
     for height, depth, shade in ((-0.115, 0.075, GREEN), (-0.044, 0.006, GOLD), (-0.020, 0.020, (0.12, 0.18, 0.21))):
         builder.add_shape_cylinder(
             -1,

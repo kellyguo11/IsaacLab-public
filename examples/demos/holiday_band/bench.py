@@ -21,15 +21,21 @@ MOTOR_SLOTS = {
 }
 
 
+MOTOR_SLOTS["right_ankle_pitch_joint"] = 10
+ROLES = ("piano", "drums", "violin_1", "violin_2", "viola", "cello")
+
+
 class G1ArmPlayer:
     """One fixture's arm commands. The caller owns the device clock, gains, limits and transport."""
 
     def __init__(self, plan, role):
-        if role not in ("piano", "drums"):
-            raise ValueError("Choose piano or drums.")
+        if role not in ROLES:
+            raise ValueError(f"Choose one of {ROLES}.")
         self.role = role
         self.dt = 1 / plan["control_hz"]
-        self.hands = [StrokeController.from_dict(v) for k, v in plan["hands"].items() if k.startswith(role + "_")]
+        self.hands = [
+            StrokeController.from_dict(v) for k, v in plan["hands"].items() if k == role or k.startswith(role + "_")
+        ]
         self.slots = [MOTOR_SLOTS[name] for hand in self.hands for name in hand.names]
         self.joints = [name for hand in self.hands for name in hand.names]
         self.last_tick = -1
@@ -38,7 +44,12 @@ class G1ArmPlayer:
         """Return {SDK motor index: position in radians} at consecutive control ticks."""
         if tick != self.last_tick + 1:
             raise ValueError(f"Expected control tick {self.last_tick + 1}, received {tick}.")
-        command = np.concatenate([hand.command(tick * self.dt, force_n, self.dt) for hand in self.hands])
+        forces = np.atleast_1d(force_n)
+        if len(forces) != len(self.hands):
+            raise ValueError(f"Expected {len(self.hands)} contact input(s) for {self.role}")
+        command = np.concatenate(
+            [hand.command(tick * self.dt, force, self.dt) for hand, force in zip(self.hands, forces, strict=True)]
+        )
         self.last_tick = tick
         return dict(zip(self.slots, command.tolist(), strict=True))
 
@@ -51,21 +62,26 @@ class G1ArmPlayer:
 
 
 def verify_take(directory):
-    """Replay the recorded pad feedback through the very same controller and compare all 21 arm axes."""
+    """Replay the recorded pad feedback through the very same controller and compare all active arm and pedal axes."""
     plan = json.loads((directory / "controller.json").read_text())
-    players = [G1ArmPlayer(plan, role) for role in ("piano", "drums")]
+    players = [G1ArmPlayer(plan, role) for role in ROLES]
     with np.load(directory / "telemetry.npz") as data:
         stride = round(1 / (plan["control_hz"] * float(data["dt"])))
         names = list(data["joint_names"])
         columns = [names.index(f"{p.role}/{joint}") for p in players for joint in p.joints]
         expected = data["commanded_rad"][::stride, columns]
         forces = data["index_feedback_force_N"]
+        data_mallets = data["mallet_feedback_N"]
+        beater = data["beater_feedback_N"]
         for tick, recorded in enumerate(expected):
-            index_force = float(forces[tick * stride - 1]) if tick else 0.0
-            targets = [players[0].step(tick, index_force), players[1].step(tick, 0.0)]
+            previous = slice(max(0, (tick - 1) * stride), tick * stride)
+            piano = float(forces[previous].max()) if tick else 0.0
+            mallets = data_mallets[previous].max(axis=0) if tick else [0.0, 0.0]
+            inputs = (piano, [*mallets, float(beater[previous].max()) if tick else 0.0], 0.0, 0.0, 0.0, 0.0)
+            targets = [p.step(tick, f) for p, f in zip(players, inputs, strict=True)]
             replay = [cmd[slot] for player, cmd in zip(players, targets, strict=True) for slot in player.slots]
             np.testing.assert_allclose(replay, recorded, atol=2e-6, rtol=0, err_msg=f"Control tick {tick}")
-    print(f"Reproduced {len(expected)} control ticks on {len(columns)} G1 arm axes.")
+    print(f"Reproduced {len(expected)} control ticks on {len(columns)} G1 motor axes.")
 
 
 if __name__ == "__main__":
