@@ -375,9 +375,14 @@ class Stage:
         """Case finish around the measured string anchors and hammer strike line."""
         anchors = {}
         for s in self.layout["shapes"]:
-            if s["body"] == -1 and s["kind"] == "BOX" and np.allclose(s["scale"], (0.003, 0.005, 0.038), atol=0.0001):
+            named = s["label"].startswith(("front_bearing_", "hitch_bearing_"))
+            legacy = (
+                s["body"] == -1 and s["kind"] == "BOX" and np.allclose(s["scale"], (0.003, 0.005, 0.038), atol=0.0001)
+            )
+            if named or legacy:
                 x, y, z = s["pose"][:3]
                 anchors.setdefault(y, []).append(x)
+                string_z = z + s["scale"][2]
         centers = sorted((y, min(xs), max(xs)) for y, xs in anchors.items() if len(xs) == 2)
         if len(centers) != 88:
             return
@@ -405,16 +410,40 @@ class Stage:
             edge.segments = 2
             obj.modifiers.new("Face normals", "WEIGHTED_NORMAL")
 
-        rail("Hitch pin plate", [(end + 0.011, y) for y, _, end in centers], 0.021, 0.682, 0.764, "cast iron")
-        rail("Continuous bridge cap", [(end - 0.016, y) for y, _, end in centers], 0.009, 0.682, 0.766, "walnut")
-        rail("Front pinblock", [(start, y) for y, start, _ in centers], 0.011, 0.699, 0.763, "walnut")
-        rail("Plate flange", [(0.692, y) for y, _, _ in centers], 0.033, 0.761, 0.783, "cast iron")
+        rail(
+            "Hitch pin plate", [(end + 0.011, y) for y, _, end in centers], 0.021, 0.682, string_z - 0.005, "cast iron"
+        )
+        rail(
+            "Continuous bridge cap",
+            [(end - 0.016, y) for y, _, end in centers],
+            0.009,
+            0.682,
+            string_z - 0.003,
+            "walnut",
+        )
+        rail("Front pinblock", [(start, y) for y, start, _ in centers], 0.011, 0.699, string_z - 0.006, "walnut")
+        rail(
+            "Plate flange",
+            [(start - 0.030, y) for y, start, _ in centers],
+            0.016,
+            string_z - 0.016,
+            string_z + 0.006,
+            "cast iron",
+        )
         for index in (8, 32, 54, 75):
-            y, _, end = centers[index]
-            if end < 0.78:
+            y, start, end = centers[index]
+            if end - start < 0.14:
                 continue
-            self.rod("Cast plate strut", (0.692, y - 0.041, 0.783), (end - 0.025, y + 0.007, 0.779), 0.011, "cast iron")
-            self.object("Plate bolt", "CYLINDER", (0.006, 0.003, 0), (0.69, y - 0.041, 0.789, 0, 0, 0, 1), "steel")
+            self.rod(
+                "Cast plate strut",
+                (start - 0.030, y, string_z + 0.009),
+                (end - 0.025, y + 0.007, string_z + 0.007),
+                0.011,
+                "cast iron",
+            )
+            self.object(
+                "Plate bolt", "CYLINDER", (0.006, 0.003, 0), (start - 0.030, y, string_z + 0.018, 0, 0, 0, 1), "steel"
+            )
 
     def music_pages(self):
         """Two printed pages on the grand's sloping desk, engraved from the played melody."""
@@ -684,17 +713,23 @@ class Stage:
             quaternion[1:] *= np.cumprod(signs)[:, None]
             obj.rotation_mode = "QUATERNION"
             obj.matrix_world = matrix(motion[0])
-            action = None
+            curves = None
             for path, values in (("location", motion[:, :3]), ("rotation_quaternion", quaternion[:, [3, 0, 1, 2]])):
                 for axis, channel in enumerate(values.T):
                     if np.ptp(channel) < 1e-6:
                         continue
-                    if action is None:
+                    if curves is None:
                         action = bpy.data.actions.new(obj.name + " measured")
-                        obj.animation_data_create().action = action
+                        slot = action.slots.new(id_type="OBJECT", name=obj.name)
+                        strip = action.layers.new("Newton poses").strips.new(type="KEYFRAME")
+                        curves = strip.channelbag(slot, ensure=True).fcurves
+                        animation = obj.animation_data_create()
+                        animation.action = action
+                        animation.action_slot = slot
                     changed = np.abs(np.diff(channel)) > 1e-7
                     keep = np.r_[True, changed] | np.r_[changed, True]
-                    curve = action.fcurves.new(path, index=axis)
+                    keep[[0, -1]] = True
+                    curve = curves.new(path, index=axis)
                     samples = np.column_stack((frames[keep], channel[keep])).astype(np.float32)
                     curve.keyframe_points.add(len(samples))
                     curve.keyframe_points.foreach_set("co", samples.ravel())
@@ -704,36 +739,41 @@ class Stage:
         self.scene.render.use_motion_blur = True
         self.scene.render.motion_blur_shutter = 0.45
 
+    def verify_playback(self):
+        """Check evaluated movie transforms against Newton at three interior capture times."""
+        for sample in np.unique(np.linspace(0, len(self.poses) - 1, 7, dtype=int)[1::2]):
+            frame = 1 + sample * self.args.fps / self.pose_fps
+            self.scene.frame_set(int(frame), subframe=frame % 1)
+            graph = bpy.context.evaluated_depsgraph_get()
+            for obj, pose in zip(self.parents, self.poses[sample], strict=True):
+                actual = obj.evaluated_get(graph).matrix_world
+                if np.max(np.abs(np.asarray(actual) - np.asarray(matrix(pose)))) > 0.00005:
+                    raise RuntimeError(f"{obj.name} does not follow its Newton recording at sample {sample}")
+        self.scene.frame_set(self.scene.frame_start)
+
     def frame(self, scene, *_):
-        time = max(0.0, (scene.frame_current - 1) / self.args.fps) if self.args.time is None else self.args.time
-        if self.args.time is not None or self.args.proof:
-            at = min(time * self.pose_fps, len(self.poses) - 1)
-            left = self.poses[int(at)]
-            right = self.poses[min(int(at) + 1, len(self.poses) - 1)].copy()
-            right[:, 3:] *= np.where(np.sum(left[:, 3:] * right[:, 3:], axis=1) < 0, -1, 1)[:, None]
-            poses = left + (right - left) * (at - int(at))
-            poses[:, 3:] /= np.linalg.norm(poses[:, 3:], axis=1, keepdims=True)
-            for obj, p in zip(self.parents, poses, strict=True):
-                obj.matrix_world = matrix(p)
+        time = max(0.0, (scene.frame_current_final - 1) / self.args.fps)
         y = self.drum_y
         shots = [
-            (0, (5.65, -0.39, 2.84), (0.19, -0.21, 0.70), 34),
-            (3.7, (1.28, 0.67, 1.54), (0.15, 1.72, 1.08), 44),
+            (0, (-0.08, -0.25, 0.97), (0.40, 0.275, 0.733), 55),
+            (2.85, (5.65, -0.39, 2.64), (0.19, -0.21, 0.70), 34),
+            (5.05, (1.28, 0.67, 1.54), (0.15, 1.72, 1.08), 44),
             (7.9, (-0.78, -0.92, 1.12), (0.21, 0.49, 0.56), 28),
             (10.7, (-0.08, -0.25, 0.97), (0.40, 0.275, 0.733), 60),
             (12.1, (1.94, y - 0.55, 1.15), (0.19, y, 0.54), 29),
             (14.8, (-0.72, y - 0.87, 0.99), (0.15, y, 0.54), 29),
             (16.4, (1.82, y - 2.28, 1.06), (0.14, y - 1.73, 0.59), 27),
+            (19.0, (0.58, y - 2.42, 0.90), (0.25, y - 1.72, 0.636), 55),
             (20.8, (0.97, 3.47, 1.42), (0.15, 2.54, 1.08), 41),
             (23.1, (0.74, -0.05, 0.245), (0.31, 0.54, 0.17), 34),
             (25.0, (0.98, y - 1.71, 1.37), (0.18, y - 0.72, 1.07), 37),
             (29.3, (-0.075, 1.19, 1.29), (0.45, 0.37, 0.70), 43),
-            (32.6, (5.34, -0.28, 2.04), (0.17, -0.21, 0.67), 31),
+            (32.6, (-0.08, -0.25, 0.97), (0.40, 0.275, 0.733), 55),
+            (35.1, (5.34, -0.28, 2.04), (0.17, -0.21, 0.67), 31),
         ]
-        start, eye, look, lens = next(z for z in reversed(shots) if z[0] <= time)
+        _, eye, look, lens = next(z for z in reversed(shots) if z[0] <= time)
         eye = Vector(eye)
         look = Vector(look)
-        eye.y += 0.019 * min(time - start, 5)
         cam = self.camera
         cam.location = eye
         cam.rotation_euler = (look - eye).to_track_quat("-Z", "Y").to_euler()
@@ -790,19 +830,21 @@ def main():
     scene.frame_start = args.first_frame
     scene.frame_end = args.frames
     bpy.app.handlers.frame_change_pre.append(stage.frame)
-    if args.time is None and not args.proof:
-        stage.animate()
+    stage.animate()
+    stage.verify_playback()
     stage.frame(scene)
     if args.proof:
         args.output.mkdir(parents=True, exist_ok=True)
         for moment in args.proof:
-            args.time = moment
-            stage.frame(scene)
+            frame = 1 + moment * args.fps
+            scene.frame_set(int(frame), subframe=frame % 1)
             scene.render.filepath = str((args.output / f"at-{moment:05.2f}.jpg").resolve())
             bpy.ops.render.render(write_still=True)
     elif args.time is None:
         bpy.ops.render.render(animation=True)
     else:
+        frame = 1 + args.time * args.fps
+        scene.frame_set(int(frame), subframe=frame % 1)
         bpy.ops.render.render(write_still=True)
 
 

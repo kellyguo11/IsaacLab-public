@@ -65,7 +65,8 @@ def sound(voice, force, contact_xyz, hz, closed=None):
             dry + 40 * velocity(dry, RATE, body_hz, 38, 0.23) + 58 * velocity(dry, RATE, body_hz * 1.8, 55, 0.20)
         )
     elif modes.string:
-        dry = 0.80 * (dry + 16 * velocity(dry, RATE, 195, 45, 0.35) + 28 * velocity(dry, RATE, 475, 72, 0.24))
+        # One soundboard radiation gain for every course and dynamic in the concert mix.
+        dry = 2.0 * (dry + 16 * velocity(dry, RATE, 195, 45, 0.35) + 28 * velocity(dry, RATE, 475, 72, 0.24))
     else:
         dry *= {"ride": 0.68, "hat": 1.35, "kick": 0.025, "snare": 0.10}.get(voice.family, 0.046)
     return dry

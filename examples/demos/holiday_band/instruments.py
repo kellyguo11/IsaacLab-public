@@ -87,7 +87,7 @@ class Voice:
 
 
 def add_piano(builder):
-    """Pressing a lever launches a guided hammer against its own string termination."""
+    """Each weighted key lifts a jack that throws a hinged felt hammer against its speaking wire."""
     voices, keys = [], []
     felt = newton.ModelBuilder.ShapeConfig(density=520, ke=6e4, kd=50, gap=0.0)
     white_index = -1
@@ -96,7 +96,7 @@ def add_piano(builder):
         white_index += int(not black)
         y = PIANO_Y - 0.27 + (25 - white_index - 0.5 * black) * KEY_PITCH
         hz = 440 * 2 ** ((midi - 69) / 12)
-        length = min(1.67, np.sqrt(WIRE_TENSION / WIRE_DENSITY) / (2 * hz))
+        length = min(1.53, np.sqrt(WIRE_TENSION / WIRE_DENSITY) / (2 * hz))
         density = WIRE_TENSION / (2 * hz * length) ** 2
         pivot = (KEY_X + 0.084, y, KEY_Z - 0.008)
         key = builder.add_link(xform=pose(*pivot), label=f"key_{midi}")
@@ -122,14 +122,17 @@ def add_piano(builder):
             )
         )
         if not black:
+            # The ivory finish covers the lever up to the black-key shoulders.
+            # Only the original playing surface carries the tactile collision.
+            box(builder, key, (-0.089, 0, 0.008), (0.035, 0.0112, 0.0002), IVORY, label="white_key_veneer")
             cut = 0.0052
             low = -cut if (midi + 1) % 12 in (1, 3, 6, 8, 10) else -0.0112
             high = cut if (midi - 1) % 12 in (1, 3, 6, 8, 10) else 0.0112
             box(
                 builder,
                 key,
-                (-0.0155, (low + high) / 2, 0),
-                (0.0445, (high - low) / 2, 0.0079),
+                (-0.0125, (low + high) / 2, 0.0003),
+                (0.0415, (high - low) / 2, 0.008),
                 IVORY,
                 label="white_key_tail",
             )
@@ -176,19 +179,28 @@ def add_piano(builder):
             (0.0022, 0.0016, 0.0015),
             GOLD,
         )
-        hammer_origin = (x, y, KEY_Z + 0.028)
-        flange = (x + 0.079, y, hammer_origin[2])
+        # The key lifts the knuckle near the flange. The longer shank carries the
+        # felt head away from the player, across the pinblock to the speaking wire.
+        knuckle_arm = 0.079
+        head_arm = 0.292
+        flange = (x - knuckle_arm, y, KEY_Z + 0.028)
+        strike_x = flange[0] + head_arm
         hammer = builder.add_link(xform=pose(*flange), label=f"hammer_{midi}")
-        box(builder, hammer, (-0.043, 0, 0.001), (0.036, 0.0021, 0.0024), WOOD, felt)
-        box(builder, hammer, (-0.079, 0, -0.005), (0.006, 0.0042, 0.005), WOOD, felt)
+        box(builder, hammer, (head_arm / 2, 0, 0.001), (head_arm / 2, 0.0018, 0.0018), WOOD, felt)
+        box(builder, hammer, (knuckle_arm, 0, -0.005), (0.006, 0.0042, 0.005), WOOD, felt)
         tip = builder.add_shape_capsule(
-            hammer, xform=pose(-0.079, 0, 0.011), radius=0.0039, half_height=0.0040, cfg=felt, color=(0.79, 0.65, 0.56)
+            hammer,
+            xform=pose(head_arm, 0, 0.011),
+            radius=0.0039,
+            half_height=0.0040,
+            cfg=felt,
+            color=(0.79, 0.65, 0.56),
         )
         joint = builder.add_joint_revolute(
             -1,
             hammer,
             parent_xform=pose(*flange),
-            axis=(0, 1, 0),
+            axis=(0, -1, 0),
             limit_lower=0.0,
             limit_upper=0.28,
             damping=0.00010,
@@ -197,9 +209,9 @@ def add_piano(builder):
             label=f"hammer_flange_{midi}",
         )
         builder.add_articulation([joint])
-        string_z = hammer_origin[2] + 0.019 + 0.0020
+        string_z = flange[2] + 0.019 + 0.007
         # A local contact patch represents the string's transverse driving point.
-        strike = (x, y, string_z + 0.001)
+        strike = (strike_x, y, string_z + 0.001)
         string = builder.add_link(xform=pose(*strike), label=f"string_{i}")
         modes = Resonator(string=True, size=length, density=density)
         mass = float(modes.port_mass)
@@ -222,7 +234,7 @@ def add_piano(builder):
             label=f"string_displacement_{i}",
         )
         builder.add_articulation([joint])
-        start = x - STRIKE_FRACTION * length
+        start = strike_x - STRIKE_FRACTION * length
         course = 1 if midi < 32 else 2 if midi < 49 else 3
         for strand in range(course):
             box(
@@ -232,8 +244,15 @@ def add_piano(builder):
                 (length / 2, 0.00075, 0.00075),
                 GOLD,
             )
-        for anchor_x in (start, start + length):
-            box(builder, -1, (anchor_x, y, (string_z + 0.693) / 2), (0.003, 0.005, (string_z - 0.693) / 2), WOOD)
+        for side, anchor_x in (("front", start), ("hitch", start + length)):
+            box(
+                builder,
+                -1,
+                (anchor_x, y, (string_z + 0.693) / 2),
+                (0.003, 0.005, (string_z - 0.693) / 2),
+                WOOD,
+                label=f"{side}_bearing_{midi}",
+            )
             builder.add_shape_sphere(-1, xform=pose(anchor_x, y, string_z), radius=0.002, cfg=passive(), color=GOLD)
         voices.append(
             Voice(

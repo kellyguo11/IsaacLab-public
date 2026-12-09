@@ -73,7 +73,7 @@ def grand_case(builder, mid):
     shell_start = builder.shape_count
     lacquer = (0.035, 0.048, 0.061)
     widths = [
-        (0.27, 0.63),
+        (0.328, 0.63),
         (0.50, 0.63),
         (0.86, 0.61),
         (1.03, 0.52),
@@ -90,7 +90,8 @@ def grand_case(builder, mid):
     # Long straight bass rim, concave treble rim and radiused tail.
     rows = [(x, mid + 0.65, mid - w) for x, w in widths]
     boards(builder, [ring(x, a, b, 0.74, 0.74, 0.094) for x, a, b in rows], lacquer, "bent_rim", solid=True)
-    boards(builder, [ring(x, a - 0.012, b + 0.012, 0.835, 0.835, 0.008) for x, a, b in rows], WOOD, "soundboard")
+    # The spruce soundboard begins inside the rim, behind the exposed keys.
+    boards(builder, [ring(x, a - 0.012, b + 0.012, 0.835, 0.835, 0.008) for x, a, b in rows[1:]], WOOD, "soundboard")
     for side in (1, 2):
         boards(
             builder,
@@ -102,8 +103,11 @@ def grand_case(builder, mid):
     for dy in (-0.635, 0.635):
         box(builder, -1, (0.410, mid + dy, 0.889), (0.120, 0.020, 0.033), lacquer, label="grand_cheek")
     box(builder, -1, (0.345, mid, 0.853), (0.014, 0.635, 0.014), lacquer, label="key_slip")
-    box(builder, -1, (0.530, mid, 0.905), (0.018, 0.614, 0.038), lacquer, label="fallboard")
-    box(builder, -1, (0.526, mid, 0.946), (0.019, 0.614, 0.0023), GOLD, label="fallboard_hinge")
+    # Put the nameboard in front of the hammer flanges, with clearance under
+    # its lower edge for the raised black keys. The folded top covers the action.
+    box(builder, -1, (0.488, mid, 0.922), (0.004, 0.614, 0.023), lacquer, label="fallboard")
+    box(builder, -1, (0.515, mid, 0.947), (0.031, 0.614, 0.003), lacquer, label="fallboard_cap")
+    box(builder, -1, (0.541, mid, 0.951), (0.003, 0.614, 0.0015), GOLD, label="fallboard_hinge")
     desk = []
     for x, z in ((0.554, 0.944), (0.634, 1.126)):
         desk.append(ring(x, mid - 0.288, mid + 0.288, z, z, 0.010))
