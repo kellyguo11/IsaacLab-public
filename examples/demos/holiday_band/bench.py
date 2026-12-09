@@ -45,6 +45,11 @@ class G1ArmPlayer:
         ]
         self.slots = [MOTOR_SLOTS[name] for hand in self.hands for name in hand.names]
         self.joints = [name for hand in self.hands for name in hand.names]
+        self.holding_effort = {
+            MOTOR_SLOTS[name.rsplit("/", 1)[-1]]: torque
+            for name, torque in plan.get("holding_effort_Nm", {}).items()
+            if name.startswith(role + "/") and name.rsplit("/", 1)[-1] in self.joints
+        }
         self.last_tick = -1
 
     def step(self, tick, force_n):
@@ -66,6 +71,20 @@ class G1ArmPlayer:
             raise ValueError("Invalid arm targets for this musician.")
         for slot, angle in targets.items():
             low_cmd.motor_cmd[slot].q = angle
+            if slot in self.holding_effort:
+                low_cmd.motor_cmd[slot].tau = self.holding_effort[slot]
+
+
+def wuji_positions(plan, role, side):
+    """Return the held position command for a Wuji SDK hand in finger-major radians."""
+    if plan.get("hand_model") != "wuji" or role not in ROLES or side not in ("left", "right"):
+        raise ValueError("Choose a Wuji performance, a concert role and a hand side.")
+    setup = {
+        label.rsplit("/", 1)[-1]: q
+        for label, q in plan["wuji_position_targets_rad"].items()
+        if label.startswith(role + "/")
+    }
+    return np.asarray([[setup[f"{side}_finger{i}_joint{j}"] for j in range(1, 5)] for i in range(1, 6)])
 
 
 def verify_take(directory):
@@ -73,6 +92,14 @@ def verify_take(directory):
     plan = json.loads((directory / "controller.json").read_text())
     players = [G1ArmPlayer(plan, role) for role in ROLES]
     with np.load(directory / "telemetry.npz") as data:
+        if plan.get("hand_model") == "wuji":
+            settings = np.concatenate(
+                [wuji_positions(plan, role, side).ravel() for role in ROLES for side in ("left", "right")]
+            )
+            np.testing.assert_allclose(data["wuji_target_rad"], settings, rtol=0, atol=2e-6)
+            positions = data["wuji_measured_rad"]
+            if positions.shape[1] != 240 or not np.isfinite(positions).all():
+                raise ValueError("Invalid Wuji encoder recording.")
         stride = round(1 / (plan["control_hz"] * float(data["dt"])))
         names = list(data["joint_names"])
         columns = [names.index(f"{p.role}/{joint}") for p in players for joint in p.joints]
@@ -96,6 +123,8 @@ def verify_take(directory):
             replay = [cmd[slot] for player, cmd in zip(players, targets, strict=True) for slot in player.slots]
             np.testing.assert_allclose(replay, recorded, atol=2e-6, rtol=0, err_msg=f"Control tick {tick}")
     print(f"Reproduced {len(expected)} control ticks on {len(columns)} G1 motor axes.")
+    if plan.get("hand_model") == "wuji":
+        print(f"Verified 240 Wuji finger targets and {len(positions)} encoder samples per joint.")
 
 
 if __name__ == "__main__":

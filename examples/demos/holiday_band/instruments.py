@@ -14,7 +14,7 @@ import warp as wp
 from resonance import STRIKE_FRACTION, WIRE_DENSITY, WIRE_TENSION, Resonator
 
 PIANO_Y = 0.55
-KEY_Z = 0.88
+KEY_Z = 0.72
 KEY_X = 0.405
 KEY_PITCH = 0.0235
 PAD_OFFSET = (0.046, 0.0, -0.026)
@@ -83,6 +83,7 @@ class Voice:
     modes: Resonator
     family: str = "grand"
     axis: int = 2
+    normal: tuple[float, float, float] | None = None
 
 
 def add_piano(builder):
@@ -120,6 +121,18 @@ def add_piano(builder):
                 compliant(1.8e10),
             )
         )
+        if not black:
+            cut = 0.0052
+            low = -cut if (midi + 1) % 12 in (1, 3, 6, 8, 10) else -0.0112
+            high = cut if (midi - 1) % 12 in (1, 3, 6, 8, 10) else 0.0112
+            box(
+                builder,
+                key,
+                (-0.0155, (low + high) / 2, 0),
+                (0.0445, (high - low) / 2, 0.0079),
+                IVORY,
+                label="white_key_tail",
+            )
         joint = builder.add_joint_revolute(
             -1,
             key,
@@ -220,7 +233,7 @@ def add_piano(builder):
                 GOLD,
             )
         for anchor_x in (start, start + length):
-            box(builder, -1, (anchor_x, y, (string_z + 0.853) / 2), (0.003, 0.005, (string_z - 0.853) / 2), WOOD)
+            box(builder, -1, (anchor_x, y, (string_z + 0.693) / 2), (0.003, 0.005, (string_z - 0.693) / 2), WOOD)
             builder.add_shape_sphere(-1, xform=pose(anchor_x, y, string_z), radius=0.002, cfg=passive(), color=GOLD)
         voices.append(
             Voice(
@@ -267,8 +280,33 @@ def add_drum(builder, name, center, radius, tip, family="drum"):
     )
     builder.add_articulation([joint])
     if plate:
+        from lutherie import beam, turned
+
+        builder.shape_flags[head] &= ~int(newton.ShapeFlags.VISIBLE)
+        profile = [
+            (0.006, -0.003),
+            (0.26 * radius, -0.002),
+            (radius, -0.0045),
+            (radius, -0.0033),
+            (0.73 * radius, -0.001),
+            (0.46 * radius, 0),
+            (0.30 * radius, 0.003),
+            (0.21 * radius, 0.014),
+            (0.11 * radius, 0.019),
+            (0.006, 0.020),
+        ]
+        turned(builder, profile, GOLD, name + "_lathed_bronze", body)
+        builder.add_shape_cylinder(
+            body,
+            xform=pose(0, 0, 0.023),
+            radius=0.011,
+            half_height=0.004,
+            cfg=passive(),
+            color=(0.035, 0.029, 0.024),
+            label="cymbal_felt",
+        )
         builder.add_shape_cone(
-            body, xform=pose(0, 0, 0.014), radius=0.043, half_height=0.014, color=GOLD, cfg=passive()
+            body, xform=pose(0, 0, 0.030), radius=0.003, half_height=0.004, color=(0.60, 0.60, 0.61), cfg=passive()
         )
         if family == "hat":
             builder.add_shape_cylinder(
@@ -279,36 +317,75 @@ def add_drum(builder, name, center, radius, tip, family="drum"):
                 color=(0.65, 0.42, 0.10),
                 cfg=passive(),
             )
-        box(builder, -1, (x, y, z / 2), (0.009, 0.009, z / 2 - 0.012), GOLD)
+        beam(builder, (x, y, 0.02), (x, y, z - 0.012), 0.006, (0.55, 0.56, 0.57))
+        for angle in np.linspace(0, 2 * np.pi, 3, endpoint=False):
+            beam(
+                builder,
+                (x, y, 0.17),
+                (x + 0.14 * np.cos(angle), y + 0.14 * np.sin(angle), 0.012),
+                0.005,
+                (0.50, 0.51, 0.52),
+            )
         target = (x + 0.052, y + 0.009, z) if family == "hat" else (x - 0.066, y + 0.030, z)
         return Voice(name, target, (x, y, z), head, tip, radius, modes, family)
+    shell_depth = 0.090 if family == "snare" else 0.138
+    from lutherie import turned
+
+    turned(
+        builder,
+        [
+            (radius + 0.006, -shell_depth - 0.005),
+            (radius + 0.010, -shell_depth),
+            (radius + 0.010, -0.010),
+            (radius + 0.006, -0.006),
+        ],
+        RED,
+        "drum_shell",
+        transform=pose(x, y, z),
+    )
     for angle in np.arange(32) * 2 * math.pi / 32:
         stave_radius = radius + 0.007
-        center = wp.vec3(x + stave_radius * math.cos(angle), y + stave_radius * math.sin(angle), z - 0.082)
+        center = wp.vec3(
+            x + stave_radius * math.cos(angle), y + stave_radius * math.sin(angle), z - shell_depth / 2 - 0.006
+        )
         rotation = wp.quat_from_axis_angle(wp.vec3(0, 0, 1), float(angle))
         builder.add_shape_box(
             -1,
             xform=wp.transform(center, rotation),
             hx=0.003,
             hy=stave_radius * math.tan(math.pi / 32),
-            hz=0.078,
+            hz=shell_depth / 2,
             color=RED if family == "snare" else GREEN,
             cfg=fixture(),
         )
-    for dz in (-0.014, -0.15):
+        builder.shape_flags[-1] &= ~int(newton.ShapeFlags.VISIBLE)
+    for dz in (-0.009, -shell_depth):
         builder.add_shape_cylinder(
-            -1, xform=pose(x, y, z + dz), radius=radius + 0.005, half_height=0.004, color=GOLD, cfg=passive()
+            -1,
+            xform=pose(x, y, z + dz),
+            radius=radius + 0.012,
+            half_height=0.003,
+            color=(0.53, 0.56, 0.58),
+            cfg=passive(),
+            label="chrome_hoop",
         )
     for angle in np.arange(8) * math.pi / 4:
         box(
             builder,
             -1,
-            (x + radius * math.cos(angle), y + radius * math.sin(angle), z - 0.08),
-            (0.003, 0.003, 0.066),
-            GOLD,
+            (x + (radius + 0.011) * math.cos(angle), y + (radius + 0.011) * math.sin(angle), z - shell_depth / 2),
+            (0.0038, 0.0038, shell_depth * 0.41),
+            (0.53, 0.56, 0.58),
+            label="tension_lug",
         )
-    box(builder, -1, (x, y, 0.36), (0.013, 0.013, 0.36), GOLD, fixture())
-    box(builder, -1, (x, y, 0.013), (0.103, 0.08, 0.013), GREEN)
+    from lutherie import beam
+
+    metal = (0.56, 0.59, 0.60)
+    mast = x + 0.15
+    beam(builder, (mast, y, 0.025), (mast, y, z - 0.08), 0.009, metal)
+    beam(builder, (mast, y, z - 0.11), (x, y, z - 0.065), 0.008, metal)
+    for angle in np.linspace(0, 2 * np.pi, 3, endpoint=False):
+        beam(builder, (mast, y, 0.16), (mast + 0.11 * np.cos(angle), y + 0.11 * np.sin(angle), 0.012), 0.0055, metal)
     return Voice(name, (x, y, z), (x, y, z), head, tip, radius, modes, family)
 
 
@@ -338,25 +415,64 @@ def dress_stage(builder, drum_y):
         builder.add_shape_sphere(
             -1, xform=pose(rear + 0.078, y, z), radius=0.022, color=(1.0, 0.87, 0.45), cfg=passive()
         )
-    for y in (PIANO_Y, drum_y):
-        # Visible pelvis bracket for the physical rehearsal fixture.
-        box(builder, -1, (-0.115, y, 0.39), (0.022, 0.027, 0.39), GREEN)
-        box(builder, -1, (-0.073, y, 0.77), (0.065, 0.043, 0.017), GOLD)
-    for x, y, h in ((-0.67, drum_y - 0.46, 1.50), (-0.91, center_y + 0.04, 1.75), (-0.71, PIANO_Y + 0.45, 1.43)):
-        box(builder, -1, (x, y, 0.15), (0.04, 0.04, 0.15), WOOD)
-        for j in range(3):
-            radius = h * (0.18 - 0.035 * j)
-            mid = h * (0.34 + 0.20 * j)
-            builder.add_shape_cone(
+    # Contact surfaces and furniture for the three seated musicians.
+    from lutherie import quartet_stations
+    from posture import FOOT_X, PIANO_FOOT_Z, SEAT_Z
+
+    leather = (0.078, 0.050, 0.036)
+    for role, y in (("piano", PIANO_Y), ("drums", drum_y), ("cello", quartet_stations(PIANO_Y, drum_y)[3])):
+        seat = 0.639 + SEAT_Z[role]
+        if role == "drums":
+            builder.add_shape_cylinder(
                 -1,
-                xform=pose(x, y, mid),
-                radius=radius,
-                half_height=h * 0.22,
-                cfg=passive(),
-                color=(0.035, 0.22 + 0.04 * j, 0.135),
+                xform=pose(-0.074, y, seat - 0.024),
+                radius=0.138,
+                half_height=0.024,
+                cfg=fixture(),
+                color=leather,
+                label="throne_cushion",
             )
-            for k in range(7):
-                a = k * 2 * math.pi / 7 + j
-                p = (x + 0.77 * radius * math.cos(a), y + 0.77 * radius * math.sin(a), mid - 0.12 * h)
-                builder.add_shape_sphere(-1, xform=pose(*p), radius=0.025, color=GOLD if k % 2 else RED, cfg=passive())
-        builder.add_shape_sphere(-1, xform=pose(x, y, 0.96 * h), radius=0.034, color=GOLD, cfg=passive())
+            builder.add_shape_cylinder(
+                -1,
+                xform=pose(-0.032, y, seat * 0.50),
+                radius=0.018,
+                half_height=seat * 0.46,
+                cfg=passive(),
+                color=(0.52, 0.54, 0.55),
+                label="throne_stem",
+            )
+            from lutherie import beam
+
+            for angle in np.arange(3) * 2 * np.pi / 3:
+                beam(
+                    builder,
+                    (-0.032, y, 0.21),
+                    (-0.032 + 0.17 * np.cos(angle), y + 0.17 * np.sin(angle), 0.015),
+                    0.012,
+                    (0.52, 0.54, 0.55),
+                )
+        else:
+            width = 0.33 if role == "piano" else 0.194
+            box(builder, -1, (-0.068, y, seat - 0.025), (0.118, width, 0.025), leather, fixture(), role + "_cushion")
+            for x in (-0.157, 0.062):
+                for dy in (-width + 0.032, width - 0.032):
+                    box(
+                        builder,
+                        -1,
+                        (x, y + dy, (seat - 0.047) / 2),
+                        (0.016, 0.016, (seat - 0.047) / 2),
+                        WOOD,
+                        fixture(),
+                        role + "_chair_leg",
+                    )
+            if role == "cello":
+                box(builder, -1, (-0.187, y, seat + 0.15), (0.014, width, 0.105), WOOD, fixture(), "chair_back")
+    box(
+        builder,
+        -1,
+        (FOOT_X + 0.057, PIANO_Y, PIANO_FOOT_Z / 2),
+        (0.17, 0.23, PIANO_FOOT_Z / 2),
+        (0.115, 0.077, 0.047),
+        fixture(),
+        "pedal_riser",
+    )

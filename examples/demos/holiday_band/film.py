@@ -38,22 +38,22 @@ class ConcertFilm:
         stations = quartet_stations(PIANO_Y, drum_y)
         shot = int(max(0, phase) // 4) % 8
         if phase < 0 or phase >= 63 or shot == 0:
-            sim.set_camera_view(eye=(4.85, -1.02, 2.15), target=(0.24, -0.30, 1.04))
+            sim.set_camera_view(eye=(5.60, -0.38, 2.72), target=(0.20, -0.22, 0.70))
             label = "Chamber ensemble"
         elif 8 <= phase < 10.2 or 59.6 <= phase < 61.0:
-            sim.set_camera_view(eye=(0.55, PIANO_Y - 0.58, 0.32), target=(0.10, PIANO_Y, 0.075))
+            sim.set_camera_view(eye=(0.74, PIANO_Y - 0.60, 0.25), target=(0.31, PIANO_Y, 0.17))
             label = "Piano pedals"
         elif shot in (1, 5):
-            sim.set_camera_view(eye=(0.75, PIANO_Y - 1.02, 1.52), target=(0.55, PIANO_Y - 0.27, 0.98))
+            sim.set_camera_view(eye=(-0.50, PIANO_Y - 1.22, 1.14), target=(0.26, PIANO_Y - 0.09, 0.66))
             label = "Grand piano"
         elif shot in (2, 6):
-            sim.set_camera_view(eye=(1.38, drum_y - 0.64, 1.55), target=(0.23, drum_y, 0.80))
+            sim.set_camera_view(eye=(1.57, drum_y - 0.53, 1.16), target=(0.19, drum_y, 0.58))
             label = "Drum kit"
         else:
             pair = stations[:2] if shot == 3 else stations[2:]
             center = sum(pair) / 2 - 0.15
-            eye = (1.54, center - 0.40, 1.40) if shot == 3 else (-0.32, center - 1.15, 1.58)
-            sim.set_camera_view(eye=eye, target=(0.20, center, 0.99))
+            eye = (1.67, center - 0.51, 1.38) if shot == 3 else (2.05, center - 0.55, 1.16)
+            sim.set_camera_view(eye=eye, target=(0.20, center, 1.08 if shot == 3 else 0.78))
             label = "Violins I & II" if shot == 3 else "Viola & cello"
         pixels = sim.visualizers[0].render_rgb_array()
         image = Image.fromarray(np.ascontiguousarray(pixels[:, :, :3]))

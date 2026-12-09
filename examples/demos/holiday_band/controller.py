@@ -22,9 +22,12 @@ STROKES = {
 
 
 class StrokeController:
-    def __init__(self, names, part, poses, transfers, advance_s, kind="piano", releases=None, preparations=None):
+    def __init__(
+        self, names, part, poses, transfers, advance_s, kind="piano", releases=None, preparations=None, lift_time=0.065
+    ):
         self.preparations = preparations or {}
         self.releases = releases or {}
+        self.lift_time = lift_time
         self.kind = kind
         self.names = list(names)
         self.part = part
@@ -39,6 +42,7 @@ class StrokeController:
         """Export the calibrated joint-space waypoints, score and crossing paths."""
         return dict(
             kind=self.kind,
+            lift_time=self.lift_time,
             preparations={str(i): v.tolist() for i, v in self.preparations.items()},
             releases={str(i): v.tolist() for i, v in self.releases.items()},
             joints=self.names,
@@ -60,6 +64,7 @@ class StrokeController:
             data.get("kind", "piano"),
             {int(i): np.asarray(v) for i, v in data.get("releases", {}).items()},
             {int(i): np.asarray(v) for i, v in data.get("preparations", {}).items()},
+            lift_time=data.get("lift_time", 0.065),
         )
 
     def ready(self, stroke):
@@ -101,11 +106,11 @@ class StrokeController:
             if self.kind == "pluck" and phase > 0:
                 # Lift on the far side of the string before resetting for another pluck.
                 lift = self.releases[stroke.voice]
-                if phase < 0.065:
-                    u = 0.5 - 0.5 * math.cos(math.pi * phase / 0.065)
+                if phase < self.lift_time:
+                    u = 0.5 - 0.5 * math.cos(math.pi * phase / self.lift_time)
                     bottom = up + max(0.0, minimum + travel * stroke.accent - self.feedback) * (down - up)
                     return (1 - u) * bottom + u * lift
-                u = 0.5 - 0.5 * math.cos(math.pi * (phase - 0.065) / 0.040)
+                u = 0.5 - 0.5 * math.cos(math.pi * (phase - self.lift_time) / (0.105 - self.lift_time))
                 return (1 - u) * lift + u * up
             depth = max(0, weight * (minimum + travel * stroke.accent) - self.feedback)
             return up + depth * (down - up)

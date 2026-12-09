@@ -1,0 +1,810 @@
+# Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+"""Photograph measured Newton geometry with Blender Cycles. Invoked by photograph.py."""
+
+import argparse
+import json
+import math
+import sys
+from pathlib import Path
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Quaternion, Vector
+
+
+def matrix(pose):
+    x, y, z, qx, qy, qz, qw = pose
+    return Matrix.LocRotScale((x, y, z), Quaternion((qw, qx, qy, qz)), (1, 1, 1))
+
+
+def material(name, color, roughness, metal=0, coat=0, grain=False):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nodes, links = m.node_tree.nodes, m.node_tree.links
+    shader = nodes.get("Principled BSDF")
+    for pin, val in (
+        ("Base Color", (*color, 1)),
+        ("Roughness", roughness),
+        ("Metallic", metal),
+        ("Coat Weight", coat),
+        ("Coat Roughness", 0.13),
+    ):
+        shader.inputs[pin].default_value = val
+    if grain:
+        tc = nodes.new("ShaderNodeTexCoord")
+        mapping = nodes.new("ShaderNodeVectorMath")
+        mapping.operation = "MULTIPLY"
+        mapping.inputs[1].default_value = (1.9, 34, 17)
+        links.new(tc.outputs["Object"], mapping.inputs[0])
+        noise = nodes.new("ShaderNodeTexNoise")
+        noise.inputs["Scale"].default_value = 6
+        noise.inputs["Detail"].default_value = 4.0
+        links.new(mapping.outputs[0], noise.inputs["Vector"])
+        ramp = nodes.new("ShaderNodeValToRGB")
+        for el, where, v in zip(ramp.color_ramp.elements, (0.24, 0.78), (0.43, 1.42)):
+            el.position = where
+            el.color = (*[min(0.99, a * v) for a in color], 1)
+        links.new(noise.outputs["Fac"], ramp.inputs[0])
+        links.new(ramp.outputs[0], shader.inputs["Base Color"])
+        bump = nodes.new("ShaderNodeBump")
+        bump.inputs["Strength"].default_value = 0.13
+        bump.inputs["Distance"].default_value = 0.00012
+        links.new(noise.outputs["Fac"], bump.inputs["Height"])
+        links.new(bump.outputs[0], shader.inputs["Normal"])
+    return m
+
+
+def primitive(kind, scale):
+    x, y, z = scale
+    if kind == "BOX":
+        verts = [
+            (sx * x, sy * y, sz * z)
+            for sx, sy, sz in (
+                (-1, -1, -1),
+                (1, -1, -1),
+                (1, 1, -1),
+                (-1, 1, -1),
+                (-1, -1, 1),
+                (1, -1, 1),
+                (1, 1, 1),
+                (-1, 1, 1),
+            )
+        ]
+        return verts, [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    if kind in ("CYLINDER", "CONE"):
+        rings = [(x, x, -y), (x if kind == "CYLINDER" else 0.0001, x if kind == "CYLINDER" else 0.0001, y)]
+    elif kind == "CAPSULE":
+        rings = [
+            (x * math.cos(t), x * math.cos(t), x * math.sin(t) + sign * y)
+            for sign in (-1, 1)
+            for t in np.linspace(-math.pi / 2, 0, 9) + (math.pi / 2 if sign == 1 else 0)
+        ]
+    else:
+        if kind == "SPHERE":
+            y = z = x
+        rings = [
+            (x * math.cos(t), y * math.cos(t), z * math.sin(t)) for t in np.linspace(-math.pi / 2, math.pi / 2, 19)
+        ]
+    segments = 48 if x > 0.019 else 16
+    verts = [
+        (rx * math.cos(a * 2 * math.pi / segments), ry * math.sin(a * 2 * math.pi / segments), h)
+        for rx, ry, h in rings
+        for a in range(segments)
+    ]
+    faces = [
+        (
+            i * segments + j,
+            i * segments + (j + 1) % segments,
+            (i + 1) * segments + (j + 1) % segments,
+            (i + 1) * segments + j,
+        )
+        for i in range(len(rings) - 1)
+        for j in range(segments)
+    ]
+    faces.extend([tuple(range(segments - 1, -1, -1)), tuple(range((len(rings) - 1) * segments, len(rings) * segments))])
+    return verts, faces
+
+
+class Stage:
+    def __init__(self, args):
+        self.args = args
+        self.scene = bpy.context.scene
+        self.layout = json.loads((args.take / "stage.json").read_text())
+        with np.load(args.take / "body-poses.npz") as recording:
+            self.poses = recording["world_xyzw"]
+            self.pose_fps = float(recording["fps"])
+        self.meshes = {}
+        self.materials = {}
+        for key, color, r, metal, coat, grain in (
+            ("lacquer", (0.008, 0.009, 0.010), 0.19, 0.08, 0.43, False),
+            ("ebony", (0.020, 0.014, 0.010), 0.27, 0, 0.32, False),
+            ("ivory", (0.83, 0.79, 0.65), 0.29, 0, 0.17, False),
+            ("maple", (0.225, 0.055, 0.013), 0.27, 0, 0.43, True),
+            ("walnut", (0.135, 0.064, 0.028), 0.34, 0, 0.21, True),
+            ("spruce", (0.53, 0.31, 0.13), 0.37, 0, 0.14, True),
+            ("brass", (0.64, 0.39, 0.115), 0.24, 0.87, 0.18, False),
+            ("bronze", (0.55, 0.347, 0.125), 0.31, 0.88, 0.14, False),
+            ("chrome", (0.64, 0.69, 0.73), 0.19, 0.94, 0.16, False),
+            ("steel", (0.34, 0.39, 0.41), 0.29, 0.82, 0, False),
+            ("machined aluminum", (0.52, 0.55, 0.58), 0.31, 0.84, 0.10, False),
+            ("link bearings", (0.12, 0.13, 0.14), 0.28, 0.72, 0.03, False),
+            ("ceramic", (0.42, 0.46, 0.48), 0.33, 0.29, 0.17, False),
+            ("polymer", (0.025, 0.029, 0.031), 0.42, 0.08, 0.07, False),
+            ("visor", (0.012, 0.022, 0.030), 0.11, 0.39, 0.55, False),
+            ("leather", (0.021, 0.019, 0.017), 0.45, 0.02, 0.07, False),
+            ("drumskin", (0.60, 0.59, 0.54), 0.63, 0.01, 0.05, False),
+            ("burgundy", (0.205, 0.026, 0.019), 0.24, 0.05, 0.61, True),
+            ("smoked oak", (0.058, 0.033, 0.021), 0.55, 0, 0.04, True),
+            ("velour", (0.072, 0.012, 0.019), 0.89, 0, 0, False),
+            ("rubber", (0.023, 0.024, 0.022), 0.70, 0, 0, False),
+            ("felt", (0.29, 0.041, 0.034), 0.76, 0, 0, False),
+            ("hole", (0.007, 0.003, 0.002), 0.9, 0, 0, False),
+        ):
+            self.materials[key] = material(key, color, r, metal, coat, grain)
+        self.finish_materials()
+        self.parents = []
+        for name in self.layout["bodies"]:
+            obj = bpy.data.objects.new(name, None)
+            self.scene.collection.objects.link(obj)
+            self.parents.append(obj)
+        with np.load(args.take / "geometry.npz") as data:
+            for shape in self.layout["shapes"]:
+                self.shape(shape, data)
+        drummer = next(
+            i for i, n in enumerate(self.layout["bodies"]) if n.startswith("drums/") and n.endswith("/pelvis")
+        )
+        self.drum_y = float(self.poses[0, drummer, 1])
+        self.room()
+        self.grand_harp()
+        self.music_pages()
+        self.camera = bpy.data.objects.new("Concert camera", bpy.data.cameras.new("Concert lens"))
+        self.scene.collection.objects.link(self.camera)
+        self.scene.camera = self.camera
+
+    def finish_materials(self):
+        photograph = bpy.data.images.load(str(self.args.assets / "wood_table_001_diff_2k.jpg"))
+        for key, vertical in (("maple", False), ("walnut", True), ("smoked oak", True)):
+            m = self.materials[key]
+            nodes = m.node_tree.nodes
+            links = m.node_tree.links
+            coords = nodes.new("ShaderNodeTexCoord")
+            separate = nodes.new("ShaderNodeSeparateXYZ")
+            links.new(coords.outputs["Object"], separate.inputs[0])
+            offset = nodes.new("ShaderNodeMath")
+            offset.operation = "ADD"
+            links.new(separate.outputs["Y"], offset.inputs[0])
+            links.new(nodes.new("ShaderNodeObjectInfo").outputs["Random"], offset.inputs[1])
+            planar = nodes.new("ShaderNodeCombineXYZ")
+            links.new(offset.outputs[0], planar.inputs[0])
+            links.new(separate.outputs["Z" if vertical else "X"], planar.inputs[1])
+            photo = nodes.new("ShaderNodeTexImage")
+            photo.image = photograph
+            links.new(planar.outputs[0], photo.inputs[0])
+            tone = nodes.new("ShaderNodeValToRGB")
+            links.new(photo.outputs["Color"], tone.inputs[0])
+            for el, at, value in zip(tone.color_ramp.elements, (0.012, 0.15), (0.56, 1.0)):
+                el.position = at
+                el.color = (value, value, value, 1)
+            socket = nodes.get("Principled BSDF").inputs["Base Color"]
+            previous = socket.links[0].from_socket
+            mix = nodes.new("ShaderNodeMixRGB")
+            mix.blend_type = "MULTIPLY"
+            mix.inputs[0].default_value = 0.80
+            links.new(previous, mix.inputs[1])
+            links.new(tone.outputs[0], mix.inputs[2])
+            links.new(mix.outputs[0], socket)
+        for key, scale, depth in (
+            ("leather", 1100, 0.00016),
+            ("drumskin", 1800, 0.000065),
+            ("bronze", 680, 0.000027),
+            ("ceramic", 1050, 0.000024),
+        ):
+            m = self.materials[key]
+            nodes = m.node_tree.nodes
+            links = m.node_tree.links
+            coordinates = nodes.new("ShaderNodeTexCoord")
+            if key == "bronze":
+                texture = nodes.new("ShaderNodeTexWave")
+                texture.wave_type = "RINGS"
+                texture.rings_direction = "Z"
+            else:
+                texture = nodes.new("ShaderNodeTexNoise")
+                texture.inputs["Detail"].default_value = 2.0
+            texture.inputs["Scale"].default_value = scale
+            links.new(coordinates.outputs["Object"], texture.inputs["Vector"])
+            bump = nodes.new("ShaderNodeBump")
+            bump.inputs["Distance"].default_value = depth
+            bump.inputs["Strength"].default_value = 0.18
+            links.new(texture.outputs["Fac"], bump.inputs["Height"])
+            links.new(bump.outputs["Normal"], nodes.get("Principled BSDF").inputs["Normal"])
+
+    def object(self, name, kind, scale, pose, mat, body=-1, mesh_id=None, data=None):
+        # Share geometry and material between the six identical robot bodies.
+        key = (mesh_id or kind, tuple(scale), mat)
+        if key not in self.meshes:
+            if mesh_id:
+                verts = data[mesh_id + "_v"] * np.asarray(scale)
+                faces = data[mesh_id + "_f"]
+            else:
+                verts, faces = primitive(kind, scale)
+            mesh = bpy.data.meshes.new(name)
+            mesh.from_pydata(verts, [], faces)
+            mesh.update()
+            if kind != "BOX":
+                # Keep the planar lid, desk and keybed flat across their hard perimeter edges.
+                mesh.set_sharp_from_angle(angle=math.radians(38))
+                mesh.polygons.foreach_set("use_smooth", np.ones(len(mesh.polygons), dtype=bool))
+                if kind in ("CYLINDER", "CONE"):
+                    for p in mesh.polygons[-2:]:
+                        p.use_smooth = False
+            mesh.materials.append(self.materials[mat])
+            self.meshes[key] = mesh
+        obj = bpy.data.objects.new(name, self.meshes[key])
+        self.scene.collection.objects.link(obj)
+        if body >= 0:
+            obj.parent = self.parents[body]
+        obj.matrix_basis = matrix(pose)
+        if kind == "BOX" and min(scale) > 0.001:
+            b = obj.modifiers.new("Rounded edge", "BEVEL")
+            b.width = min(scale) * 0.75 if mat in ("velour", "leather") else min(0.003, min(scale) * 0.23)
+            b.segments = 3
+            obj.modifiers.new("Corner normals", "WEIGHTED_NORMAL")
+        if "throne_cushion" in name:
+            bevel = obj.modifiers.new("Upholstered edge", "BEVEL")
+            bevel.width = 0.012
+            bevel.segments = 4
+            obj.modifiers.new("Cushion normals", "WEIGHTED_NORMAL")
+        return obj
+
+    def shape(self, s, data):
+        name = s["label"]
+        body = s["body"]
+        kind = s["kind"]
+        color = np.array(s["color"])
+        x, y, z = s["pose"][:3]
+        parent = self.layout["bodies"][body] if body >= 0 else ""
+        leaf = parent.rsplit("/", 1)[-1]
+        if kind not in ("BOX", "SPHERE", "ELLIPSOID", "MESH", "CYLINDER", "CONE", "CAPSULE", "CONVEX_MESH"):
+            return
+        if body < 0 and ((z < 0 and kind != "MESH") or x < -0.88):
+            return
+        if parent and "/" in parent and "instrument_case" not in parent:
+            if "tactile_mallet" in name or "mallet_core" in name:
+                mat = "leather"
+            elif "finger_pick" in name:
+                mat = "brass"
+            elif kind == "CAPSULE" and max(s["scale"]) > 0.06:
+                mat = "spruce"
+            elif "_finger" in leaf and "_link" in leaf:
+                if leaf.endswith("_link4") and "geom_1_visual" in name:
+                    mat = "rubber"
+                elif leaf.endswith("_link2"):
+                    mat = "link bearings"
+                else:
+                    mat = "machined aluminum"
+            elif leaf.endswith("_palm_link"):
+                mat = "machined aluminum"
+            elif kind in ("MESH", "CONVEX_MESH"):
+                mat = (
+                    "visor"
+                    if "torso_link" in leaf and color.mean() < 0.24
+                    else "ceramic"
+                    if color.mean() > 0.38
+                    else "polymer"
+                )
+            else:
+                mat = "felt" if color[0] > 2 * color[1] else "brass"
+        elif "instrument_case" in parent:
+            mat = (
+                "maple"
+                if "varnished" in name or np.allclose(color, (0.43, 0.147, 0.054), atol=0.015)
+                else "hole"
+                if "soundhole" in name or "eye" in name
+                else "ebony"
+                if color.max() < 0.17
+                else "spruce"
+                if color[0] > 0.72 and color[2] < 0.4
+                else "steel"
+                if abs(color[0] - color[1]) < 0.11
+                else "walnut"
+            )
+        elif "cymbal_felt" in name:
+            mat = "rubber"
+        elif "felt" in name:
+            mat = "felt"
+        elif "drum_shell" in name:
+            mat = "burgundy"
+        elif "chrome" in name or "tension_lug" in name:
+            mat = "chrome"
+        elif "cushion" in name:
+            mat = "leather"
+        elif "chair" in name or "riser" in name:
+            mat = "walnut"
+        elif name.endswith("_surface") and leaf in ("snare", "floor_tom", "rack_tom"):
+            mat = "drumskin"
+        elif leaf in ("ride", "hi_hat"):
+            mat = "bronze"
+        elif body < 0 and kind == "BOX" and np.allclose(s["scale"][1:], (0.00075, 0.00075), atol=0.00002):
+            mat = "brass" if y > 0.50 else "steel"
+        elif "soundboard" in name:
+            mat = "spruce"
+        elif any(k in name for k in ("rim", "lid", "grand_leg", "fallboard", "grand_cheek", "desk", "key_slip")):
+            mat = "brass" if "hinge" in name else "lacquer"
+        elif color.min() > 0.57:
+            mat = "ivory" if leaf.startswith("key_") else "drumskin"
+        elif color[0] > 0.73 and color[1] > 0.39:
+            mat = "brass"
+        elif color[0] > 0.45 and color[1] < 0.12:
+            mat = "burgundy"
+        elif color[0] > 1.6 * color[1]:
+            mat = "walnut"
+        elif color[1] > 2 * color[0]:
+            mat = "polymer"
+        elif color.max() < 0.13:
+            mat = "lacquer"
+        else:
+            mat = "steel"
+        self.object(name, kind, s["scale"], s["pose"], mat, body, s.get("mesh"), data)
+
+    def solid(self, name, pos, half, mat):
+        return self.object(name, "BOX", half, (*pos, 0, 0, 0, 1), mat)
+
+    def rod(self, name, a, b, r, mat):
+        a, b = Vector(a), Vector(b)
+        delta = b - a
+        q = delta.to_track_quat("Z", "Y")
+        p = (a + b) / 2
+        return self.object(name, "CYLINDER", (r, delta.length / 2, 0), (*p, q.x, q.y, q.z, q.w), mat)
+
+    def light(self, name, pos, target, watts, size, color):
+        light = bpy.data.lights.new(name, "AREA")
+        light.energy = watts
+        light.shape = "DISK"
+        light.size = size
+        light.color = color
+        obj = bpy.data.objects.new(name, light)
+        self.scene.collection.objects.link(obj)
+        obj.location = pos
+        obj.rotation_euler = (Vector(target) - obj.location).to_track_quat("-Z", "Y").to_euler()
+
+    def grand_harp(self):
+        """Case finish around the measured string anchors and hammer strike line."""
+        anchors = {}
+        for s in self.layout["shapes"]:
+            if s["body"] == -1 and s["kind"] == "BOX" and np.allclose(s["scale"], (0.003, 0.005, 0.038), atol=0.0001):
+                x, y, z = s["pose"][:3]
+                anchors.setdefault(y, []).append(x)
+        centers = sorted((y, min(xs), max(xs)) for y, xs in anchors.items() if len(xs) == 2)
+        if len(centers) != 88:
+            return
+        self.materials["cast iron"] = material("Bronzed plate", (0.37, 0.218, 0.069), 0.39, 0.62, 0.06)
+
+        def rail(label, points, half, z0, z1, mat):
+            verts = []
+            faces = []
+            for i, (x, y) in enumerate(points):
+                verts.extend(((x - half, y, z0), (x + half, y, z0), (x + half * 0.78, y, z1), (x - half * 0.78, y, z1)))
+                if i:
+                    for j in range(4):
+                        a = (i - 1) * 4 + j
+                        b = (i - 1) * 4 + (j + 1) % 4
+                        faces.append((a, b, b + 4, a + 4))
+            end = len(verts) - 4
+            faces.extend(((3, 2, 1, 0), (end, end + 1, end + 2, end + 3)))
+            mesh = bpy.data.meshes.new(label)
+            mesh.from_pydata(verts, [], faces)
+            mesh.materials.append(self.materials[mat])
+            obj = bpy.data.objects.new(label, mesh)
+            self.scene.collection.objects.link(obj)
+            edge = obj.modifiers.new("Cast fillets", "BEVEL")
+            edge.width = 0.002
+            edge.segments = 2
+            obj.modifiers.new("Face normals", "WEIGHTED_NORMAL")
+
+        rail("Hitch pin plate", [(end + 0.011, y) for y, _, end in centers], 0.021, 0.682, 0.764, "cast iron")
+        rail("Continuous bridge cap", [(end - 0.016, y) for y, _, end in centers], 0.009, 0.682, 0.766, "walnut")
+        rail("Front pinblock", [(start, y) for y, start, _ in centers], 0.011, 0.699, 0.763, "walnut")
+        rail("Plate flange", [(0.692, y) for y, _, _ in centers], 0.033, 0.761, 0.783, "cast iron")
+        for index in (8, 32, 54, 75):
+            y, _, end = centers[index]
+            if end < 0.78:
+                continue
+            self.rod("Cast plate strut", (0.692, y - 0.041, 0.783), (end - 0.025, y + 0.007, 0.779), 0.011, "cast iron")
+            self.object("Plate bolt", "CYLINDER", (0.006, 0.003, 0), (0.69, y - 0.041, 0.789, 0, 0, 0, 1), "steel")
+
+    def music_pages(self):
+        """Two printed pages on the grand's sloping desk, engraved from the played melody."""
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from score import arrangement
+
+        if not any(s["label"] == "music_desk" for s in self.layout["shapes"]):
+            return
+        melody = arrangement(60)[0][0]
+        beat0 = melody[0].time
+        origin = Vector((0.548, 0.430, 0.792))
+        right = Vector((0, -1, 0))
+        up = Vector((0.402, 0, 0.916))
+        front = right.cross(up)
+        width = 0.164
+
+        def point(x, y, z=0.0):
+            curl = 0.0014 * (1 - math.cos(2 * math.pi * x / width))
+            return origin + x * right + y * up + (z + curl) * front
+
+        def surface(label, vertices, faces, mat):
+            mesh = bpy.data.meshes.new(label)
+            mesh.from_pydata(vertices, [], faces)
+            mesh.materials.append(mat)
+            obj = bpy.data.objects.new(label, mesh)
+            self.scene.collection.objects.link(obj)
+
+        paper = material("Uncoated score stock", (0.75, 0.69, 0.55), 0.78)
+        vertices = []
+        faces = []
+        for page in range(2):
+            for i in range(17):
+                x = page * width + i * width / 16
+                vertices.extend((point(x, 0.002), point(x, 0.218)))
+                if i:
+                    j = len(vertices) - 4
+                    faces.append((j, j + 2, j + 3, j + 1))
+        surface("Score leaves", vertices, faces, paper)
+        ink = material("Printed graphite", (0.014, 0.014, 0.014), 0.84)
+        vertices = []
+        faces = []
+
+        def ink_polygon(coords):
+            j = len(vertices)
+            vertices.extend(point(x, y, 0.00032) for x, y in coords)
+            faces.append(tuple(range(j, len(vertices))))
+
+        def line(x, y, x1, y1, weight):
+            dx = x1 - x
+            dy = y1 - y
+            length = math.hypot(dx, dy)
+            a = -dy * weight / (2 * length)
+            b = dx * weight / (2 * length)
+            ink_polygon(((x + a, y + b), (x - a, y - b), (x1 - a, y1 - b), (x1 + a, y1 + b)))
+
+        spacing = 0.0026
+        for page in range(2):
+            x0 = page * width + 0.010
+            x1 = (page + 1) * width - 0.009
+            for row in range(4):
+                y = 0.162 - row * 0.0415
+                for k in range(5):
+                    line(x0, y + k * spacing, x1, y + k * spacing, 0.00020)
+                for x in (x0, x0 + 0.5 * (x1 - x0), x1):
+                    line(x, y, x, y + 4 * spacing, 0.00027)
+                start = page * 32 + row * 8
+                for j, stroke in enumerate(melody):
+                    t = stroke.time - beat0 - start
+                    if not 0 <= t < 8:
+                        continue
+                    x = x0 + 0.005 + t / 8 * (x1 - x0 - 0.007)
+                    dy = {60: -2, 62: -1, 64: 0, 65: 1, 67: 2}[stroke.voice + 21]
+                    sy = y + dy * spacing / 2
+                    duration = melody[j + 1].time - stroke.time if j + 1 < len(melody) else 4
+                    angles = np.linspace(0, 2 * math.pi, 13)
+                    ellipse = [
+                        (x + 0.0020 * math.cos(a), sy + 0.00125 * math.sin(a) + 0.00035 * math.cos(a)) for a in angles
+                    ]
+                    if duration < 1.6:
+                        ink_polygon(ellipse[:-1])
+                    else:
+                        for a, b in zip(ellipse, ellipse[1:]):
+                            line(*a, *b, 0.00052)
+                    if duration < 3.5:
+                        line(x + 0.00185, sy, x + 0.00185, sy + 0.0094, 0.00030)
+                    if duration < 0.8:
+                        ink_polygon(
+                            (
+                                (x + 0.00185, sy + 0.0094),
+                                (x + 0.0046, sy + 0.0073),
+                                (x + 0.0048, sy + 0.0054),
+                                (x + 0.002, sy + 0.007),
+                            )
+                        )
+                    if dy <= -2:
+                        line(x - 0.003, sy, x + 0.003, sy, 0.00025)
+        surface("Score engraving", vertices, faces, ink)
+        for page, title in enumerate(("Jingle Bells", "Jingle Bells   ·   2")):
+            font = bpy.data.curves.new(title, "FONT")
+            font.body = title
+            font.align_x = "CENTER"
+            font.size = 0.009
+            font.materials.append(ink)
+            obj = bpy.data.objects.new(title, font)
+            self.scene.collection.objects.link(obj)
+            obj.rotation_euler = Matrix((right, up, front)).transposed().to_euler()
+            obj.location = point((page + 0.5) * width, 0.193, 0.00036)
+
+    def garland(self):
+        # One mesh for the evergreen needles, with real depth and individual shadows.
+        pine = material("Fir needles", (0.020, 0.078, 0.044), 0.55)
+        lamp = material("Warm filament", (0.95, 0.6, 0.22), 0.3)
+        shader = lamp.node_tree.nodes.get("Principled BSDF")
+        shader.inputs["Emission Color"].default_value = (1, 0.51, 0.18, 1)
+        shader.inputs["Emission Strength"].default_value = 5
+        self.materials["lamp"] = lamp
+        self.materials["ornament"] = material("Oxide red glass", (0.23, 0.009, 0.012), 0.17, 0.48, 0.43)
+        rng = np.random.default_rng(23)
+        verts = []
+        faces = []
+
+        def center(y):
+            return np.array([-1.26, y, 1.72 + 0.23 * np.cos(y * np.pi / 1.4)])
+
+        for y in np.arange(-4.02, 4.03, 0.055):
+            a = center(y)
+            b = center(y + 0.057)
+            self.rod("Fir stem", a, b, 0.003, "walnut")
+            for _ in range(32):
+                angle = rng.uniform(0, 2 * np.pi)
+                direction = np.array([np.cos(angle), -0.67, np.sin(angle)])
+                length = rng.uniform(0.025, 0.084)
+                root = a + np.array([0, rng.uniform(-0.025, 0.025), 0])
+                mid = root + direction * length * 0.58
+                spread = np.array([-np.sin(angle), 0, np.cos(angle)]) * 0.0017
+                k = len(verts)
+                verts.extend((root, mid - spread, root + direction * length, mid + spread))
+                faces.append((k, k + 1, k + 2, k + 3))
+        mesh = bpy.data.meshes.new("Fir needles")
+        mesh.from_pydata(verts, [], faces)
+        mesh.materials.append(pine)
+        obj = bpy.data.objects.new("Holiday garland", mesh)
+        self.scene.collection.objects.link(obj)
+        for i, y in enumerate(np.arange(-3.95, 4.01, 0.143)):
+            p = center(y)
+            p[0] += 0.035
+            p[2] -= rng.uniform(0.018, 0.048)
+            self.object("Fairy light", "SPHERE", (0.006,) * 3, (*p, 0, 0, 0, 1), "lamp")
+            if i % 4 == 1:
+                p[2] -= 0.044
+                self.rod("Ornament wire", p, p + [0, 0, 0.058], 0.0007, "brass")
+                self.object("Glass bauble", "SPHERE", (0.022,) * 3, (*p, 0, 0, 0, 1), "ornament" if i % 3 else "brass")
+
+    def room(self):
+        world = bpy.data.worlds.new("Studio reflections")
+        world.use_nodes = True
+        self.scene.world = world
+        n = world.node_tree.nodes
+        bg = n.get("Background")
+        env = n.new("ShaderNodeTexEnvironment")
+        env.image = bpy.data.images.load(str(self.args.assets / "studio_small_09_2k.hdr"))
+        world.node_tree.links.new(env.outputs[0], bg.inputs[0])
+        bg.inputs[1].default_value = 0.12
+        floor = material("Oiled boards", (0.2, 0.1, 0.04), 0.37)
+        nodes = floor.node_tree.nodes
+        links = floor.node_tree.links
+        tc = nodes.new("ShaderNodeTexCoord")
+        mapping = nodes.new("ShaderNodeVectorMath")
+        mapping.operation = "MULTIPLY"
+        mapping.inputs[1].default_value = (0.53, 0.53, 1)
+        links.new(tc.outputs["Object"], mapping.inputs[0])
+        tx = nodes.new("ShaderNodeTexImage")
+        tx.image = bpy.data.images.load(str(self.args.assets / "wood_floor_worn_diff_2k.jpg"))
+        links.new(mapping.outputs[0], tx.inputs[0])
+        floor_tint = nodes.new("ShaderNodeMixRGB")
+        floor_tint.blend_type = "MULTIPLY"
+        floor_tint.inputs[0].default_value = 1.0
+        floor_tint.inputs[2].default_value = (0.62, 0.69, 0.77, 1)
+        links.new(tx.outputs[0], floor_tint.inputs[1])
+        links.new(floor_tint.outputs[0], nodes.get("Principled BSDF").inputs["Base Color"])
+        normals = nodes.new("ShaderNodeTexImage")
+        normals.image = bpy.data.images.load(str(self.args.assets / "wood_floor_worn_nor_gl_2k.jpg"))
+        normals.image.colorspace_settings.name = "Non-Color"
+        links.new(mapping.outputs[0], normals.inputs[0])
+        bump = nodes.new("ShaderNodeNormalMap")
+        bump.inputs["Strength"].default_value = 0.34
+        links.new(normals.outputs[0], bump.inputs["Color"])
+        links.new(bump.outputs[0], nodes.get("Principled BSDF").inputs["Normal"])
+        self.materials["floor"] = floor
+        self.solid("Stage boards", (0, 0, -0.021), (8, 9, 0.02), "floor")
+        self.solid("Rear wall", (-1.44, 0, 2.05), (0.12, 8, 2.06), "polymer")
+        for j in range(-55, 56):
+            self.solid("Acoustic oak fin", (-1.318, j * 0.105, 1.97), (0.027, 0.039, 1.98), "smoked oak")
+        self.garland()
+        report = self.args.take / "performance.json"
+        listener = json.loads(report.read_text())["listener_xyz_m"] if report.exists() else (2.3, 0, 1.3)
+        center = Vector(listener)
+        base = Vector((center.x, center.y, 0))
+        for angle in (0, 2.09, 4.19):
+            self.rod(
+                "Recording tripod",
+                base + Vector((0, 0, 0.15)),
+                base + Vector((0.19 * math.cos(angle), 0.19 * math.sin(angle), 0.012)),
+                0.005,
+                "polymer",
+            )
+        self.rod("Recording mast", base, center - Vector((0, 0, 0.045)), 0.006, "polymer")
+        self.rod("Stereo bar", center + Vector((0, -0.09, -0.045)), center + Vector((0, 0.09, -0.045)), 0.004, "steel")
+        for side in (-1, 1):
+            capsule = center + Vector((0, 0.09 * side, 0))
+            barrel = Vector((0.064, 0.032 * side, -0.030))
+            self.rod("Condenser barrel", capsule + barrel * 0.20, capsule + barrel, 0.009, "polymer")
+            self.rod("Condenser grille", capsule, capsule + barrel * 0.21, 0.009, "steel")
+            self.rod("Mic clip", capsule + barrel * 0.60, capsule - Vector((0, 0, 0.045)), 0.003, "polymer")
+        # The reverse camera sees the seating beyond the stage and microphone pair.
+        self.solid("House rear", (7.2, 0, 1.7), (0.12, 5.2, 1.85), "polymer")
+        for row in range(4):
+            x = 3.15 + row * 0.87
+            level = 0.115 * row
+            self.solid("House riser", (x + 0.17, 0, level / 2 - 0.004), (0.435, 4.10, max(0.008, level / 2)), "walnut")
+            for side in (-1, 1):
+                for seat in range(6):
+                    y = side * (0.61 + 0.53 * seat)
+                    self.solid("Seat support", (x + 0.04, y, level + 0.18), (0.027, 0.065, 0.18), "polymer")
+                    self.solid("House seat", (x, y, level + 0.375), (0.18, 0.218, 0.035), "velour")
+                    back = self.solid(
+                        "Upholstered seat back", (x + 0.179, y, level + 0.55), (0.043, 0.219, 0.199), "velour"
+                    )
+                    back.rotation_euler.y = 0.091
+                    for sign in (-1, 1):
+                        self.rod(
+                            "Arm rest",
+                            (x - 0.11, y + sign * 0.226, level + 0.52),
+                            (x + 0.17, y + sign * 0.226, level + 0.53),
+                            0.013,
+                            "walnut",
+                        )
+        # Pleated side curtains across tall, dark wings.
+        for y in (-4.35, 4.25):
+            verts = []
+            faces = []
+            for i in range(129):
+                x = -2.3 + i * 0.030
+                for z in (0.007, 4.2):
+                    verts.append((x, y + 0.064 * math.cos(i * 0.33) + 0.011 * math.sin(i * 0.63), z))
+                if i:
+                    faces.append((2 * i - 2, 2 * i, 2 * i + 1, 2 * i - 1))
+            m = bpy.data.meshes.new("Velvet folds")
+            m.from_pydata(verts, [], faces)
+            m.materials.append(self.materials["velour"])
+            obj = bpy.data.objects.new("Theatre velvet", m)
+            self.scene.collection.objects.link(obj)
+            for p in m.polygons:
+                p.use_smooth = True
+        self.light("Amber overhead", (1.4, -2.0, 4.0), (0, 0, 0.6), 255, 1.65, (1, 0.80, 0.62))
+        self.light("Cool fill", (2.8, 3.4, 2.9), (0.1, 0.7, 0.8), 160, 2.9, (0.73, 0.84, 1))
+        self.light("Warm rim", (-1.3, -1.8, 3.2), (0, 0, 0.85), 190, 1.6, (1, 0.72, 0.46))
+        self.light("Piano lid strip", (-0.8, 2.5, 2.8), (0.8, 0.5, 0.8), 160, 1.15, (1, 0.83, 0.60))
+
+    def animate(self):
+        """Expose recorded poses to Cycles at subframes for a finite camera shutter."""
+        frames = 1 + np.arange(len(self.poses)) * self.args.fps / self.pose_fps
+        for j, obj in enumerate(self.parents):
+            motion = self.poses[:, j].copy()
+            quaternion = motion[:, 3:]
+            signs = np.where(np.sum(quaternion[1:] * quaternion[:-1], axis=1) < 0, -1, 1)
+            quaternion[1:] *= np.cumprod(signs)[:, None]
+            obj.rotation_mode = "QUATERNION"
+            obj.matrix_world = matrix(motion[0])
+            action = None
+            for path, values in (("location", motion[:, :3]), ("rotation_quaternion", quaternion[:, [3, 0, 1, 2]])):
+                for axis, channel in enumerate(values.T):
+                    if np.ptp(channel) < 1e-6:
+                        continue
+                    if action is None:
+                        action = bpy.data.actions.new(obj.name + " measured")
+                        obj.animation_data_create().action = action
+                    changed = np.abs(np.diff(channel)) > 1e-7
+                    keep = np.r_[True, changed] | np.r_[changed, True]
+                    curve = action.fcurves.new(path, index=axis)
+                    samples = np.column_stack((frames[keep], channel[keep])).astype(np.float32)
+                    curve.keyframe_points.add(len(samples))
+                    curve.keyframe_points.foreach_set("co", samples.ravel())
+                    linear = bpy.types.Keyframe.bl_rna.properties["interpolation"].enum_items["LINEAR"].value
+                    curve.keyframe_points.foreach_set("interpolation", np.full(len(samples), linear, dtype=np.int32))
+                    curve.update()
+        self.scene.render.use_motion_blur = True
+        self.scene.render.motion_blur_shutter = 0.45
+
+    def frame(self, scene, *_):
+        time = max(0.0, (scene.frame_current - 1) / self.args.fps) if self.args.time is None else self.args.time
+        if self.args.time is not None or self.args.proof:
+            at = min(time * self.pose_fps, len(self.poses) - 1)
+            left = self.poses[int(at)]
+            right = self.poses[min(int(at) + 1, len(self.poses) - 1)].copy()
+            right[:, 3:] *= np.where(np.sum(left[:, 3:] * right[:, 3:], axis=1) < 0, -1, 1)[:, None]
+            poses = left + (right - left) * (at - int(at))
+            poses[:, 3:] /= np.linalg.norm(poses[:, 3:], axis=1, keepdims=True)
+            for obj, p in zip(self.parents, poses, strict=True):
+                obj.matrix_world = matrix(p)
+        y = self.drum_y
+        shots = [
+            (0, (5.65, -0.39, 2.84), (0.19, -0.21, 0.70), 34),
+            (3.7, (1.28, 0.67, 1.54), (0.15, 1.72, 1.08), 44),
+            (7.9, (-0.78, -0.92, 1.12), (0.21, 0.49, 0.56), 28),
+            (10.7, (-0.08, -0.25, 0.97), (0.40, 0.275, 0.733), 60),
+            (12.1, (1.94, y - 0.55, 1.15), (0.19, y, 0.54), 29),
+            (14.8, (-0.72, y - 0.87, 0.99), (0.15, y, 0.54), 29),
+            (16.4, (1.82, y - 2.28, 1.06), (0.14, y - 1.73, 0.59), 27),
+            (20.8, (0.97, 3.47, 1.42), (0.15, 2.54, 1.08), 41),
+            (23.1, (0.74, -0.05, 0.245), (0.31, 0.54, 0.17), 34),
+            (25.0, (0.98, y - 1.71, 1.37), (0.18, y - 0.72, 1.07), 37),
+            (29.3, (-0.075, 1.19, 1.29), (0.45, 0.37, 0.70), 43),
+            (32.6, (5.34, -0.28, 2.04), (0.17, -0.21, 0.67), 31),
+        ]
+        start, eye, look, lens = next(z for z in reversed(shots) if z[0] <= time)
+        eye = Vector(eye)
+        look = Vector(look)
+        eye.y += 0.019 * min(time - start, 5)
+        cam = self.camera
+        cam.location = eye
+        cam.rotation_euler = (look - eye).to_track_quat("-Z", "Y").to_euler()
+        cam.data.lens = lens
+        cam.data.dof.use_dof = True
+        cam.data.dof.focus_distance = (look - eye).length
+        cam.data.dof.aperture_fstop = 5.6
+        cam.data.clip_start = 0.015
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("take", type=Path)
+    p.add_argument("--assets", type=Path, required=True)
+    p.add_argument("--proof", nargs="+", type=float, help="Photograph these camera times as individual JPEGs.")
+    p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--time", type=float)
+    p.add_argument("--width", type=int, default=1280)
+    p.add_argument("--fps", type=int, default=24)
+    p.add_argument("--samples", type=int, default=16)
+    p.add_argument("--frames", type=int, required=True)
+    p.add_argument("--first-frame", type=int, default=1)
+    args = p.parse_args(sys.argv[sys.argv.index("--") + 1 :])
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    stage = Stage(args)
+    scene = stage.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = args.samples
+    scene.cycles.use_denoising = True
+    scene.cycles.max_bounces = 6
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    for mode in ("OPTIX", "CUDA", "HIP", "METAL"):
+        try:
+            prefs.compute_device_type = mode
+            prefs.refresh_devices()
+        except TypeError:
+            continue
+        if any(d.type == mode for d in prefs.devices):
+            for d in prefs.devices:
+                d.use = d.type == mode
+            scene.cycles.device = "GPU"
+            scene.cycles.denoiser = "OPENIMAGEDENOISE"
+            scene.cycles.denoising_use_gpu = prefs.has_oidn_gpu_devices()
+            break
+    scene.render.resolution_x = args.width
+    scene.render.resolution_y = max(2, 2 * round(args.width * 9 / 32))
+    scene.render.resolution_percentage = 100
+    scene.render.use_persistent_data = True
+    scene.render.fps = args.fps
+    scene.view_settings.view_transform = "AgX"
+    scene.render.image_settings.file_format = "JPEG"
+    scene.render.image_settings.quality = 95
+    scene.render.filepath = str(args.output.resolve())
+    scene.frame_start = args.first_frame
+    scene.frame_end = args.frames
+    bpy.app.handlers.frame_change_pre.append(stage.frame)
+    if args.time is None and not args.proof:
+        stage.animate()
+    stage.frame(scene)
+    if args.proof:
+        args.output.mkdir(parents=True, exist_ok=True)
+        for moment in args.proof:
+            args.time = moment
+            stage.frame(scene)
+            scene.render.filepath = str((args.output / f"at-{moment:05.2f}.jpg").resolve())
+            bpy.ops.render.render(write_still=True)
+    elif args.time is None:
+        bpy.ops.render.render(animation=True)
+    else:
+        bpy.ops.render.render(write_still=True)
+
+
+if __name__ == "__main__":
+    main()

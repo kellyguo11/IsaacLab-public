@@ -25,19 +25,15 @@ from instruments import (
     passive,
     pose,
 )
+from posture import FOOT_X, OPEN_MIDI, PIANO_FOOT_Z, QUARTET, SCALES, SEAT_Z, string_frame, string_modes, string_offsets
 from resonance import Resonator
-
-# Offsets from the two front musicians. All stations use the same audience coordinate frame.
-QUARTET = ("violin_1", "violin_2", "viola", "cello")
-OPEN_MIDI = ((55, 62, 69, 76), (55, 62, 69, 76), (48, 55, 62, 69), (36, 43, 50, 57))
-SCALES = (0.328, 0.328, 0.370, 0.690)
 
 
 def quartet_stations(piano_y, drum_y):
     return (piano_y + 1.06, piano_y + 1.93, drum_y - 0.84, drum_y - 1.73)
 
 
-def boards(builder, rings, color, label, solid=False):
+def boards(builder, rings, color, label, solid=False, body=-1):
     """Join transverse rings into a watertight visual mesh, including both ends."""
     vertices = np.asarray(rings, dtype=np.float32).reshape(-1, 3)
     faces = []
@@ -48,14 +44,33 @@ def boards(builder, rings, color, label, solid=False):
     last = len(vertices) - 4
     faces.extend((0, 2, 1, 0, 3, 2, last, last + 1, last + 2, last, last + 2, last + 3))
     mesh = newton.Mesh(vertices, np.asarray(faces, dtype=np.int32), compute_inertia=False)
-    builder.add_shape_mesh(-1, mesh=mesh, color=color, cfg=fixture() if solid else passive(), label=label)
+    builder.add_shape_mesh(body, mesh=mesh, color=color, cfg=fixture() if solid else passive(), label=label)
 
 
 def ring(x, y0, y1, z0, z1, thick):
     return [(x, y0, z0), (x, y1, z1), (x, y1, z1 + thick), (x, y0, z0 + thick)]
 
 
+def turned(builder, profile, color, label, body=-1, transform=None):
+    """Revolve a radial cross section around the local z axis for castings and turned wood."""
+    n = 96
+    angles = np.arange(n) * 2 * np.pi / n
+    verts = [(r * np.cos(a), r * np.sin(a), z) for r, z in profile for a in angles]
+    faces = []
+    for j in range(len(profile) - 1):
+        for i in range(n):
+            a = j * n + i
+            b = j * n + (i + 1) % n
+            faces.extend((a, b, b + n, a, b + n, a + n))
+    last = n * (len(profile) - 1)
+    for i in range(1, n - 1):
+        faces.extend((0, i + 1, i, last, last + i, last + i + 1))
+    mesh = newton.Mesh(np.array(verts, dtype=np.float32), np.array(faces, dtype=np.int32), compute_inertia=False)
+    return builder.add_shape_mesh(body, mesh=mesh, xform=transform, color=color, cfg=passive(), label=label)
+
+
 def grand_case(builder, mid):
+    shell_start = builder.shape_count
     lacquer = (0.035, 0.048, 0.061)
     widths = [
         (0.27, 0.63),
@@ -76,25 +91,56 @@ def grand_case(builder, mid):
     rows = [(x, mid + 0.65, mid - w) for x, w in widths]
     boards(builder, [ring(x, a, b, 0.74, 0.74, 0.094) for x, a, b in rows], lacquer, "bent_rim", solid=True)
     boards(builder, [ring(x, a - 0.012, b + 0.012, 0.835, 0.835, 0.008) for x, a, b in rows], WOOD, "soundboard")
-    for i, (x, a, b) in enumerate(rows[1:]):
-        px, pa, pb = rows[i]
-        for before, after in ((pa, a), (pb, b)):
-            beam(builder, (px, before, 0.858), (x, after, 0.858), 0.016, lacquer)
+    for side in (1, 2):
+        boards(
+            builder,
+            [ring(x, row[side] - 0.012, row[side] + 0.012, 0.835, 0.835, 0.124) for row in rows[1:] for x in [row[0]]],
+            lacquer,
+            "lacquered_inner_rim",
+        )
+    # The cheek blocks, key slip and fallboard frame the action without covering the key tops.
+    for dy in (-0.635, 0.635):
+        box(builder, -1, (0.410, mid + dy, 0.889), (0.120, 0.020, 0.033), lacquer, label="grand_cheek")
+    box(builder, -1, (0.345, mid, 0.853), (0.014, 0.635, 0.014), lacquer, label="key_slip")
+    box(builder, -1, (0.530, mid, 0.905), (0.018, 0.614, 0.038), lacquer, label="fallboard")
+    box(builder, -1, (0.526, mid, 0.946), (0.019, 0.614, 0.0023), GOLD, label="fallboard_hinge")
+    desk = []
+    for x, z in ((0.554, 0.944), (0.634, 1.126)):
+        desk.append(ring(x, mid - 0.288, mid + 0.288, z, z, 0.010))
+    boards(builder, desk, lacquer, "music_desk")
+    box(builder, -1, (0.554, mid, 0.949), (0.024, 0.296, 0.006), lacquer, label="desk_lip")
     lid = []
     for x, a, b in rows[1:]:
         lid.append(ring(x, a, a + (b - a) * 0.63, 0.97, 0.97 + (a - b) * 0.76, 0.024))
     boards(builder, lid, lacquer, "raised_grand_lid")
     beam(builder, (1.05, mid - 0.32, 0.853), (1.05, mid + 0.04, 1.72), 0.013, WOOD)
+    for shape in range(shell_start, builder.shape_count):
+        builder.shape_transform[shape] = wp.transform_multiply(
+            pose(0, 0, SEAT_Z["piano"]), builder.shape_transform[shape]
+        )
     for x, y in ((0.42, mid - 0.55), (0.42, mid + 0.55), (2.05, mid + 0.37)):
-        builder.add_shape_cone(-1, xform=pose(x, y, 0.42), radius=0.048, half_height=0.34, color=lacquer, cfg=passive())
+        turned(
+            builder,
+            [(0.017, 0.065), (0.023, 0.092), (0.025, 0.17), (0.034, 0.45), (0.046, 0.54), (0.052, 0.58)],
+            lacquer,
+            "grand_leg",
+            transform=pose(x, y, 0),
+        )
+        turned(
+            builder,
+            [(0.020, 0.055), (0.026, 0.062), (0.026, 0.090), (0.023, 0.094)],
+            GOLD,
+            "caster_ferrule",
+            transform=pose(x, y, 0),
+        )
         builder.add_shape_sphere(-1, xform=pose(x, y, 0.077), radius=0.043, color=GOLD, cfg=passive())
     # A split pedal extension brings the middle and right pedals under the mounted G1's feet.
-    box(builder, -1, (0.19, PIANO_Y, 0.035), (0.019, 0.23, 0.014), lacquer)
-    beam(builder, (0.19, PIANO_Y, 0.04), (0.48, mid, 0.74), 0.017, lacquer)
-    box(builder, -1, (0.125, PIANO_Y + 0.193, 0.036), (0.060, 0.015, 0.007), GOLD)
+    box(builder, -1, (0.19 + FOOT_X, PIANO_Y, 0.035 + PIANO_FOOT_Z), (0.019, 0.23, 0.014), lacquer)
+    beam(builder, (0.19 + FOOT_X, PIANO_Y, 0.04 + PIANO_FOOT_Z), (0.48, mid, 0.58), 0.017, lacquer)
+    box(builder, -1, (0.125 + FOOT_X, PIANO_Y + 0.193, 0.036 + PIANO_FOOT_Z), (0.060, 0.015, 0.007), GOLD)
     pedals = []
     for name, dy in (("sostenuto", 0.119), ("sustain", -0.119)):
-        pivot = (0.193, PIANO_Y + dy, 0.033)
+        pivot = (0.193 + FOOT_X, PIANO_Y + dy, 0.033 + PIANO_FOOT_Z)
         body = builder.add_link(xform=pose(*pivot), label=name + "_lever")
         core = newton.ModelBuilder.ShapeConfig(density=620, ke=1e5, kd=70, gap=0)
         box(builder, body, (-0.052, 0, -0.002), (0.053, 0.042, 0.005), GOLD, core)
@@ -119,11 +165,11 @@ def grand_case(builder, mid):
     return pedals
 
 
-def beam(builder, a, b, radius, color):
+def beam(builder, a, b, radius, color, body=-1):
     v = np.asarray(b) - a
     rot = wp.quat_between_vectors(wp.vec3(0, 0, 1), wp.vec3(*(v / np.linalg.norm(v))))
     builder.add_shape_cylinder(
-        -1,
+        body,
         xform=wp.transform(wp.vec3(*((np.asarray(a) + b) / 2)), rot),
         radius=radius,
         half_height=np.linalg.norm(v) / 2,
@@ -132,134 +178,377 @@ def beam(builder, a, b, radius, color):
     )
 
 
-def add_strings(builder, idx, station, pick):
-    name, scale = QUARTET[idx], SCALES[idx]
-    gap = (0.015, 0.015, 0.016, 0.022)[idx]
-    x, mid, z = 0.385, station - 0.255, 0.922
-    slope = (0.12, 0.12, 0.18, 0.89)[idx]
-    orientation = -1 if idx == 3 else 1
-    axis = np.array([orientation * math.cos(slope), 0, -math.sin(slope)])
-    normal = np.array([orientation * math.sin(slope), 0, math.cos(slope)])
-    origin = np.array([x, mid, z])
+def carved_bridge(builder, body, at, scale, name):
+    """Maple bridge with feet, kidneys and heart cut through both faces."""
+    from scipy.spatial import Delaunay
 
-    def point(s, y, h):
-        return origin + axis * s + [0, y, 0] + normal * h
-
-    scale_body = scale / 0.328
-    ribs = []
-    outline = np.array(
-        (
-            (-0.18, 0.025),
-            (-0.16, 0.071),
-            (-0.12, 0.080),
-            (-0.08, 0.073),
-            (-0.045, 0.047),
-            (-0.018, 0.045),
-            (0.012, 0.070),
-            (0.055, 0.095),
-            (0.098, 0.104),
-            (0.145, 0.090),
-            (0.169, 0.042),
-        )
+    # Millimetres in the violin bridge plane. The cello and viola scale with their bodies.
+    half = [
+        (0, 5.8),
+        (4.8, 7.3),
+        (8, 8.4),
+        (11.4, 8),
+        (13.1, 5.5),
+        (11, 0.8),
+        (10, 0),
+        (20.7, 0),
+        (20.5, 2.6),
+        (16.7, 3.3),
+        (15.5, 6.5),
+        (17.7, 9),
+        (19.8, 9.7),
+        (19.7, 11.7),
+        (15.5, 11.4),
+        (15.9, 13.3),
+        (19.8, 15.7),
+        (21.3, 20.8),
+        (20.1, 22.1),
+        (13, 23.7),
+        (6, 24.7),
+        (0, 25),
+    ]
+    boundary = np.array(half + [(-y, z) for y, z in half[-2:0:-1]])
+    kidney = np.array(
+        [
+            (8.1, 10.1),
+            (10.5, 10.8),
+            (13.8, 13.7),
+            (14.3, 16.2),
+            (13.4, 17.6),
+            (11.7, 17.3),
+            (10.8, 15.3),
+            (10.0, 13.7),
+            (7.3, 12),
+            (6.8, 10.6),
+        ]
     )
+    heart = np.array(
+        [
+            (0, 12.7),
+            (-2, 14.7),
+            (-4, 16.8),
+            (-4.1, 18.4),
+            (-3.2, 19.1),
+            (-1.3, 18.7),
+            (0, 17.3),
+            (1.3, 18.7),
+            (3.2, 19.1),
+            (4.1, 18.4),
+            (4, 16.8),
+            (2, 14.7),
+        ]
+    )
+    loops = [boundary, kidney, kidney * [-1, 1], heart]
+
+    def inside(points, loop):
+        x, y = points.T
+        result = np.zeros(len(points), dtype=bool)
+        for a, b in zip(loop, np.roll(loop, -1, axis=0), strict=True):
+            if a[1] != b[1]:
+                result ^= ((a[1] > y) != (b[1] > y)) & (x < a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]))
+        return result
+
+    points = []
+    edges = []
+    for loop in loops:
+        start = len(points)
+        for a, b in zip(loop, np.roll(loop, -1, axis=0), strict=True):
+            count = max(1, math.ceil(np.linalg.norm(b - a) / 1.0))
+            for u in np.arange(count) / count:
+                points.append(a + (b - a) * u)
+        edges.extend((j, j + 1 if j + 1 < len(points) else start) for j in range(start, len(points)))
+    points = np.array(points)
+    tri = Delaunay(points).simplices
+    centers = points[tri].mean(axis=1)
+    keep = inside(centers, boundary)
+    for hole in loops[1:]:
+        keep &= ~inside(centers, hole)
+    tri = tri[keep]
+    n = len(points)
+    vertices = [
+        (at + sign * (0.0023 - 0.0010 * z / 25) * scale, y * 0.001 * scale, (z - 25) * 0.001 * scale)
+        for sign in (-1, 1)
+        for y, z in points
+    ]
+    faces = [*tri[:, ::-1].reshape(-1), *(tri + n).reshape(-1)]
+    for a, b in edges:
+        faces.extend((a, b, b + n, a, b + n, a + n))
+    mesh = newton.Mesh(np.array(vertices, dtype=np.float32), np.array(faces, dtype=np.int32), compute_inertia=False)
+    builder.add_shape_mesh(body, mesh=mesh, cfg=passive(), color=(0.78, 0.53, 0.26), label=name + "_carved_bridge")
+
+
+def add_fingerboard(builder, body, scale, k, name):
+    # The crowned ebony board extends just past the plucking hand. Its neck ends at the heel.
+    vertices = []
+    faces = []
+    rows = [(-0.84, 0.011), (-0.56, 0.013), (-0.32, 0.016), (-0.13, 0.017), (-0.020, 0.018)]
+    divisions = 16
+    for x, w in rows:
+        for i in range(divisions + 1):
+            u = -1 + 2 * i / divisions
+            vertices.append((x * scale, u * w * k, (-0.006 - 0.0034 * u * u) * k))
+        for u in (1, -1):
+            vertices.append((x * scale, u * w * k, -0.014 * k))
+    n = divisions + 3
+    for row in range(len(rows) - 1):
+        for j in range(n):
+            a = row * n + j
+            b = row * n + (j + 1) % n
+            faces.extend((a, b + n, b, a, a + n, b + n))
+    for start in (0, (len(rows) - 1) * n):
+        for j in range(1, n - 1):
+            faces.extend((start, start + j, start + j + 1))
+    board = newton.Mesh(
+        np.asarray(vertices, dtype=np.float32), np.asarray(faces, dtype=np.int32), compute_inertia=False
+    )
+    builder.add_shape_mesh(body, mesh=board, cfg=passive(), color=(0.031, 0.026, 0.022), label=name + "_fingerboard")
+
+
+def add_strings(builder, idx, station, pick):
     from scipy.interpolate import PchipInterpolator
 
-    widths = PchipInterpolator(outline[:, 0], outline[:, 1])
-    for s in np.linspace(outline[0, 0], outline[-1, 0], 32):
-        width = float(widths(s))
-        s, width = s * scale_body, width * scale_body
-        ribs.append(
+    name, scale = QUARTET[idx], SCALES[idx]
+    links = {label.rsplit("/", 1)[-1]: i for i, label in enumerate(builder.body_label) if label.startswith(name + "/")}
+    body = links["instrument_case"]
+    origin, axes = string_frame(idx)
+    origin = origin + [0, station, 0]
+    k = scale / 0.328
+    size = np.array(
+        [
+            -0.18,
+            -0.173,
+            -0.153,
+            -0.120,
+            -0.091,
+            -0.072,
+            -0.069,
+            -0.057,
+            -0.030,
+            -0.004,
+            0.010,
+            0.017,
+            0.021,
+            0.034,
+            0.061,
+            0.097,
+            0.129,
+            0.154,
+            0.168,
+            0.174,
+        ]
+    )
+    widths = np.array(
+        [
+            0.009,
+            0.043,
+            0.065,
+            0.080,
+            0.082,
+            0.072,
+            0.074,
+            0.062,
+            0.052,
+            0.054,
+            0.062,
+            0.073,
+            0.080,
+            0.083,
+            0.098,
+            0.103,
+            0.094,
+            0.074,
+            0.046,
+            0.010,
+        ]
+    )
+    width = PchipInterpolator(size, widths)
+
+    def top(s, y):
+        w = float(width(np.clip(s, *size[[0, -1]])))
+        return (
+            -0.035
+            + 0.015
+            * max(0, 1 - (y / w) ** 2)
+            * np.sin(np.pi * (np.clip(s, *size[[0, -1]]) - size[0]) / (size[-1] - size[0])) ** 0.65
+        )
+
+    def wire(a, b, r, color):
+        beam(builder, np.asarray(a) * k, np.asarray(b) * k, r * k, color, body)
+
+    def oval(position, radii, color, label, cfg=None):
+        builder.add_shape_ellipsoid(
+            body,
+            xform=pose(*(np.asarray(position) * k)),
+            rx=radii[0] * k,
+            ry=radii[1] * k,
+            rz=radii[2] * k,
+            color=color,
+            cfg=cfg or passive(),
+            label=name + "_" + label,
+        )
+
+    # Arch both plates, turn the edges into ribs, and join the ends into a closed body.
+    vertices = []
+    faces = []
+    stations = np.unique(np.r_[np.linspace(size[0], size[-1], 63), size])
+    lateral = np.linspace(-1, 1, 19)
+    for s0 in stations:
+        w = width(s0)
+        ring = [(s0, u * w, top(s0, u * w)) for u in lateral]
+        ring.extend((s0, u * w, -0.066 - (top(s0, u * w) + 0.035) * 0.62) for u in lateral[::-1])
+        vertices.extend(ring)
+    n = 2 * len(lateral)
+    for i in range(len(stations) - 1):
+        for j in range(n):
+            a = i * n + j
+            b = i * n + (j + 1) % n
+            faces.extend((a, b + n, b, a, a + n, b + n))
+    for end, sign in ((0, False), ((len(stations) - 1) * n, True)):
+        for j in range(1, n - 1):
+            tri = (end, end + j, end + j + 1)
+            faces.extend(tri[::-1] if sign else tri)
+    maple = (0.43, 0.147, 0.054)
+    mesh = newton.Mesh(
+        np.asarray(vertices, dtype=np.float32) * k, np.array(faces, dtype=np.int32), compute_inertia=False
+    )
+    builder.add_shape_mesh(body, mesh=mesh, cfg=passive(), color=maple, label=name + "_varnished_plates")
+    for side in (-1, 1):
+        for offset, r, color in ((0.0021, 0.00062, (0.079, 0.040, 0.018)), (0.0035, 0.00048, WOOD)):
+            path = [(u, side * (width(u) - offset), top(u, side * (width(u) - offset)) + 0.00025) for u in stations]
+            for a, b in zip(path, path[1:]):
+                wire(a, b, r, color)
+    bridge = 0.22 * scale
+    add_fingerboard(builder, body, scale, k, name)
+    # Maple neck and heel below the ebony playing surface.
+    for z, color, thickness, label in ((-0.015, (0.63, 0.37, 0.18), 0.009, "neck"),):
+        rows = []
+        for u, w in ((-0.84, 0.011), (-0.55, 0.014), (-0.21, 0.020), (-0.15, 0.021)):
+            x = u * scale
+            rows.append(
+                [
+                    (x, -w * k, (z - thickness) * k),
+                    (x, w * k, (z - thickness) * k),
+                    (x, w * k, z * k),
+                    (x, -w * k, z * k),
+                ]
+            )
+        boards(builder, rows, color, name + "_" + label, body=body)
+    scroll_x = (bridge - scale) / k - 0.043
+    wire((scroll_x + 0.045, 0, -0.010), (scroll_x - 0.010, 0, -0.018), 0.011, (0.40, 0.14, 0.043))
+    for side in (-1, 1):
+        spiral = [
+            (
+                scroll_x + 0.015 * np.exp(-0.15 * u) * np.cos(u),
+                side * 0.010,
+                -0.014 + 0.015 * np.exp(-0.15 * u) * np.sin(u),
+            )
+            for u in np.linspace(0, 2.6 * np.pi, 28)
+        ]
+        for a, b in zip(spiral, spiral[1:]):
+            wire(a, b, 0.0032, maple)
+    for j in range(4):
+        side = (-1) ** j
+        p = (scroll_x + 0.014 + j * 0.009, side * 0.028, -0.012)
+        wire((p[0], 0, p[2]), p, 0.0027, (0.062, 0.039, 0.021))
+        oval(p, (0.0064, 0.004, 0.0085), (0.075, 0.042, 0.021), "peg")
+    carved_bridge(builder, body, bridge, k, name)
+    tail = []
+    for x, w, z in (
+        (0.095, 0.0155, -0.008),
+        (0.098, 0.016, -0.008),
+        (0.115, 0.012, -0.011),
+        (0.147, 0.007, -0.021),
+        (0.158, 0.004, -0.026),
+    ):
+        tail.append(
             [
-                point(s, -width, -0.025),
-                point(s, width, -0.025),
-                point(s, width, -0.025 - 0.042 * scale_body),
-                point(s, -width, -0.025 - 0.042 * scale_body),
+                (x * k, -w * k, (z - 0.004) * k),
+                (x * k, w * k, (z - 0.004) * k),
+                (x * k, w * k, z * k),
+                (x * k, -w * k, z * k),
             ]
         )
-    boards(builder, ribs, (0.52, 0.16 + 0.025 * idx, 0.048), name + "_maple", solid=True)
-    # Purfling follows the outline of the maple ribs on both plates.
-    for previous, current in zip(ribs[:-1], ribs[1:], strict=True):
-        for corner in (0, 1, 2, 3):
-            beam(builder, previous[corner], current[corner], 0.0016 * scale_body, (0.20, 0.079, 0.039))
-    bridge = 0.22 * scale
-    beam(
-        builder,
-        point(-0.12 * scale_body, 0, -0.032),
-        point(bridge - scale - 0.067, 0, -0.007),
-        0.016 * scale_body,
-        WOOD,
-    )
-    beam(
-        builder,
-        point(bridge - scale - 0.077, 0, -0.007),
-        point(-0.065, 0, -0.012),
-        0.010 * scale_body,
-        (0.075, 0.046, 0.038),
-    )
-    for dy in (-1.45 * gap, 1.45 * gap):
-        beam(builder, point(bridge, dy, -0.024), point(bridge, dy, -0.003), 0.004 * scale_body, (0.83, 0.57, 0.28))
-    beam(builder, point(bridge, -2 * gap, -0.003), point(bridge, 2 * gap, -0.003), 0.003, (0.78, 0.52, 0.25))
-    tail = []
-    for length, width in ((0.045, 0.015), (0.100, 0.020), (0.138, 0.008)):
-        s = length * scale_body
-        tail.append(
-            [point(s, -width, -0.020), point(s, width, -0.020), point(s, width, -0.014), point(s, -width, -0.014)]
-        )
-    boards(builder, tail, (0.09, 0.05, 0.035), name + "_tailpiece")
-    scroll = point(bridge - scale - 0.059, 0, -0.008)
-    builder.add_shape_sphere(-1, xform=pose(*scroll), radius=0.013 * scale_body, color=WOOD, cfg=passive())
-    for peg in range(4):
-        side = (-1) ** peg
-        a = point(bridge - scale - 0.012 - peg * 0.009, 0, -0.008)
-        b = a + [0, side * 0.028 * scale_body, 0]
-        beam(builder, a, b, 0.0028, (0.12, 0.07, 0.04))
-        builder.add_shape_ellipsoid(
-            -1, xform=pose(*b), rx=0.006 * scale_body, ry=0.005, rz=0.008 * scale_body, color=WOOD, cfg=passive()
-        )
+    boards(builder, tail, (0.035, 0.030, 0.024), name + "_tailpiece", body=body)
+    for j, dy in enumerate(string_offsets(idx)):
+        oval((0.102, (dy / k) * 0.66, -0.0064), (0.0017, 0.0017, 0.0011), (0.65, 0.66, 0.65), "fine_tuner")
     for side in (-1, 1):
-        for dist in (-0.002, 0.010, 0.022):
-            beam(
-                builder,
-                point(dist, side * (0.045 + 1.4 * dist) * scale_body, -0.024),
-                point(dist + 0.015, side * (0.055 + 0.65 * dist) * scale_body, -0.024),
-                0.0028,
-                (0.080, 0.032, 0.018),
-            )
-    box(builder, -1, (x + 0.06, mid, 0.39), (0.018, 0.025, 0.39), GREEN, fixture())
+        path = np.array(
+            [
+                [-0.034, 0.044],
+                [-0.029, 0.048],
+                [-0.021, 0.048],
+                [-0.010, 0.044],
+                [0.001, 0.043],
+                [0.013, 0.046],
+                [0.021, 0.053],
+                [0.029, 0.057],
+                [0.033, 0.053],
+            ]
+        )
+        rows = []
+        for j, (s0, y) in enumerate(path):
+            y *= side
+            w = 0.0009 + 0.0013 * np.sin(j * np.pi / (len(path) - 1)) ** 2
+            z = top(s0, y) + 0.00055
+            rows.append([(s0, (y - w), z), (s0, (y + w), z), (s0, (y + w), z + 0.00025), (s0, (y - w), z + 0.00025)])
+        boards(builder, np.asarray(rows) * k, (0.018, 0.010, 0.006), name + "_soundhole", body=body)
+        for s0, y in path[[0, -1]]:
+            oval((s0, side * y, top(s0, y) + 0.0006), (0.0035, 0.0031, 0.0009), (0.022, 0.014, 0.008), "eye")
+    if idx != 3:
+        oval((0.147, 0.036, -0.026), (0.050, 0.034, 0.012), (0.052, 0.037, 0.028), "chinrest")
+        oval((0.112, 0, -0.073), (0.055, 0.029, 0.009), (0.055, 0.047, 0.039), "shoulder_pad")
+    else:
+        # Register the rubber tip on the floor with the upper bout between the knees.
+        local_y = 0.0
+        pin_z = -0.050 * k
+        length = (-origin[2] - axes[2, 2] * pin_z) / axes[2, 0]
+        beam(builder, (0.174 * k, local_y, pin_z), (length - 0.010, local_y, pin_z), 0.0038, (0.65, 0.66, 0.65), body)
+        builder.add_shape_sphere(
+            body,
+            xform=pose(length - 0.003, local_y, pin_z),
+            radius=0.008,
+            color=(0.035, 0.029, 0.024),
+            cfg=fixture(),
+            label="cello_endpin",
+        )
     voices = []
-    for j, midi in enumerate(OPEN_MIDI[idx]):
-        dy = (1.5 - j) * gap
-        at = point(0, dy, 0)
-        frequency = 440 * 2 ** ((midi - 69) / 12)
-        tension = (51, 51, 60, 115)[idx]
-        modes = Resonator(True, scale, density=tension / (2 * scale * frequency) ** 2, tension=tension, strike=0.22)
-        body = builder.add_link(xform=pose(*at), label=f"{name}_{midi}")
-        half = np.array([0.016, 0.0016, 0.0016])
+    for j, dy in enumerate(string_offsets(idx)):
+        midi = OPEN_MIDI[idx][j]
+        modes = string_modes(idx, j)
+        at = origin + axes @ [0, dy, 0]
+        receiver_body = links[f"wire_{j}"]
         cfg = compliant(1.8e10)
         cfg.ke, cfg.kd = 3e4, 12.0
         cfg.sdf_target_voxel_size = 0.00045
-        cfg.density = float(modes.port_mass / (8 * np.prod(half)))
-        shape = box(builder, body, (0, 0, 0), half.tolist(), (0.88, 0.79, 0.62), cfg)
-        joint = builder.add_joint_prismatic(
-            -1, body, parent_xform=pose(*at), axis=(0, 0, 1), armature=0.0, label=f"{name}_{midi}_motion"
-        )
-        builder.add_articulation([joint])
-        beam(builder, point(bridge - scale, dy, 0), point(bridge, dy, 0), 0.00085, (0.81, 0.74, 0.62))
-        beam(builder, point(bridge, dy, 0), point(bridge + 0.065 * scale_body, dy / 2, -0.014), 0.00085, GOLD)
+        cfg.density = 0.0
+        shape = box(builder, receiver_body, (0, 0, 0), (0.016, 0.0016, 0.0016), (0.75, 0.76, 0.71), cfg)
         beam(
             builder,
-            point(bridge - scale, dy, 0),
-            point(bridge - scale - 0.035 - j * 0.007, (1 if j % 2 else -1) * 0.037, -0.012),
-            0.002,
-            WOOD,
+            (bridge - scale, dy, 0),
+            (bridge, dy, 0),
+            0.00044 if idx != 3 else 0.00072,
+            (0.74, 0.73, 0.68),
+            body,
         )
-        voices.append(Voice(f"{name}_{midi}", tuple(at), tuple(point(0.06, 0, -0.03)), shape, pick, scale, modes, name))
+        beam(builder, (bridge, dy, 0), (0.14 * k, dy * 0.4, -0.009 * k), 0.00057, GOLD, body)
+        voice = Voice(
+            f"{name}_{midi}",
+            tuple(at),
+            tuple(origin + axes @ [0.06 * k, 0, -0.03 * k]),
+            shape,
+            pick,
+            scale,
+            modes,
+            name,
+        )
+        voice.normal = tuple(axes[:, 2])
+        voices.append(voice)
     return voices
 
 
 def add_kick(builder, station):
     """A footboard, axle and beater share a physical hinge in a direct-drive pedal."""
-    x, y, z = 0.025, station - 0.119, 0.032
+    x, y, z = 0.025 + FOOT_X, station - 0.119, 0.032
     origin = (x, y, z)
     cfg = newton.ModelBuilder.ShapeConfig(density=670, ke=6e4, kd=70, gap=0.0)
     axle = builder.add_link(xform=pose(*origin), label="kick_pedal")
@@ -319,9 +608,35 @@ def add_kick(builder, station):
         limit_upper=0.008,
     )
     builder.add_articulation([joint])
-    for a in np.linspace(0, 2 * math.pi, 48, endpoint=False):
-        dy, dz = (r + 0.005) * math.sin(a), (r + 0.005) * math.cos(a)
-        beam(builder, (cx + 0.003, y + dy, cz + dz), (cx + 0.33, y + dy, cz + dz), 0.015, WOOD)
+    # Lacquered ply shell, counterhoops, tension claws and angled bass-drum spurs.
+    forward = wp.quat_from_axis_angle(wp.vec3(0, 1, 0), math.pi / 2)
+
+    def shell(profile, color, label):
+        turned(builder, profile, color, label, transform=wp.transform(wp.vec3(cx, y, cz), forward))
+
+    shell(
+        [(r, 0.002), (r + 0.006, 0.003), (r + 0.009, 0.012), (r + 0.009, 0.322), (r + 0.006, 0.332), (r, 0.333)],
+        RED,
+        "kick_drum_shell",
+    )
+    for x0 in (0.001, 0.316):
+        shell(
+            [(r - 0.002, x0), (r + 0.015, x0), (r + 0.015, x0 + 0.017), (r - 0.002, x0 + 0.017)],
+            (0.041, 0.035, 0.030),
+            "bass_hoop",
+        )
+    metal = (0.53, 0.56, 0.58)
+    for angle in np.arange(10) * 2 * np.pi / 10:
+        dy, dz = (r + 0.016) * math.sin(angle), (r + 0.016) * math.cos(angle)
+        for start, end in ((0.006, 0.118), (0.218, 0.328)):
+            beam(builder, (cx + start, y + dy, cz + dz), (cx + end, y + dy, cz + dz), 0.0023, metal)
+            x0 = cx + (end if start < 0.1 else start)
+            box(builder, -1, (x0, y + dy, cz + dz), (0.015, 0.005, 0.006), metal, label="kick_lug")
+    for sign in (-1, 1):
+        beam(builder, (cx + 0.26, y + sign * 0.17, cz - 0.06), (cx + 0.32, y + sign * 0.24, 0.014), 0.006, metal)
+        builder.add_shape_sphere(
+            -1, xform=pose(cx + 0.32, y + sign * 0.24, 0.009), radius=0.010, cfg=passive(), color=(0.035, 0.03, 0.028)
+        )
     builder.add_shape_cylinder(
         -1,
         xform=wp.transform(wp.vec3(cx + 0.33, y, cz), rot),

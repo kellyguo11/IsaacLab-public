@@ -92,7 +92,11 @@ class ModalContacts:
         self.dofs = np.asarray(builder.joint_qd_start)[joints]
         self.mass = np.array([m.port_mass for m in self.modes])
         self.efforts = backend.control.joint_f.numpy()
-        self.gravity = np.array([9.81 if voice.axis == 2 else 0.0 for voice in voices])
+        self.gravity = np.array(
+            [9.81 * (voice.normal[2] if voice.normal is not None else float(voice.axis == 2)) for voice in voices]
+        )
+        self.held_strings = np.array([i for i, voice in enumerate(voices) if voice.normal is not None], dtype=int)
+        self.held_mass = np.array([self.modes[i].contact_mass for i in self.held_strings])
         self.membranes = [(i, m, v) for i, (m, v) in enumerate(zip(self.modes, voices, strict=True)) if not m.string]
         width = max(len(m.q) for m in self.modes)
         for name in ("q", "v", "drive", "qq", "qv", "vq", "vv", "load_q", "load_v"):
@@ -149,6 +153,8 @@ class ModalContacts:
         self.free = self.qq * self.q + self.qv * self.v
         free = np.einsum("ij,ij->i", self.drive, self.free)
         self.efforts[self.dofs] = self.mass * (self.gravity + PHYSICS_HZ**2 * (free - position - velocity / PHYSICS_HZ))
+        # Mounted quartet strings get their restoring force from the tension spring in Newton.
+        self.efforts[self.dofs[self.held_strings]] = self.held_mass * self.gravity[self.held_strings]
         for i, mode, voice in self.membranes:
             self.efforts[self.dofs[i]] = mode.contact_mass * self.gravity[i] + mode.coupling_k * free[i]
         self.backend.control.joint_f.assign(self.efforts)

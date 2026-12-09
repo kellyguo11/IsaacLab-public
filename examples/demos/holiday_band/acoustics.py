@@ -90,7 +90,7 @@ def snare_wires(surface_velocity, radius, hz):
     return 3 * radiation
 
 
-def receive(mix, dry, source, listener):
+def receive(mix, dry, source, listener, source_hz=30):
     """Direct, stage-reflected and rear-wall paths to two microphones separated by 18 cm."""
     source = np.asarray(source)
     for side, offset in enumerate((-0.09, 0.09)):
@@ -98,9 +98,19 @@ def receive(mix, dry, source, listener):
         for location, reflection in (
             (source, 1.0),
             (source * [1, 1, -1], 0.31),
-            ([-2.60 - source[0], source[1], source[2]], 0.22),
+            (source * [-1, 1, 1] + [-2.60, 0, 0], 0.22),
         ):
-            distance = np.linalg.norm(location - ear)
+            distance = np.linalg.norm(location - ear, axis=-1)
+            if source.ndim == 2:
+                # Invert each path's emission-to-arrival timeline at the microphone sample clock.
+                emission = np.r_[-1, np.arange(len(source)) * RATE / source_hz, len(dry)]
+                distances = np.r_[distance[0], distance, distance[-1]]
+                arrival = emission + distances * RATE / 343
+                samples = np.arange(len(dry))
+                times = np.interp(samples, arrival, emission, left=-1)
+                received = np.interp(times, np.r_[-1, samples], np.r_[0, dry], left=0, right=0)
+                mix[:, side] += reflection * received / np.maximum(np.interp(times, emission, distances), 0.08)
+                continue
             delay = distance / 343.0 * RATE
             tick = math.floor(delay)
             fraction = delay - tick
@@ -150,7 +160,19 @@ def describe_touch(report, feedback, resolved, hz):
             comparison["median_peak_touch_N"] = [float(np.median(soft)), float(np.median(strong))]
 
 
-def render(output, voices, forces, positions, hz, listener, parts, dampers, transmitted, surface_velocity=None):
+def render(
+    output,
+    voices,
+    forces,
+    positions,
+    hz,
+    listener,
+    parts,
+    dampers,
+    transmitted,
+    surface_velocity=None,
+    moving_sources=None,
+):
     # Keep a fixed gain for every layout and allow the measured response to decay after the last tick.
     forces_tail = np.pad(transmitted, ((0, 2 * hz), (0, 0)))
     xyz = np.pad(positions, ((0, 2 * hz), (0, 0), (0, 0)))
@@ -178,10 +200,14 @@ def render(output, voices, forces, positions, hz, listener, parts, dampers, tran
                 dry += (1.20 * 0.12 * voice.size**2 / 2) * resample_poly(acceleration, RATE // hz, 1)
             stereo = np.zeros_like(mix)
             # Fixed recorder gain preserves contrasts between seats, voices and takes.
-            receive(stereo, 0.32 * dry, voice.source, listener)
+            radiation_source = (moving_sources or {}).get(voice.name, voice.source)
+            receive(stereo, 0.32 * dry, radiation_source, listener)
             mix += stereo
-            delay = np.linalg.norm(np.asarray(listener) - voice.source) / 343
             for hit in (h for h in hits if h["voice"] == voice.name):
+                center = radiation_source
+                if np.ndim(center) == 2:
+                    center = center[min(round(hit["time_s"] * 30), len(center) - 1)]
+                delay = np.linalg.norm(np.asarray(listener) - center) / 343
                 j = round((hit["time_s"] + delay) * RATE)
                 if voice.name in ("E4", "snare", "hi_hat", "kick"):
                     excerpts[voice.name, hit["time_s"]] = stereo[max(0, j - RATE // 50) : j + RATE // 3].copy()

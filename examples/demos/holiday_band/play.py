@@ -31,7 +31,8 @@ from isaaclab_visualizers.newton import NewtonGLBackendCfg
 from lutherie import QUARTET, add_kick, add_strings, grand_case, quartet_stations
 from newton.examples import download_external_git_folder
 from newton.sensors import SensorContact, SensorTactile
-from players import MALLET_KH, PAD_KH, REVISION, TAXEL_WIDTH, add_robot
+from players import MALLET_KH, PAD_KH, REVISION, TAXEL_WIDTH, add_robot, setup_holding_efforts
+from posture import SEAT_Z, registration
 from resonance import PHYSICS_HZ as HZ
 from resonance import ModalContacts
 from score import KICK, SNARE, arrangement, pedal_phrases
@@ -48,6 +49,14 @@ def perform(args):
     directory = args.robot_dir or download_external_git_folder(
         "https://github.com/google-deepmind/mujoco_menagerie.git", "unitree_g1", ref=REVISION
     )
+    from wuji import REVISION as WUJI_REVISION
+    from wuji import wuji_axes
+
+    wuji_dir = None
+    if args.hand == "wuji":
+        wuji_dir = args.wuji_dir or download_external_git_folder(
+            "https://github.com/wuji-technology/wuji-description.git", "hand", ref=WUJI_REVISION
+        )
     parts, duration = arrangement(args.bpm)
     cfg = SimulationCfg(
         device=args.device,
@@ -69,11 +78,11 @@ def perform(args):
         builder = mgr.builder
         builder.rigid_gap = 0.001
         drum_y = PIANO_Y - args.spacing
-        piano_hand, sostenuto_foot, sustain_foot = add_robot(builder, directory, True, PIANO_Y)
-        hands = [piano_hand, *add_robot(builder, directory, False, drum_y)]
+        piano_hand, sostenuto_foot, sustain_foot = add_robot(builder, directory, True, PIANO_Y, wuji_dir=wuji_dir)
+        hands = [piano_hand, *add_robot(builder, directory, False, drum_y, wuji_dir=wuji_dir)]
         stations = quartet_stations(PIANO_Y, drum_y)
         for role, station in zip(QUARTET, stations, strict=True):
-            hands += add_robot(builder, directory, True, station, role=role)
+            hands += add_robot(builder, directory, True, station, role=role, wuji_dir=wuji_dir)
         hands += [sostenuto_foot, sustain_foot]
         first_instrument_joint = builder.joint_count
         voices, keys = add_piano(builder)
@@ -81,11 +90,11 @@ def perform(args):
         for name, x, dy, z, r, hand, family in (
             ("snare", 0.337, 0.147, 0.872, 0.135, 1, "snare"),
             ("rack_tom", 0.390, 0.415, 0.895, 0.108, 1, "drum"),
-            ("floor_tom", 0.475, -0.130, 0.854, 0.137, 2, "drum"),
+            ("floor_tom", 0.475, -0.205, 0.854, 0.137, 2, "drum"),
             ("hi_hat", 0.173, -0.357, 0.900, 0.135, 2, "hat"),
             ("ride", 0.479, -0.445, 0.936, 0.148, 2, "ride"),
         ):
-            voices.append(add_drum(builder, name, (x, drum_y + dy, z), r, hands[hand].tip, family))
+            voices.append(add_drum(builder, name, (x, drum_y + dy, z + SEAT_Z["drums"]), r, hands[hand].tip, family))
         kick, kick_tread = add_kick(builder, drum_y)
         voices.append(kick)
         for idx, station in enumerate(stations):
@@ -98,6 +107,10 @@ def perform(args):
                 builder.joint_q[idx] = builder.joint_target_q[idx] = float(q)
         mgr.request_solver_observables(*SensorContact.solver_observable_kinds, owner=perform)
         sim.set_camera_view(eye=(2.8, -1.7, 1.8), target=(0.10, 0.03, 0.78))
+        if args.capture_stage:
+            from capture import capture_geometry
+
+            capture_geometry(builder, args.output)
         sim.reset()
         backend = mgr.backend
         # Points and outward normals are expressed in the pad's local frame.
@@ -184,10 +197,12 @@ def perform(args):
         interval_peak = np.zeros(len(hands))
         pedal_active = np.zeros((ticks, 2), dtype=bool)
         sostenuto_latch = np.zeros((ticks, 69), dtype=bool)
-        measured_axes = np.array([v.axis for v in voices])
+        normals = np.array([v.normal if v.normal is not None else np.eye(3)[v.axis] for v in voices])
         status = np.zeros(touch.shape, dtype=np.int32)
         commands, measured, action_state = [], [], []
-        instrument_joints = range(first_instrument_joint, builder.joint_count)
+        instrument_joints = [
+            j for j, label in enumerate(builder.joint_label) if j >= first_instrument_joint or label.endswith("_motion")
+        ]
         action_coords = np.asarray(builder.joint_q_start)[instrument_joints]
         digit = SensorContact(
             backend.model, sensing_shapes=[hands[0].tip], counterpart_shapes=keys, measure_total=False
@@ -204,6 +219,9 @@ def perform(args):
             film = ConcertFilm(args.output, stack.enter_context(TemporaryDirectory(dir=args.output)))
             stack.callback(film.close)
         modal = ModalContacts(backend, voices, builder)
+        holding_efforts, finger_targets = setup_holding_efforts(
+            builder, hands, target, modal.efforts, wuji_dir is not None
+        )
         state = backend.state_0.joint_q.numpy()
         dampers = np.zeros((ticks, modal.num_dampers), dtype=bool)
         key_open = np.zeros_like(dampers)
@@ -227,10 +245,30 @@ def perform(args):
             (witnesses["tread"], ["Sostenuto tread", "Sustain tread", "Kick tread"]),
             *((witnesses[v.name], [v.name]) for v in voices[SNARE + 3 : KICK]),
         ]
+        string_start = KICK + 1
+        held_bodies = [
+            builder.joint_parent[builder.joint_child.index(builder.shape_body[v.receiver])]
+            for v in voices[string_start::4]
+        ]
+        body_state = backend.state_0.body_q.numpy()
+        fixture_frames = registration(builder.body_label, body_state)
+        finger_names, finger_coords = wuji_axes(builder, fixture_frames) if wuji_dir is not None else ([], [])
+        finger_positions = []
+        held = body_state[held_bodies]
+        case_rotation = Rotation.from_quat(held[:, 3:])
+        local_source = case_rotation.inv().apply(np.asarray([v.source for v in voices[string_start::4]]) - held[:, :3])
+        source_track = []
+        camera_poses = []
         for step in range(ticks):
+            if step % (HZ // 30) == 0:
+                source_track.append(held[:, :3] + case_rotation.apply(local_source))
+                if args.capture_stage:
+                    camera_poses.append(body_state)
             if not sim.is_running():
                 break
             if step % (HZ // CONTROL_HZ) == 0:
+                if finger_coords:
+                    finger_positions.append(state[finger_coords])
                 for i, hand in enumerate(hands):
                     target[hand.joints] = hand.controller.command(step / HZ, last_force[i], 1 / CONTROL_HZ)
                 interval_peak.fill(0)
@@ -270,11 +308,16 @@ def perform(args):
             impacts.update(backend.state_0, backend.contacts, observables=mgr.get_solver_observables())
             matrix = impacts.force_matrix.numpy()
             xyz = impacts.position_matrix.numpy()
-            vertical = matrix[rows, cols, measured_axes]
+            body_state = backend.state_0.body_q.numpy()
+            held = body_state[held_bodies]
+            case_rotation = Rotation.from_quat(held[:, 3:])
+            normals[string_start:] = np.repeat(case_rotation.apply([0, 0, 1]), 4, axis=0)
+            modal.gravity[string_start:] = 9.81 * normals[string_start:, 2]
+            vertical = np.einsum("ij,ij->i", matrix[rows, cols], normals)
             positions[step] = xyz[rows, cols]
             # Each tool carries a sensing skin over a rigid core. Both transmit load to the playing surface.
             outer = np.abs(vertical[core_voices])
-            core = matrix[core_rows, core_cols, 2]
+            core = np.einsum("ij,ij->i", matrix[core_rows, core_cols], normals[core_voices])
             weight = np.abs(core) / np.maximum(outer + np.abs(core), 1e-12)
             positions[step, core_voices] += weight[:, None] * (xyz[core_rows, core_cols] - positions[step, core_voices])
             vertical[core_voices] += core
@@ -313,6 +356,8 @@ def perform(args):
             max_modal_error = np.maximum(max_modal_error, np.abs(port_q - modal_q))
             action_state.append(state[action_coords])
             measured.append(state[joint_ids])
+        if camera_poses:
+            np.savez_compressed(args.output / "body-poses.npz", world_xyzw=camera_poses, fps=30)
         n = len(commands)
         if n == 0:
             raise RuntimeError("The simulation stopped before the first physics step.")
@@ -333,12 +378,18 @@ def perform(args):
         np.savez_compressed(
             args.output / "telemetry.npz",
             dt=1 / HZ,
+            wuji_joints=finger_names,
+            wuji_target_rad=target[finger_coords],
+            wuji_measured_rad=finger_positions,
+            wuji_rate_hz=CONTROL_HZ,
             **{k: v for name, bank in witnesses.items() for k, v in bank.telemetry(name, n).items()},
             **picks.telemetry("pick", n),
             **soles.telemetry("sole", n),
             pedal_down=pedal_active[:n],
             key_damper_lift=key_open[:n],
             sostenuto_latched=sostenuto_latch[:n],
+            quartet_source_xyz_m=source_track,
+            quartet_source_hz=30,
             force_N=forces,
             modal_excitation_N=transmitted[:n],
             surface_m_s=surface_velocity[:n],
@@ -362,7 +413,12 @@ def perform(args):
             voices=[v.name for v in voices],
         )
         plan = dict(
-            version=3,
+            hand_model=args.hand,
+            wuji_position_targets_rad=finger_targets,
+            hand_asset_revision=WUJI_REVISION if wuji_dir is not None else REVISION,
+            version=5 if wuji_dir is not None else 4,
+            holding_effort_Nm=holding_efforts,
+            fixture_frames=fixture_frames,
             control_hz=CONTROL_HZ,
             duration_s=duration,
             asset_revision=REVISION,
@@ -385,7 +441,7 @@ def perform(args):
             setup_rad={
                 builder.joint_label[j]: float(builder.joint_q[builder.joint_q_start[j]])
                 for j, dims in enumerate(builder.joint_dof_dim)
-                if sum(dims) and j < instrument_joints[0]
+                if sum(dims) and j < first_instrument_joint and not builder.joint_label[j].endswith("_motion")
             },
             strike_positions_m={v.name: v.target for v in voices},
             drum_fixture_y_m=drum_y,
@@ -404,6 +460,7 @@ def perform(args):
             dampers[:n],
             transmitted[:n],
             surface_velocity[:n],
+            moving_sources={v.name: np.asarray(source_track)[:, i // 4] for i, v in enumerate(voices[string_start:])},
         )
         resolved = int(SensorTactile.Status.HIT)
         describe_touch(
@@ -492,6 +549,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--robot-dir", type=Path, help="Local MuJoCo Menagerie unitree_g1 directory.")
     parser.add_argument("--output", type=Path, default=Path("logs/holiday-band"))
+    parser.add_argument(
+        "--capture-stage", action="store_true", help="Record Newton meshes and rigid poses for the studio render."
+    )
     parser.add_argument("--movie", action="store_true", help="Record a synchronized MP4 with the video extra.")
     parser.add_argument(
         "--pedals",
@@ -503,6 +563,8 @@ if __name__ == "__main__":
     parser.add_argument("--spacing", type=float, default=1.65, help="Distance between the pelvis fixtures in meters.")
     parser.add_argument("--listener", type=float, nargs=3, default=(2.3, 0, 1.3), metavar=("X", "Y", "Z"))
     parser.add_argument("--seconds", type=float, help="Record a shorter rehearsal.")
+    parser.add_argument("--hand", choices=("wuji", "stock"), default="wuji", help="Wrist hardware on all six G1s.")
+    parser.add_argument("--wuji-dir", type=Path, help="First-generation Wuji description's hand directory.")
     add_launcher_args(parser)
     args = parser.parse_args()
     if not 60 <= args.bpm <= 120 or not 1.5 <= args.spacing <= 3.0:

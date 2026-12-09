@@ -5,6 +5,9 @@
 
 """Position-controlled G1 musicians and their contact-aware stroke trajectories."""
 
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
 import mujoco
 import newton
 import numpy as np
@@ -25,6 +28,7 @@ from instruments import (
     compliant,
     pose,
 )
+from posture import QUARTET, SEAT_Z, held_model, string_frame
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
 
@@ -35,37 +39,85 @@ TAXEL_WIDTH = 0.004
 REVISION = "a03e87bf13502b0b48ebbf2808928fd96ebf9cf3"
 
 
-def add_robot(builder, directory, pianist, base_y, role=None):
+def add_robot(builder, directory, pianist, base_y, role=None, wuji_dir=None):
     """Import the manufacturer's link inertias, joint limits, actuator force limits and geometry."""
     role = role or ("piano" if pianist else "drums")
     pluck = role not in ("piano", "drums")
     source = directory / ("g1_with_hands.xml" if pianist else "g1.xml")
     robot = newton.ModelBuilder()
     robot.rigid_gap = 0.001
-    robot.add_mjcf(str(source), floating=False, parse_sites=False, enable_self_collisions=True)
+    support = {}
+    with TemporaryDirectory() as scratch:
+        model_file = source
+        if wuji_dir is not None:
+            from wuji import assemble
+
+            model_file = Path(scratch) / "wuji.xml"
+            support.update(assemble(directory, wuji_dir, model_file, role))
+        if pluck:
+            source = model_file
+            model_file = Path(scratch) / "musician.xml"
+            support.update(held_model(source, model_file, QUARTET.index(role)))
+        loaded_model = mujoco.MjModel.from_xml_path(str(model_file))
+        robot.add_mjcf(str(model_file), floating=False, parse_sites=False, enable_self_collisions=True)
     offsets = {}
     for j, label in enumerate(robot.joint_label):
         if robot.joint_dof_dim[j][0] + robot.joint_dof_dim[j][1]:
             offsets[label.rsplit("/", 1)[-1]] = robot.joint_q_start[j]
-    if pianist:
+    if pianist and wuji_dir is None:
         # Curl the adjacent finger clear of the instrument, leaving the distal index extended.
         for name in ("right_hand_middle_0_joint", "right_hand_middle_1_joint"):
             robot.joint_q[offsets[name]] = robot.joint_target_q[offsets[name]] = 1.1
     for side in ("left", "right"):
         robot.joint_q[offsets[f"{side}_elbow_joint"]] = robot.joint_target_q[offsets[f"{side}_elbow_joint"]] = 0.85
+    if role in SEAT_Z:
+        for side in ("left", "right"):
+            for joint, q in (("hip_pitch", -1.39), ("knee", 1.73), ("ankle_pitch", -0.34)):
+                support[f"{side}_{joint}_joint"] = q
+        if role == "piano":
+            support.update(
+                left_shoulder_pitch_joint=-0.67,
+                left_shoulder_roll_joint=0.25,
+                left_shoulder_yaw_joint=0.03,
+                left_elbow_joint=0.57,
+            )
+        # Level the idle shoes on the stage. The working ankles use the raised pedal treads.
+        if role == "drums":
+            support.update(left_hip_pitch_joint=-1.28527, left_knee_joint=1.59670, left_ankle_pitch_joint=-0.31150)
+        if role == "cello":
+            for side, sign in (("left", 1), ("right", -1)):
+                leg = {
+                    "hip_pitch": -1.27898,
+                    "hip_roll": sign * 0.34813,
+                    "hip_yaw": sign * 0.03650,
+                    "knee": 1.59720,
+                    "ankle_pitch": -0.31125,
+                    "ankle_roll": sign * -0.00352,
+                }
+                support.update({f"{side}_{joint}_joint": q for joint, q in leg.items()})
+    if pluck and wuji_dir is None:
+        support.update(right_hand_thumb_0_joint=0.25, right_hand_thumb_1_joint=-0.20, right_hand_thumb_2_joint=-0.28)
+    for name, q in support.items():
+        j = offsets[name]
+        robot.joint_q[j] = robot.joint_target_q[j] = float(
+            np.clip(q, robot.joint_limit_lower[j], robot.joint_limit_upper[j])
+        )
     roles = ["right"] if pianist else ["left", "right"]
     hands = []
     start_shape = builder.shape_count
     for side in roles:
         distal = f"{side}_hand_index_1_link" if pianist else f"{side}_wrist_yaw_link"
+        if wuji_dir is not None and pianist:
+            distal = side + "_playing_tip"
+        pad_offset = (0.0, 0.0, -0.004) if wuji_dir is not None else PAD_OFFSET
         body = next(i for i, name in enumerate(robot.body_label) if name.rsplit("/", 1)[-1] == distal)
         if pluck:
-            pick_offset = (0.063, 0, -0.041)
-            delta = np.asarray(pick_offset) - PAD_OFFSET
+            pick_offset = (0.006, 0, -0.012) if wuji_dir is not None else (0.063, 0, -0.041)
+            delta = np.asarray(pick_offset) - pad_offset
             robot.add_shape_capsule(
                 body,
                 xform=wp.transform(
-                    wp.vec3(*((np.asarray(PAD_OFFSET) + pick_offset) / 2)),
+                    wp.vec3(*((np.asarray(pad_offset) + pick_offset) / 2)),
                     wp.quat_between_vectors(wp.vec3(0, 0, 1), wp.vec3(*(delta / np.linalg.norm(delta)))),
                 ),
                 radius=0.0016,
@@ -94,7 +146,7 @@ def add_robot(builder, directory, pianist, base_y, role=None):
         elif pianist:
             tip = robot.add_shape_box(
                 body,
-                xform=wp.transform(wp.vec3(*PAD_OFFSET), wp.quat_from_axis_angle(wp.vec3(0, 1, 0), -0.42)),
+                xform=wp.transform(wp.vec3(*pad_offset), wp.quat_from_axis_angle(wp.vec3(0, 1, 0), -0.42)),
                 hx=PAD_HALF[0],
                 hy=PAD_HALF[1],
                 hz=PAD_HALF[2],
@@ -102,7 +154,8 @@ def add_robot(builder, directory, pianist, base_y, role=None):
                 cfg=compliant(PAD_KH),
                 label="index_pad",
             )
-            box(robot, body, (0.039, 0, -0.014), (0.008, 0.004, 0.012), GOLD)
+            if wuji_dir is None:
+                box(robot, body, (0.039, 0, -0.014), (0.008, 0.004, 0.012), GOLD)
         else:
             delta = np.asarray(MALLET_OFFSET) - np.array([0.07, 0, 0])
             center = np.asarray(MALLET_OFFSET) - delta / 2
@@ -131,10 +184,30 @@ def add_robot(builder, directory, pianist, base_y, role=None):
                 cfg=compliant(MALLET_KH),
                 label=side + "_tactile_mallet",
             )
-        hand = Hand(source, side, distal, pianist, base_y)
+        hand = Hand(loaded_model, side, distal, pianist, base_y)
+        if pianist:
+            hand.offset = np.asarray(pad_offset)
+        if wuji_dir is not None:
+            for name, q in support.items():
+                if "_finger" in name:
+                    hand.data.qpos[loaded_model.joint(name).qposadr[0]] = q
+        hand.base_z = SEAT_Z.get(role, 0.0)
         hand.role = role
+        hand.wuji = wuji_dir is not None
         hand.pluck = pluck
         if pluck:
+            _, axes = string_frame(QUARTET.index(role))
+            hand.normal, hand.lateral = axes[:, 2], axes[:, 1]
+            # Right wrist approaches from the player's front-right, with positive elbow flexion.
+            # These register a comfortable mid-string pose on the manufacturer's G1 hand.
+            if role == "cello":
+                hand.pluck_seed = np.array([-0.596, -0.443, 0.405, 0.652, 0.532, 0.331, 1.614])
+            else:
+                hand.pluck_seed = np.array([-1.249, -0.511, 0.484, 0.187, -0.313, -1.208, 0.299])
+            hand.data.qpos[hand.qidx] = hand.pluck_seed
+            mujoco.mj_kinematics(hand.model, hand.data)
+            hand.rotation = Rotation.from_matrix(hand.data.xmat[hand.body].reshape(3, 3))
+            hand.limits[0, 3] = 0.05
             hand.offset = np.asarray(pick_offset)
             hand.clearance, hand.stroke_height, hand.lift = 0.0034, -0.007, 0.022
         if role == "drums" or pluck:
@@ -144,8 +217,6 @@ def add_robot(builder, directory, pianist, base_y, role=None):
         hands.append(hand)
     pedal_feet = {"piano": ("left", "right"), "drums": ("right",)}
     for side in pedal_feet.get(role, ()):
-        for axis, q in ((side + "_hip_pitch_joint", -0.34), (side + "_knee_joint", 0.68)):
-            robot.joint_q[offsets[axis]] = robot.joint_target_q[offsets[axis]] = q
         name = side + "_ankle_pitch_joint"
         robot.joint_q[offsets[name]] = robot.joint_target_q[offsets[name]] = -0.52
         robot.joint_effort_limit[offsets[name]] = 9.0
@@ -165,17 +236,43 @@ def add_robot(builder, directory, pianist, base_y, role=None):
         foot.names = [name]
         foot.joints = np.array([len(builder.joint_q) + offsets[name]])
         hands.append(foot)
-    builder.add_builder(robot, xform=pose(0, base_y, 0), label_prefix=role)
+    builder.add_builder(robot, xform=pose(0, base_y, SEAT_Z.get(role, 0.0)), label_prefix=role)
     return hands
 
 
+def setup_holding_efforts(builder, hands, target, efforts, wuji):
+    """Set gravity support for the loaded arms and bounded position bias for the Wuji servo interface."""
+    holding_efforts = {}
+    dof_labels = {
+        builder.joint_qd_start[j]: label for j, label in enumerate(builder.joint_label) if sum(builder.joint_dof_dim[j])
+    }
+    finger_targets = {}
+    for hand in ([hands[0], hands[1]] if wuji else []) + hands[4:8]:
+        for dof, torque in hand.holding_torques(builder).items():
+            name = dof_labels[dof].rsplit("/", 1)[-1]
+            if wuji and "_finger" in name:
+                # The Wuji position interface can compensate steady gravity via servo deflection.
+                bias = torque / builder.joint_target_ke[dof]
+                target[dof] = np.clip(
+                    target[dof] + bias, builder.joint_limit_lower[dof], builder.joint_limit_upper[dof]
+                )
+                finger_targets[hand.role + "/" + name] = float(target[dof])
+                continue
+            if hand.role in ("piano", "drums"):
+                continue
+            efforts[dof] = torque
+            holding_efforts[dof_labels[dof]] = torque
+    return holding_efforts, finger_targets
+
+
 class Hand:
-    def __init__(self, source, side, distal, piano, base_y):
+    def __init__(self, model, side, distal, piano, base_y):
+        self.normal, self.lateral = np.eye(3)[2], np.eye(3)[1]
         self.side = side
         self.piano = piano
         self.base_y = base_y
         self.names = [f"{side}_{joint}_joint" for joint in ARM_JOINTS]
-        self.model = mujoco.MjModel.from_xml_path(str(source))
+        self.model = model
         self.data = mujoco.MjData(self.model)
         self.body = self.model.body(distal).id
         self.qidx = [self.model.joint(name).qposadr[0] for name in self.names]
@@ -187,6 +284,25 @@ class Hand:
         self.stroke_height = 0.008 if piano else -0.008
         self.clearance = PAD_HALF[2] if piano else MALLET_RADIUS
 
+    def holding_torques(self, builder):
+        """Gravity feedforward at the registered playing pose, including the instrument payload."""
+        model = self.model
+        data = mujoco.MjData(model)
+        axes = {}
+        for j, label in enumerate(builder.joint_label):
+            name = label.rsplit("/", 1)[-1]
+            if (
+                not sum(builder.joint_dof_dim[j])
+                or not label.startswith(self.role + "/")
+                or not (name.endswith("_joint") or "_finger" in name and "_joint" in name)
+            ):
+                continue
+            axis = model.joint(name)
+            data.qpos[axis.qposadr[0]] = builder.joint_q[builder.joint_q_start[j]]
+            axes[builder.joint_qd_start[j]] = axis.dofadr[0]
+        mujoco.mj_forward(model, data)
+        return {j: float(data.qfrc_bias[k]) for j, k in axes.items()}
+
     def inverse(self, xyz, seed):
         def error(q):
             self.data.qpos[self.qidx] = q
@@ -194,7 +310,24 @@ class Hand:
             basis = self.data.xmat[self.body].reshape(3, 3)
             position = self.data.xpos[self.body] + basis @ self.offset
             rotation_error = (self.rotation.inv() * Rotation.from_matrix(basis)).as_rotvec()
-            return np.r_[position - xyz, 0.08 * rotation_error, 0.0003 * (q - seed)]
+            return np.r_[position - xyz, (0.012 if self.pluck else 0.08) * rotation_error, 0.0003 * (q - seed)]
+
+        if self.pluck:
+
+            def local_error(q):
+                current = error(q)
+                return np.r_[current[:3], 0.75 * current[3:6], 0.003 * (q - seed)]
+
+            solved = least_squares(local_error, seed, bounds=self.limits, max_nfev=160, ftol=1e-11)
+            if np.linalg.norm(error(solved.x)[:3]) < 0.0015:
+                return solved.x
+            reference = solved.x
+            solved = least_squares(
+                lambda q: np.r_[error(q)[:3], 0.00065 * (q - reference)], reference, bounds=self.limits, max_nfev=160
+            )
+            if np.linalg.norm(error(solved.x)[:3]) > 0.0015:
+                raise ValueError(f"G1 cannot reach {self.role} pluck at {xyz}")
+            return solved.x
 
         solved = least_squares(error, seed, bounds=self.limits, max_nfev=120, ftol=1e-10)
         if np.linalg.norm(error(solved.x)[:3]) > 0.0015:
@@ -202,7 +335,7 @@ class Hand:
                 error, np.array([0.05, 0, 0, 1, 0, 0, 0]), bounds=self.limits, max_nfev=180, ftol=1e-10
             )
         if np.linalg.norm(error(solved.x)[:3]) > 0.0015:
-            raise ValueError(f"G1 cannot reach the playing position {xyz} within 1.5 mm")
+            raise ValueError(f"G1 cannot reach {self.role} target {xyz} within 1.5 mm")
         return solved.x
 
     def prepare(self, part, voices):
@@ -210,16 +343,28 @@ class Hand:
         releases = {}
         preparations = {}
         seed = np.array([0.05, -0.1 if self.piano else 0.0, 0.0, 1.0, 0.0, 0.0, 0.0])
+        if self.pluck:
+            seed = self.pluck_seed
         for voice in sorted({s.voice for s in part}):
-            target = np.array(voices[voice].target) - [0, self.base_y, -self.clearance]
-            up = self.inverse(target + [0, -0.006 if self.pluck else 0, self.lift], seed)
+            target = np.array(voices[voice].target) - [0, self.base_y, self.base_z] + self.normal * self.clearance
+            if self.wuji and self.pluck and self.role != "cello":
+                target -= self.lateral * 0.004
+            if self.role == "cello":
+                target -= self.lateral * 0.0055
+                target -= self.normal * 0.0025
+            up = self.inverse(target + self.normal * self.lift - self.lateral * (0.006 if self.pluck else 0.0), seed)
             relief = {"snare": 0.002, "rack_tom": 0.006, "floor_tom": 0.004, "ride": 0.007, "hi_hat": 0.001}
             height = self.stroke_height + relief.get(voices[voice].name, 0.0)
-            down = self.inverse(target + [0, 0.005 if self.pluck else 0, height], up)
+            down = self.inverse(target + self.normal * height + self.lateral * (0.005 if self.pluck else 0.0), up)
             if not self.pluck:
                 preparations[voice] = self.inverse(target + [0, 0, self.lift + (0.012 if self.piano else 0.018)], up)
             if self.pluck:
-                releases[voice] = self.inverse(target + [0, 0.009, self.lift], down)
+                lateral = 0.009 if self.role in ("cello", "viola") else 0.001
+                height = self.lift
+                if self.wuji and self.role != "cello":
+                    # Withdraw the compliant, longer index toward its own side of the string.
+                    lateral, height = -0.014, 0.048
+                releases[voice] = self.inverse(target + self.lateral * lateral + self.normal * height, down)
             poses[voice] = (up, down)
             seed = up
         transfers = {}
@@ -228,7 +373,7 @@ class Hand:
             if key[0] == key[1] or key in transfers:
                 continue
             middle = (np.array(voices[key[0]].target) + voices[key[1]].target) / 2
-            middle += [0, -self.base_y, self.clearance + self.lift + 0.012]
+            middle = middle - [0, self.base_y, self.base_z] + self.normal * (self.clearance + self.lift + 0.012)
             transfers[key] = self.inverse(middle, poses[key[0]][0])
         self.controller = StrokeController(
             self.names,
@@ -239,6 +384,7 @@ class Hand:
             kind="pluck" if self.pluck else self.role,
             releases=releases,
             preparations=preparations,
+            lift_time=0.052 if self.wuji and self.pluck and self.role != "cello" else 0.065,
         )
         return self.controller.ready(part[0])
 
