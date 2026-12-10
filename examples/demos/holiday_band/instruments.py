@@ -268,6 +268,37 @@ def add_piano(builder):
     return voices, keys
 
 
+def cymbal_mount(builder, name, center):
+    """Two passive tilt axes represent the felt washer and loose center bolt."""
+    parent = -1
+    hinges = []
+    closed = name == "hi_hat"
+    for i, axis in enumerate(((1, 0, 0), (0, 1, 0))):
+        link = builder.add_link(
+            xform=pose(*center),
+            mass=0.003,
+            inertia=wp.mat33(0.00001, 0, 0, 0, 0.00001, 0, 0, 0, 0.00001),
+            label=f"{name}_mount_{i}",
+        )
+        limit = 0.018 if closed else 0.12
+        hinges.append(
+            builder.add_joint_revolute(
+                parent,
+                link,
+                parent_xform=pose(*center) if i == 0 else pose(0, 0, 0),
+                axis=axis,
+                stiffness=16.0 if closed else 1.45,
+                damping=0.045 if closed else 0.011,
+                limit_lower=-limit,
+                limit_upper=limit,
+                armature=0.00045,
+                label=f"{name}_tilt_{i}",
+            )
+        )
+        parent = link
+    return parent, hinges
+
+
 def add_drum(builder, name, center, radius, tip, family="drum"):
     x, y, z = center
     body = builder.add_link(xform=pose(x, y, z), label=name)
@@ -285,10 +316,11 @@ def add_drum(builder, name, center, radius, tip, family="drum"):
         cfg=cfg,
         label=name + "_surface",
     )
+    parent, hinges = cymbal_mount(builder, name, center) if plate else (-1, [])
     joint = builder.add_joint_prismatic(
-        -1,
+        parent,
         body,
-        parent_xform=pose(x, y, z),
+        parent_xform=pose(0, 0, 0) if plate else pose(x, y, z),
         axis=(0, 0, 1),
         stiffness=modes.support_k + modes.coupling_k,
         damping=float(modes.support_d),
@@ -297,7 +329,7 @@ def add_drum(builder, name, center, radius, tip, family="drum"):
         limit_upper=0.008,
         label=f"{name}_displacement",
     )
-    builder.add_articulation([joint])
+    builder.add_articulation([*hinges, joint])
     if plate:
         from lutherie import beam, turned
 

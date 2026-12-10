@@ -1,6 +1,6 @@
 # Jingle Bells for grand piano, drum kit and string quartet
 
-Six fixture-mounted Unitree G1 humanoids fitted with first-generation Wuji hands play the sixteen-bar Christmas refrain in C major at 112 BPM. The piano carries the melody. The drums play a backbeat, ride changes and tom fills. Two violins, a viola and a cello play staggered open-string pizzicato. All six play in the same Newton scene. The original two-player performance is preserved on `demo/newton-holiday-band` at `5885f73a02`.
+Six fixture-mounted Unitree G1 humanoids fitted with first-generation Wuji hands play the sixteen-bar Christmas refrain in C major at 112 BPM. The piano carries the melody. The drums play a backbeat, ride changes and tom fills. Two violins, a viola and a cello play open-string pizzicato. The bass shares the kick downbeat, the upper strings answer the piano on beat three, and all six players resolve together on the last downbeat. All six play in the same Newton scene. The original two-player performance is preserved on `demo/newton-holiday-band` at `5885f73a02`.
 
 ## Concert film
 
@@ -13,10 +13,11 @@ Each G1 carries two articulated five-finger hands. Wuji supplies the meshes, lin
 Record Newton's visible geometry, rigid-body transforms and microphone signal, then render the performance with Blender 4.5 LTS.
 
 ```bash
-uv run --extra video python examples/demos/holiday_band/play.py --capture-stage --viz none --output logs/natural-ensemble
-uv run --extra video python examples/demos/holiday_band/photograph.py logs/natural-ensemble --proof 0.79 1.00 8.4 13.3 17.4 23.8
-uv run --extra video python examples/demos/holiday_band/photograph.py logs/natural-ensemble --samples 20
-uv run --extra video python examples/demos/holiday_band/touch_film.py logs/natural-ensemble
+uv run --extra video python examples/demos/holiday_band/play.py --capture-stage --viz none --output logs/conducted-ensemble
+uv run --extra video python examples/demos/holiday_band/photograph.py logs/conducted-ensemble --proof 0.79 1.00 8.4 13.3 17.4 23.8
+uv run --extra video python examples/demos/holiday_band/photograph.py logs/conducted-ensemble --samples 20
+uv run --extra video python examples/demos/holiday_band/touch_film.py logs/conducted-ensemble
+uv run --extra video python examples/demos/holiday_band/photograph.py logs/conducted-ensemble --motion-study
 ```
 
 Set `BLENDER` or pass `--blender /path/to/blender` if Blender is outside your PATH. The proof command writes stills to `proofs/`. The movie command writes `jingle-bells-studio.mp4` and includes the recorded acoustic decay. Cycles interpolates the measured 30 Hz body poses for a 24 fps shutter. The camera adds lacquer, wood grain, cast plate trim, room furnishings and the printed melody. The companion `jingle-bells-touch.mp4` keeps the same camera edit and stereo audio. Its strip shows the strongest measured index, drum and quartet loads in the preceding 180 ms, their taxel maps, the 100 ms stereo RMS level, and the measured pedal state. The maps use the validity convention from Elle Miller’s draft Isaac Lab wrapper. Gray cells mark a missing reference, an unresolved pressure balance or a depth limit. Each map has a fixed micrometre scale across the take. A ≥ before a load means one or more taxels reached their depth limit. This main-based demo reads the underlying Newton sensor directly. Elle’s companion example demonstrates high-resolution Sharpa fingertip maps on a Flexiv Rizon 4s. [Isaac Lab tactile sensor PR #9502](https://github.com/isaac-sim/IsaacLab/pull/9502) · [Sharpa tactile applications PR #9505](https://github.com/isaac-sim/IsaacLab/pull/9505)
@@ -33,9 +34,29 @@ uv run --extra video python examples/demos/holiday_band/play.py --movie --output
 
 Play `logs/chamber-concert/jingle-bells.mp4` for the camera cuts and the stereo audience recording. Each camera cut shows the relevant player’s estimated normal force and raw taxel map at the strongest sample in the preceding 250 ms. A second readout names the active instrument surface and shows compression in micrometres. Piano close-ups also show measured pedal angle, the captured pitches and the state of the 69 dampers. The bar number and written dynamic range from piano to fortissimo. Listen for the quiet opening, first tutti, quieter return at bar nine and crescendo into the ending.
 
-`soft-and-strong.wav` isolates repeated notes from the concert. Each pair presents a soft stroke followed by a strong one, in the order E4, snare, hi-hat and kick. Within each pair the microphone position, radiation gain and instrument are identical. The comparison uses strokes nearest each group's median microphone level. The `dynamics` entries in `performance.json` give the clip times, median contact impulse and 100 ms microphone RMS for each group. Short rehearsals only produce comparisons for voices that have both dynamics. Plot these measurements across the whole piece with `uv run python examples/demos/holiday_band/plot_dynamics.py logs/chamber-concert`. The shaded interval in `dynamics.png` marks the quiet return beginning at bar nine.
+`soft-and-strong.wav` isolates repeated notes from the concert. Each pair plays a stroke from a quiet bar and one from a loud bar. The order is piano E4, snare, hi-hat, kick, violin I E5, violin II G3, viola C3 and cello C2. A pair is included when that voice has both markings. Within each pair the microphone position, radiation gain and instrument are identical. The comparison uses strokes nearest each group's median microphone level. The `dynamics` entries in `performance.json` give the clip times, median contact impulse and 100 ms microphone RMS for each group. Short rehearsals only produce comparisons for voices that have both dynamics. Plot these measurements across the whole piece with `uv run python examples/demos/holiday_band/plot_dynamics.py logs/chamber-concert`. The shaded interval in `dynamics.png` marks the quiet return beginning at bar nine.
 
 Omit `--movie` for the interactive Newton viewer or use `--viz none` for an audio-only run. The stereo audio is reconstructed after the physics pass. `--seconds` trims a rehearsal. `--bpm` accepts 60–120. `--spacing` sets the distance between the piano and drum pelvis fixtures in meters. `--listener X Y Z` moves the fixed audience microphone pair. The first run fetches the pinned G1 and Wuji descriptions. Use `--wuji-dir /path/to/wuji-description/hand` with an existing Wuji checkout. Select `--hand stock` to reproduce the seated G1 hand configuration. An existing Menagerie checkout can supply them with `--robot-dir /path/to/mujoco_menagerie/unitree_g1`.
+
+## What runs in Newton
+
+The score commands bounded motor targets. Newton MJWarp advances the robot links, fingers, wrists, working ankles, instruments and tactile contacts at 1,200 Hz. The 200 Hz controllers read back touch. The concert camera plays the recorded body transforms in Cycles. To watch the solver run, launch the following command with the Newton viewer. Its movie records the live viewport as the solver steps.
+
+```bash
+uv run --extra video python examples/demos/holiday_band/play.py --viz newton --movie --output logs/conducted-live-newton
+```
+
+Newton’s semi-implicit solver advances generalized mass, spring and damper coordinates for the grand wires, quartet strings, drum membranes and cymbal plates at 96 kHz. Loads and displacements couple the vibrating surfaces to the MJWarp contact points once per rigid-body step. Each cymbal also has two passive rotational degrees of freedom at its center felt. The closed hi-hat has much less tilt travel than the ride. The quartet model represents transverse vibration in one direction, with fourteen modes per string. Both string ends remain fixed to the moving instrument case.
+
+The live viewer reconstructs the speaking strings and bronze surfaces from these states. The studio camera uses the same vertex basis and a 4,800 Hz recording of the modal displacements. `string-and-cymbal-motion.mp4` plays a violin pluck and a ride strike at real speed with isolated sound, then shows each in silent slow motion at its simulated size. The ride close-up also uses the 1,200 Hz mount angles. The main film retains the audience stereo microphone and concert tempo.
+
+For the audio pass, Newton integrates the calibrated acoustic resonators’ independent displacement and velocity responses. Linear superposition gives the ring-down at 48 kHz. Measured hammer or mallet impulses and measured string excursion and release excite these responses. Sound reaches each microphone through the direct path and two first reflections. This is a reduced-order acoustic model. The hall has no volumetric air solver. Scenery, illumination and camera optics are visual assets.
+
+```bash
+uv run python examples/demos/holiday_band/review_performance.py logs/conducted-ensemble --previous logs/natural-ensemble
+```
+
+`performance-review.json` measures the spread of microphone onsets on shared beats, individual score errors, extra contacts, local mesh displacement and cymbal tilt. String endpoints and post-release force are checked against the recorded geometry and contact data. The score times refer to audible attacks. The cello begins loading its string before the beat so that release can coincide with the piano and percussion.
 
 ## Playing mechanics
 
@@ -71,14 +92,22 @@ The 124 arrays contain 3,570 taxels and run at 1,200 Hz. The robot controller us
 The renderer also writes an audience-microphone stem for the grand, each of the six kit pieces and each quartet seat. To generate level-matched solo excerpts, run the following command after recording the full take.
 
 ```bash
-uv run --extra video python examples/demos/holiday_band/sound_check.py logs/natural-ensemble
+uv run --extra video python examples/demos/holiday_band/sound_check.py logs/conducted-ensemble
 ```
 
 Open `sound-check/index.html` in the take directory. Each row pairs an isolated concert strike or pluck with a held-out acoustic recording of the same instrument and pitch or stroke. The comparison reports third-octave energy overlap, spectral centroid, high-frequency energy and measured fundamental for pitched voices. The comparison clips use equal RMS level. The concert mix preserves force differences. The physical performance uses only the fitted resonance frequencies, decay rates and gains. The reference audio is downloaded separately for comparison.
 
 Calibration and comparison use the University of Iowa Musical Instrument Samples, the Versilian Community Edition open violin G, Glen MacArthur’s Black Pearl kit and Alexander Holm’s Salamander grand piano. Strings use a held-out open note, the kit uses a separate velocity layer, and the piano uses a different pitch. [Iowa strings](https://theremin.music.uiowa.edu/MIS-Pitches-2012/MISViolin2012.html) · [Versilian](https://github.com/sgossner/VSCO-2-CE) · [AVL Drumkits](https://github.com/x42/avldrums.lv2/tree/master/sf2) · [Salamander](https://github.com/tambien/Salamander)
 
-### Bare-fingertip performance
+### Conducted performance
+
+The full take registered all 197 written attacks. It also produced 37 incidental attacks, which remain audible. Across the 48 beats with multiple entries, the median interval between first and last arrivals at the microphones was 12.3 ms. The 90th percentile was 52.0 ms. In the earlier arrangement those intervals were 86.5 ms and 260.7 ms. The two arrangements have different voicings and densities. An independent check of the stereo stems found 185 attacks rising clearly above the preceding sound. Across their 44 shared beats the median spread was 14 ms, using a 1 ms RMS envelope and a 10% attack threshold.
+
+On the same note or drum surface, the median level in loud bars rose 6.2 dB for hi-hat, 4.1 dB for viola, 2.9 dB for snare and 2.2 dB for violin I. The kick’s level changed just 0.02 dB. Its estimated peak force rose from 44 N to 83 N while its integrated beater impulse stayed near 0.52 N·s.
+
+On the first violin I E5, the recorded wire bent 1.11 mm and both ends stayed fixed. During the first 45 ms after release its fundamental coordinate oscillated at about 655 Hz with zero fingertip contact force. On the first ride strike the bronze mesh flexed 0.56 mm relative to the carrier. The largest mount tilt in the performance was 10.18 degrees for the ride and 0.96 degrees for the closed hi-hat. `vibration-evidence.png` plots the measured signals around the pluck and strike.
+
+### Earlier bare-fingertip performance (`bb37d7275b`)
 
 All 227 scored attacks registered on both the player and instrument in the 38.49-second film. The largest onset error was 37.5 ms on the kick. The simulation also recorded 56 incidental contacts, primarily neighboring strings brushed by the wider fingertips. The render retains these contacts. The two sostenuto phrases each caught E4.
 

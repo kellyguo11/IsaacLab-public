@@ -418,7 +418,9 @@ class Hand:
             part,
             poses,
             transfers,
-            advance_s=-0.015 if self.pluck else 0.011 if self.piano else -0.013 if self.side == "left" else 0.015,
+            advance_s={"violin_1": 0.046, "violin_2": 0.027, "viola": 0.037, "cello": 0.198}.get(
+                self.role, 0.011 if self.piano else 0.013 if self.side == "left" else 0.012
+            ),
             kind="pluck" if self.pluck else self.role,
             releases=releases,
             preparations=preparations,
@@ -440,7 +442,7 @@ class Foot:
             part,
             {part[0].voice: (up, np.array([0.20]))},
             {},
-            -0.036,
+            -0.066,
             "kick",
             preparations={part[0].voice: np.array([-0.55])},
         )

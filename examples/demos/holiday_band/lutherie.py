@@ -526,13 +526,23 @@ def add_strings(builder, idx, station, pick):
         cfg.sdf_target_voxel_size = 0.00045
         cfg.density = 0.0
         shape = box(builder, receiver_body, (0, 0, 0), (0.016, 0.0016, 0.0016), (0.75, 0.76, 0.71), cfg)
-        beam(
-            builder,
-            (bridge - scale, dy, 0),
-            (bridge, dy, 0),
-            0.00044 if idx != 3 else 0.00072,
-            (0.74, 0.73, 0.68),
-            body,
+        builder.shape_flags[shape] &= ~int(newton.ShapeFlags.VISIBLE)
+        radius = 0.00044 if idx != 3 else 0.00072
+        angles = 2 * np.pi * np.arange(8) / 8
+        verts = [
+            (bridge - u * scale, dy + radius * np.cos(a), radius * np.sin(a))
+            for u in np.linspace(0, 1, 49)
+            for a in angles
+        ]
+        faces = []
+        for ring_index in range(48):
+            for face in range(8):
+                v0 = ring_index * 8 + face
+                v1 = ring_index * 8 + (face + 1) % 8
+                faces.extend((v0, v1 + 8, v1, v0, v0 + 8, v1 + 8))
+        mesh = newton.Mesh(np.asarray(verts, dtype=np.float32), faces, compute_inertia=False)
+        builder.add_shape_mesh(
+            body, mesh=mesh, cfg=passive(), color=(0.74, 0.73, 0.68), label=f"{name}_{midi}_speaking_string"
         )
         beam(builder, (bridge, dy, 0), (0.14 * k, dy * 0.4, -0.009 * k), 0.00057, GOLD, body)
         voice = Voice(

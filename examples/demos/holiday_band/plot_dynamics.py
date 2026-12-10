@@ -18,8 +18,22 @@ import matplotlib.pyplot as plt
 
 def plot(take):
     report = json.loads((take / "performance.json").read_text())
-    traces = (("E4", "Piano · E4"), ("snare", "Snare"), ("hi_hat", "Hi-hat"), ("kick", "Kick"))
-    fig, axes = plt.subplots(4, 2, figsize=(11, 7.5), sharex=True, layout="constrained")
+    traces = (
+        ("E4", "Piano · E4"),
+        ("snare", "Snare"),
+        ("hi_hat", "Hi-hat"),
+        ("kick", "Kick"),
+        ("violin_1_76", "Violin I · E5"),
+        ("violin_2_55", "Violin II · G3"),
+        ("viola_48", "Viola · C3"),
+        ("cello_36", "Cello · C2"),
+    )
+    traces = [(voice, label) for voice, label in traces if any(e["voice"] == voice for e in report["attacks"])]
+    if not traces:
+        traces = [("E4", "Piano · E4")]
+    fig, axes = plt.subplots(
+        len(traces), 2, figsize=(11, 1.8 * len(traces)), sharex=True, squeeze=False, layout="constrained"
+    )
     fig.suptitle("Jingle Bells   /   dynamics in the recorded take", fontsize=19, fontweight="bold")
     axes[0, 0].set_title("Peak tactile estimate (N)")
     axes[0, 1].set_title("Microphone level over 100 ms (dBFS)")
@@ -39,7 +53,7 @@ def plot(take):
             if col == 0:
                 ax.set_ylabel(label)
                 ax.set_ylim(bottom=0)
-            if row == 3:
+            if row == len(traces) - 1:
                 ax.set_xlabel("Time in the performance (s)")
     fig.savefig(take / "dynamics.png", dpi=160)
     plt.close(fig)

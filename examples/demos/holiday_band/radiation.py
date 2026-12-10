@@ -40,23 +40,49 @@ def impulse_response(profile_name, pitch_hz, variant):
     """Sum damped oscillators. Only resonance parameters are loaded from the fitted bank."""
     model = profiles()[profile_name]
     t = np.arange(round(model["tail_s"] * RATE)) / RATE
-    decays = np.exp(-DECAY_RATES[:, None] * t)
+    from waves import radiation_blocks
+
     rng = np.random.default_rng(153 + variant)
     result = np.zeros_like(t)
+    frequency, decay, phase, weight = [], [], [], []
+    groups = []
     for band in model["bands"]:
-        frequencies = np.asarray(band["frequencies"], dtype=float)
+        f = np.asarray(band["frequencies"], dtype=float)
         if band["harmonic"]:
-            frequencies *= pitch_hz
-        carrier = np.zeros_like(t)
-        for frequency in frequencies:
-            if frequency < RATE * 0.47:
-                carrier += np.sin(2 * np.pi * frequency * t + rng.uniform(-np.pi, np.pi))
-        envelope = np.einsum("i,ij->j", band["residues"], decays)
+            f *= pitch_hz
+        f = f[f < RATE * 0.47]
+        if not len(f):
+            continue
+        phi = rng.uniform(-np.pi, np.pi, len(f))
         rise = round(band["rise_s"] * RATE)
+        residues = np.asarray(band["residues"]) * np.sqrt(2 / len(f))
         if rise:
-            attack = np.sin(0.5 * np.pi * np.arange(rise) / rise) ** 2
-            envelope = np.r_[envelope[0] * attack, envelope[:-rise]]
-        result += carrier * envelope * np.sqrt(2 / len(frequencies))
+            groups.append((len(weight), 0, rise))
+            frequency.extend(f)
+            phase.extend(phi)
+            decay.extend(np.zeros(len(f)))
+            weight.extend(np.full(len(f), residues.sum()))
+        groups.append((len(weight), rise, len(t)))
+        for residue, loss in zip(residues, DECAY_RATES, strict=True):
+            if residue:
+                frequency.extend(f)
+                phase.extend(phi + 2 * np.pi * f * rise / RATE)
+                decay.extend(np.full(len(f), loss))
+                weight.extend(np.full(len(f), residue))
+    # Unit-pressure responses are integrated in Newton. Convolution and the two
+    # microphone propagation paths use linearity to reuse each physical response.
+    groups = [g for i, g in enumerate(groups) if g[0] < (groups[i + 1][0] if i + 1 < len(groups) else len(weight))]
+    starts = [g[0] for g in groups]
+    for first, values in radiation_blocks(frequency, decay, phase, RATE, len(t)):
+        bands = np.add.reduceat(values * np.asarray(weight), starts, axis=1)
+        for i, (_, offset, end) in enumerate(groups):
+            a = first + offset
+            b = min(end, a + len(values))
+            if b > a:
+                pressure = bands[: b - a, i]
+                if end < len(t):
+                    pressure = pressure * np.sin(np.pi / 2 * np.arange(a, b) / end) ** 2
+                result[a:b] += pressure
     # The finite rise also starts every causal response at zero pressure.
     result *= -np.expm1(-t / model["rise_s"])
     result[-480:] *= np.linspace(1, 0, 480)

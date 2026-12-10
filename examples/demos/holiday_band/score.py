@@ -16,6 +16,7 @@ class Stroke:
     time: float
     voice: int
     accent: float
+    written_dynamic: float | None = None
 
 
 def arrangement(bpm: float) -> tuple[list[list[Stroke]], float]:
@@ -57,29 +58,46 @@ def arrangement(bpm: float) -> tuple[list[list[Stroke]], float]:
     melody = []
     count = 0.0
     lead = 0.8
+
+    def hit(n, voice, scale=1.0):
+        return Stroke(lead + n * beat, voice, min(1.1, accent(n) * scale), accent(4 * (n // 4)))
+
     for ending in endings:
         for note, duration in phrase + ending:
             midi = dict(C=60, D=62, E=64, F=65, G=67)[note]
-            melody.append(Stroke(lead + count * beat, midi - 21, accent(count)))
+            melody.append(hit(count, midi - 21))
             count += duration
 
-    def hit(n, voice, scale=1.0):
-        return Stroke(lead + n * beat, voice, min(1.1, accent(n) * scale))
-
-    left = [hit(n, RACK_TOM if n % 16 in (13, 15) else SNARE) for n in range(1, 64, 2)]
-    right = [hit(n, FLOOR_TOM if n % 16 == 14 else RIDE if n % 8 in (4, 6) else HI_HAT) for n in range(0, 64, 2)]
-    kick = [hit(n, KICK) for n in range(0, 64, 4)]
-    # Open-string pizzicato voicings: fifths and octave doublings, staggered entrances.
-    strings = []
-    for idx, offset in enumerate((0.5, 1.5, 2.5, 0.0)):
-        line = []
-        for bar in range(16):
-            # Choose one open string (lowest = 0) for each player on I, IV and V.
-            harmony = ("I", "I", "I", "V", "IV", "I", "V", "I")[bar % 8]
-            lane = {"I": (3, 0, 0, 0), "IV": (2, 2, 3, 0), "V": (1, 0, 1, 1)}[harmony][idx]
-            for beat_in_bar in (0, 2) if idx in (0, 3) else (0,):
-                line.append(hit(bar * 4 + offset + beat_in_bar, FIRST_STRING + 4 * idx + lane, 0.94))
-        strings.append(line)
+    # One harmonic rhythm for all four string desks. The upper strings answer
+    # sustained melody notes. Bass and kick establish the same bar line.
+    voicing = {"C": (3, 0, 0, 0), "F": (2, 2, 0, 0), "G": (1, 0, 1, 1)}
+    chords = ("C", "C", "C", "C", "F", "C", "G", "G", "C", "C", "C", "C", "F", "C", "G", "C")
+    strings = [[] for _ in range(4)]
+    left, right, kick = [], [], []
+    for bar, chord in enumerate(chords):
+        first = 4 * bar
+        last = bar == 15
+        kick.append(hit(first, KICK))
+        for beat_in_bar in (0,) if last else (0, 2):
+            right.append(hit(first + beat_in_bar, RIDE if bar in (3, 7, 11, 14, 15) else HI_HAT, 0.76))
+        if not last:
+            for beat_in_bar in (1, 3):
+                drum = RACK_TOM if bar in (3, 11) and beat_in_bar == 3 else SNARE
+                left.append(hit(first + beat_in_bar, drum, 0.78))
+            if bar in (7, 14):
+                right.append(hit(first + 3, FLOOR_TOM, 0.70))
+        # Give the melody space in the first phrase, then let the whole quartet
+        # accent beat three together. Everyone resolves on the last downbeat.
+        entries = (
+            (0,) if last else (2,),
+            (0,) if last or bar % 4 in (0, 2) else (2,),
+            (0,) if last else (2,),
+            (0,) if last or bar % 4 != 3 else (0, 2),
+        )
+        for desk, beats in enumerate(entries):
+            for b in beats:
+                lane = voicing[chord][desk]
+                strings[desk].append(hit(first + b, FIRST_STRING + 4 * desk + lane, 0.78 if desk != 3 else 0.90))
     return [melody, left, right, kick, *strings], lead + count * beat + 1.4
 
 

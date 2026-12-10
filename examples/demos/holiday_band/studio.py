@@ -117,6 +117,20 @@ class Stage:
         with np.load(args.take / "body-poses.npz") as recording:
             self.poses = recording["world_xyzw"]
             self.pose_fps = float(recording["fps"])
+        self.surfaces = {}
+        recording = args.take / "surface-motion.npz"
+        if recording.exists():
+            with np.load(recording) as data:
+                self.wave_time = float(data["fps"])
+                self.wave_q = data["modes_m"]
+                self.wave_names, self.wave_orders = data["voices"], data["orders"]
+        self.tilt = None
+        if args.detail in ("ride", "hi_hat"):
+            with np.load(args.take / "telemetry.npz") as telemetry:
+                names = list(telemetry["instrument_joints"])
+                axes = [names.index(args.detail + suffix) for suffix in ("_tilt_0", "_tilt_1", "_displacement")]
+                self.tilt = telemetry["instrument_q"][:, axes]
+                self.tilt_dt = float(telemetry["dt"])
         self.meshes = {}
         self.materials = {}
         for key, color, r, metal, coat, grain in (
@@ -348,7 +362,81 @@ class Stage:
             mat = "lacquer"
         else:
             mat = "steel"
-        self.object(name, kind, s["scale"], s["pose"], mat, body, s.get("mesh"), data)
+        obj = self.object(name, kind, s["scale"], s["pose"], mat, body, s.get("mesh"), data)
+        self.register_surface(obj, s, data, body)
+
+    def register_surface(self, obj, s, data, body):
+        if voice := s.get("vibrating_voice"):
+            if not hasattr(self, "wave_q"):
+                raise ValueError("Vibrating instrument geometry needs its Newton surface-motion recording.")
+            cols = np.flatnonzero(self.wave_names == voice)
+            rest = data[s["mesh"] + "_v"].copy()
+            basis = data[voice + "_basis"][:, self.wave_orders[cols]]
+            self.surfaces[voice] = (obj, rest, basis, cols, body)
+
+    def animate_surfaces(self):
+        """Sample physical mode weights across the camera shutter, including exact exposure centers."""
+        if not self.surfaces:
+            return
+        frames = np.arange(self.args.first_frame - 1, self.args.frames + 2, dtype=float)
+        if self.args.proof:
+            frames = np.r_[frames, 1 + np.asarray(self.args.proof) * self.args.fps]
+        frames = np.unique((frames[:, None] + np.array([-0.225, -0.1125, 0.0, 0.1125, 0.225])).ravel())
+        times = self.args.at + (frames - 1) / (self.args.fps * self.args.slowdown)
+        ticks = np.clip(times * self.wave_time - 1, 0, len(self.wave_q) - 1)
+        first = ticks.astype(int)
+        frac = ticks - first
+        values = (1 - frac[:, None]) * self.wave_q[first] + frac[:, None] * self.wave_q[
+            np.minimum(first + 1, len(self.wave_q) - 1)
+        ]
+        values[times <= 0] = 0
+        linear = bpy.types.Keyframe.bl_rna.properties["interpolation"].enum_items["LINEAR"].value
+        for name, (obj, rest, basis, cols, _) in self.surfaces.items():
+            obj.shape_key_add(name="Rest")
+            keys = obj.data.shape_keys
+            action = bpy.data.actions.new(name + " Newton surface")
+            slot = action.slots.new(id_type="KEY", name=name)
+            strip = action.layers.new("Newton vibrations").strips.new(type="KEYFRAME")
+            curves = strip.channelbag(slot, ensure=True).fcurves
+            animation = keys.animation_data_create()
+            animation.action = action
+            animation.action_slot = slot
+            for mode, col in enumerate(cols):
+                channel = values[:, col]
+                if np.abs(channel).max() < 1e-10:
+                    continue
+                key = obj.shape_key_add(name=f"Mode {mode + 1}")
+                key.slider_min = -10.0
+                key.slider_max = 10.0
+                vertices = rest.copy()
+                vertices[:, 2] += 0.01 * basis[:, mode]
+                key.data.foreach_set("co", vertices.ravel())
+                samples = np.column_stack((frames, channel / 0.01)).astype(np.float32)
+                curve = curves.new(key.path_from_id("value"))
+                curve.keyframe_points.add(len(samples))
+                curve.keyframe_points.foreach_set("co", samples.ravel())
+                curve.keyframe_points.foreach_set("interpolation", np.full(len(samples), linear, dtype=np.int32))
+                curve.update()
+
+    def verify_surfaces(self):
+        if not self.surfaces:
+            return
+        frame = (self.args.first_frame + self.args.frames) // 2
+        self.scene.frame_set(frame)
+        graph = bpy.context.evaluated_depsgraph_get()
+        time = self.args.at + (frame - 1) / (self.args.fps * self.args.slowdown)
+        tick = np.clip(time * self.wave_time - 1, 0, len(self.wave_q) - 1)
+        i = int(tick)
+        q = (1 - (tick - i)) * self.wave_q[i] + (tick - i) * self.wave_q[min(i + 1, len(self.wave_q) - 1)]
+        if time <= 0:
+            q = np.zeros_like(q)
+        for name, (obj, rest, basis, cols, _) in self.surfaces.items():
+            verts = np.empty_like(rest)
+            obj.evaluated_get(graph).data.vertices.foreach_get("co", verts.ravel())
+            expected = basis @ q[cols]
+            if np.max(np.abs(verts[:, 2] - rest[:, 2] - expected)) > 1e-6:
+                raise RuntimeError(f"{name} surface differs from the Newton capture at frame {frame}")
+        self.scene.frame_set(self.scene.frame_start)
 
     def solid(self, name, pos, half, mat):
         return self.object(name, "BOX", half, (*pos, 0, 0, 0, 1), mat)
@@ -705,9 +793,26 @@ class Stage:
 
     def animate(self):
         """Expose recorded poses to Cycles at subframes for a finite camera shutter."""
-        frames = 1 + np.arange(len(self.poses)) * self.args.fps / self.pose_fps
+        frames = 1 + (np.arange(len(self.poses)) / self.pose_fps - self.args.at) * self.args.fps * self.args.slowdown
         for j, obj in enumerate(self.parents):
             motion = self.poses[:, j].copy()
+            frames_for_body = frames
+            if self.tilt is not None and self.layout["bodies"][j] == self.args.detail:
+                # Resolve the washer hinges at their native 1,200 Hz for slow motion.
+                # At rest both hinge frames coincide with the original plate center.
+                motion_time = np.arange(len(self.tilt) + 1) * self.tilt_dt
+                lo = max(0, int(self.args.at / self.tilt_dt) - 2)
+                stop = self.args.at + self.args.frames / (self.args.fps * self.args.slowdown)
+                hi = min(len(motion_time), math.ceil(stop / self.tilt_dt) + 2)
+                center = Vector(motion[0, :3])
+                moving = []
+                for n in range(lo, hi):
+                    x, y, z = self.tilt[n - 1] if n else (0, 0, 0)
+                    rot = Quaternion((1, 0, 0), x) @ Quaternion((0, 1, 0), y)
+                    location = center + rot @ Vector((0, 0, z))
+                    moving.append((*location, rot.x, rot.y, rot.z, rot.w))
+                motion = np.asarray(moving)
+                frames_for_body = 1 + (motion_time[lo:hi] - self.args.at) * self.args.fps * self.args.slowdown
             quaternion = motion[:, 3:]
             signs = np.where(np.sum(quaternion[1:] * quaternion[:-1], axis=1) < 0, -1, 1)
             quaternion[1:] *= np.cumprod(signs)[:, None]
@@ -730,20 +835,28 @@ class Stage:
                     keep = np.r_[True, changed] | np.r_[changed, True]
                     keep[[0, -1]] = True
                     curve = curves.new(path, index=axis)
-                    samples = np.column_stack((frames[keep], channel[keep])).astype(np.float32)
+                    samples = np.column_stack((frames_for_body[keep], channel[keep])).astype(np.float32)
                     curve.keyframe_points.add(len(samples))
                     curve.keyframe_points.foreach_set("co", samples.ravel())
                     linear = bpy.types.Keyframe.bl_rna.properties["interpolation"].enum_items["LINEAR"].value
                     curve.keyframe_points.foreach_set("interpolation", np.full(len(samples), linear, dtype=np.int32))
                     curve.update()
+        self.animate_surfaces()
         self.scene.render.use_motion_blur = True
         self.scene.render.motion_blur_shutter = 0.45
 
     def verify_playback(self):
         """Check evaluated movie transforms against Newton at three interior capture times."""
-        for sample in np.unique(np.linspace(0, len(self.poses) - 1, 7, dtype=int)[1::2]):
-            frame = 1 + sample * self.args.fps / self.pose_fps
-            self.scene.frame_set(int(frame), subframe=frame % 1)
+        lo = min(len(self.poses) - 1, math.ceil(self.args.at * self.pose_fps))
+        hi = len(self.poses) - 1
+        if self.args.detail:
+            hi = min(
+                hi,
+                max(lo, int((self.args.at + self.args.frames / (self.args.fps * self.args.slowdown)) * self.pose_fps)),
+            )
+        for sample in np.unique(np.linspace(lo, hi, 7, dtype=int)[1::2]):
+            frame = 1 + (sample / self.pose_fps - self.args.at) * self.args.fps * self.args.slowdown
+            self.scene.frame_set(math.floor(frame), subframe=frame % 1)
             graph = bpy.context.evaluated_depsgraph_get()
             for obj, pose in zip(self.parents, self.poses[sample], strict=True):
                 actual = obj.evaluated_get(graph).matrix_world
@@ -752,7 +865,7 @@ class Stage:
         self.scene.frame_set(self.scene.frame_start)
 
     def frame(self, scene, *_):
-        time = max(0.0, (scene.frame_current_final - 1) / self.args.fps)
+        time = max(0.0, self.args.at + (scene.frame_current_final - 1) / (self.args.fps * self.args.slowdown))
         y = self.drum_y
         shots = [
             (0, (5.85, -0.38, 3.12), (0.19, -0.22, 0.69), 32),
@@ -773,6 +886,19 @@ class Stage:
             (35.1, (5.34, -0.28, 2.04), (0.17, -0.21, 0.67), 31),
         ]
         _, eye, look, lens = next(z for z in reversed(shots) if z[0] <= time)
+        if self.args.detail:
+            _, rest, _, _, body = self.surfaces[self.args.detail]
+            anchor = matrix(self.poses[min(round(time * self.pose_fps), len(self.poses) - 1), body])
+            if self.args.detail in ("ride", "hi_hat"):
+                local = Vector((-0.035, 0.01, 0.0))
+                look = Vector(self.poses[0, body, :3]) + local
+                eye = look + Vector((0.46, -0.31, 0.14))
+                lens = 44
+            else:
+                local = Vector((0, float(rest[:, 1].mean()), 0))
+                look = anchor @ local
+                eye = anchor @ (local + Vector((0.15, -0.095, 0.07)))
+                lens = 58
         eye = Vector(eye)
         look = Vector(look)
         cam = self.camera
@@ -792,6 +918,9 @@ def main():
     p.add_argument("--proof", nargs="+", type=float, help="Photograph these camera times as individual JPEGs.")
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--time", type=float)
+    p.add_argument("--detail", help="Follow one recorded vibrating voice.")
+    p.add_argument("--at", type=float, default=0.0)
+    p.add_argument("--slowdown", type=float, default=1.0)
     p.add_argument("--width", type=int, default=1280)
     p.add_argument("--fps", type=int, default=24)
     p.add_argument("--samples", type=int, default=16)
@@ -833,19 +962,20 @@ def main():
     bpy.app.handlers.frame_change_pre.append(stage.frame)
     stage.animate()
     stage.verify_playback()
+    stage.verify_surfaces()
     stage.frame(scene)
     if args.proof:
         args.output.mkdir(parents=True, exist_ok=True)
         for moment in args.proof:
             frame = 1 + moment * args.fps
-            scene.frame_set(int(frame), subframe=frame % 1)
+            scene.frame_set(math.floor(frame), subframe=frame % 1)
             scene.render.filepath = str((args.output / f"at-{moment:05.2f}.jpg").resolve())
             bpy.ops.render.render(write_still=True)
     elif args.time is None:
         bpy.ops.render.render(animation=True)
     else:
         frame = 1 + args.time * args.fps
-        scene.frame_set(int(frame), subframe=frame % 1)
+        scene.frame_set(math.floor(frame), subframe=frame % 1)
         bpy.ops.render.render(write_still=True)
 
 

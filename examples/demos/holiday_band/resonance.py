@@ -19,13 +19,13 @@ PHYSICS_HZ = 1200
 
 
 def transition(frequency, decay, mass, rate):
-    """Exact displacement/velocity map under constant force for one sample."""
+    """Predict the next displacement from position, velocity and constant force at the contact port."""
     w2 = (2 * math.pi * frequency) ** 2
     wd = np.sqrt(w2 - decay**2)
     pole = np.exp(-decay / rate)
     b = pole * np.sin(wd / rate) / wd
     a = pole * np.cos(wd / rate) + decay * b
-    return a, b, -w2 * b, a - 2 * decay * b, (1 - a) / (w2 * mass), b / mass
+    return a, b, (1 - a) / (w2 * mass)
 
 
 class Resonator:
@@ -33,6 +33,7 @@ class Resonator:
         self, string, size, density=WIRE_DENSITY, tension=WIRE_TENSION, family="grand", strike=STRIKE_FRACTION
     ):
         self.string = string
+        self.plate = family in ("hat", "ride")
         if string:
             n = np.arange(1, 15)
             self.frequency = n * math.sqrt(tension / density) / (2 * size) * np.sqrt(1 + 0.00012 * n * n)
@@ -47,7 +48,7 @@ class Resonator:
             self.frequency = self.root * math.sqrt(MEMBRANE_TENSION / MEMBRANE_DENSITY) / (2 * math.pi * size)
             self.mass = math.pi * size**2 * MEMBRANE_DENSITY * jv(self.order + 1, self.root) ** 2
             self.decay = 8 + 0.022 * self.frequency
-            self.drive = self.membrane_shape(0.0)
+            self.drive = self.membrane_shape(0.5 if self.plate else 0.0)
             self.radiation = np.where(
                 self.order == 0, 2 * jv(1, self.root) / self.root, 0.12 * jv(self.order, self.root * 0.27) / self.root
             )
@@ -61,8 +62,7 @@ class Resonator:
             elif family == "kick":
                 self.frequency *= 0.67
                 self.decay *= 0.70
-        coeff = transition(self.frequency, self.decay, self.mass, PHYSICS_HZ)
-        self.qq, self.qv, self.vq, self.vv, self.load_q, self.load_v = coeff
+        self.qq, self.qv, self.load_q = transition(self.frequency, self.decay, self.mass, PHYSICS_HZ)
         # Semi-implicit Newton integration gives delta_x = F*h^2/m.
         # Match its loaded displacement to the modal driving-point compliance.
         self.port_mass = 1 / (PHYSICS_HZ**2 * np.sum(self.drive**2 * self.load_q))
@@ -76,7 +76,12 @@ class Resonator:
         self.q = np.zeros_like(self.frequency)
         self.v = np.zeros_like(self.frequency)
 
-    def membrane_shape(self, radius_fraction):
+    def membrane_shape(self, radius_fraction, azimuth=0.0):
+        if self.plate:
+            # The center bolt restrains the bell and leaves the bronze rim free.
+            r = np.asarray(radius_fraction)[..., None]
+            radial = np.arange(len(self.root)) % 6
+            return r**2 * np.cos((radial + 0.5) * np.pi * (1 - r)) * np.cos(np.asarray(azimuth)[..., None] * self.order)
         return jv(self.order, self.root * np.asarray(radius_fraction)[..., None])
 
 
@@ -97,9 +102,10 @@ class ModalContacts:
         )
         self.held_strings = np.array([i for i, voice in enumerate(voices) if voice.normal is not None], dtype=int)
         self.held_mass = np.array([self.modes[i].contact_mass for i in self.held_strings])
+        self.held_coupling = np.array([self.modes[i].coupling_k for i in self.held_strings])
         self.membranes = [(i, m, v) for i, (m, v) in enumerate(zip(self.modes, voices, strict=True)) if not m.string]
         width = max(len(m.q) for m in self.modes)
-        for name in ("q", "v", "drive", "qq", "qv", "vq", "vv", "load_q", "load_v"):
+        for name in ("q", "v", "drive", "qq", "qv", "load_q"):
             setattr(self, name, np.stack([np.pad(getattr(m, name), (0, width - len(m.q))) for m in self.modes]))
         self.damper_coords = np.array(
             [builder.joint_q_start[builder.joint_label.index(f"key_hinge_{i}")] for i in range(88)]
@@ -111,7 +117,7 @@ class ModalContacts:
         self.jack_coords = np.asarray(builder.joint_q_start)[jack_joints]
         # Felt dampers cover the bass and middle registers of this action.
         self.num_dampers = 69
-        self.coeff_names = ("qq", "qv", "vq", "vv", "load_q", "load_v")
+        self.coeff_names = ("qq", "qv", "load_q")
         self.open_coeff = [getattr(self, name)[: self.num_dampers].copy() for name in self.coeff_names]
         self.closed_coeff = np.transpose(
             [
@@ -120,6 +126,9 @@ class ModalContacts:
             ],
             (1, 0, 2),
         )
+        from waves import NewtonWaves
+
+        self.waves = NewtonWaves(voices, PHYSICS_HZ, backend.model.device)
         self.free = self.q.copy()
         self.pedal_coords = [
             builder.joint_q_start[builder.joint_label.index(name + "_hinge")] for name in ("sostenuto", "sustain")
@@ -153,8 +162,8 @@ class ModalContacts:
         self.free = self.qq * self.q + self.qv * self.v
         free = np.einsum("ij,ij->i", self.drive, self.free)
         self.efforts[self.dofs] = self.mass * (self.gravity + PHYSICS_HZ**2 * (free - position - velocity / PHYSICS_HZ))
-        # Mounted quartet strings get their restoring force from the tension spring in Newton.
-        self.efforts[self.dofs[self.held_strings]] = self.held_mass * self.gravity[self.held_strings]
+        ids = self.held_strings
+        self.efforts[self.dofs[ids]] = self.held_mass * self.gravity[ids] + self.held_coupling * free[ids]
         for i, mode, voice in self.membranes:
             self.efforts[self.dofs[i]] = mode.contact_mass * self.gravity[i] + mode.coupling_k * free[i]
         self.backend.control.joint_f.assign(self.efforts)
@@ -165,13 +174,16 @@ class ModalContacts:
             if abs(force[i]) > 1e-8:
                 xyz = positions[i] - np.array(voice.target if voice.family == "kick" else voice.source)
                 radius = np.linalg.norm(np.delete(xyz, voice.axis)) / voice.size
-                self.drive[i, : len(mode.q)] = mode.membrane_shape(np.clip(radius, 0, 1))
+                self.drive[i, : len(mode.q)] = mode.membrane_shape(np.clip(radius, 0, 1), np.arctan2(xyz[1], xyz[0]))
             # Equal and opposite elastic load, including the modal compliance over this tick.
             weights = self.drive[i]
             compliance = np.dot(weights**2, self.load_q[i])
             free = weights @ self.free[i]
             transmitted[i] = mode.coupling_k * (surface_q[i] - free) / (1 + mode.coupling_k * compliance)
+        ids = self.held_strings
+        compliance = np.sum(self.drive[ids] ** 2 * self.load_q[ids], axis=1)
+        gap = surface_q[ids] - np.sum(self.drive[ids] * self.free[ids], axis=1)
+        transmitted[ids] = self.held_coupling * gap / (1 + self.held_coupling * compliance)
         load = self.drive * transmitted[:, None]
-        self.v = self.vq * self.q + self.vv * self.v + self.load_v * load
-        self.q = self.free + self.load_q * load
+        self.waves.advance(load, self.closed, self.q, self.v)
         return transmitted

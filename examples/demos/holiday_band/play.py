@@ -14,6 +14,7 @@ from tempfile import TemporaryDirectory
 
 import newton
 import numpy as np
+from capture import LiveSurfaces, prepare_surfaces
 from film import ConcertFilm
 from instruments import (
     KEY_PITCH,
@@ -117,10 +118,7 @@ def perform(args):
                 builder.joint_q[idx] = builder.joint_target_q[idx] = float(q)
         mgr.request_solver_observables(*SensorContact.solver_observable_kinds, owner=perform)
         sim.set_camera_view(eye=(2.8, -1.7, 1.8), target=(0.10, 0.03, 0.78))
-        if args.capture_stage:
-            from capture import capture_geometry
-
-            capture_geometry(builder, args.output)
+        meshes = prepare_surfaces(builder, voices, args.output if args.capture_stage else None)
         sim.reset()
         backend = mgr.backend
         # Points and outward normals are expressed in the contact surface's local frame.
@@ -229,6 +227,8 @@ def perform(args):
             film = ConcertFilm(args.output, stack.enter_context(TemporaryDirectory(dir=args.output)))
             stack.callback(film.close)
         modal = ModalContacts(backend, voices, builder)
+        displays = [v for v in sim.visualizers if hasattr(v, "log_mesh")]
+        live_surfaces = LiveSurfaces(builder, meshes, backend.model.device) if displays else None
         holding_efforts, finger_targets = setup_holding_efforts(
             builder, hands, target, modal.efforts, wuji_dir is not None
         )
@@ -269,13 +269,14 @@ def perform(args):
         local_source = case_rotation.inv().apply(np.asarray([v.source for v in voices[string_start::4]]) - held[:, :3])
         source_track = []
         camera_poses = []
+        wave_frames = []
         for step in range(ticks):
+            if not sim.is_running():
+                break
             if step % (HZ // 30) == 0:
                 source_track.append(held[:, :3] + case_rotation.apply(local_source))
                 if args.capture_stage:
                     camera_poses.append(body_state)
-            if not sim.is_running():
-                break
             if step % (HZ // CONTROL_HZ) == 0:
                 if finger_coords:
                     finger_positions.append(state[finger_coords])
@@ -288,7 +289,7 @@ def perform(args):
             key_open[step] = modal.key_open
             pedal_active[step] = modal.pedal_down
             sostenuto_latch[step] = modal.latched
-            sim.step(render=(step + 1) % (HZ // 30) == 0)
+            sim.step(render=False)
             skin.update(backend.state_0)
             touch[step] = skin.deformation.numpy()[0]
             status[step] = skin.status.numpy()[0]
@@ -332,7 +333,22 @@ def perform(args):
             positions[step, core_voices] += weight[:, None] * (xyz[core_rows, core_cols] - positions[step, core_voices])
             vertical[core_voices] += core
             forces[step] = vertical
-            if film and step % (HZ // 30) == 0:
+            commands.append(target[joint_ids].copy())
+            state = backend.state_0.joint_q.numpy()
+            port_q = state[modal.coords]
+            joint_qd = backend.state_0.joint_qd.numpy()
+            port_v = joint_qd[modal.dofs]
+            surface_velocity[step] = port_v
+            transmitted[step] = modal.after_step(vertical, positions[step], port_q)
+            if args.capture_stage:
+                wave_frames.append(modal.waves.surface.numpy())
+            modal_q = modal.displacement()
+            max_modal_error = np.maximum(max_modal_error, np.abs(port_q - modal_q))
+            action_state.append(state[action_coords])
+            if displays and (step + 1) % (HZ // 30) == 0:
+                live_surfaces.draw(displays, body_state, modal.q)
+                sim.render()
+            if film and (step + 1) % (HZ // 30) == 0:
                 window = slice(max(0, step - HZ // 4 + 1), step + 1)
                 panels = []
                 for depth, load, shape in player_surfaces:
@@ -355,18 +371,17 @@ def perform(args):
                     state[modal.pedal_coords],
                     witnesses_in_shot,
                 )
-            commands.append(target[joint_ids].copy())
-            state = backend.state_0.joint_q.numpy()
-            port_q = state[modal.coords]
-            joint_qd = backend.state_0.joint_qd.numpy()
-            port_v = joint_qd[modal.dofs]
-            surface_velocity[step] = port_v
-            transmitted[step] = modal.after_step(vertical, positions[step], port_q)
-            modal_q = modal.displacement()
-            max_modal_error = np.maximum(max_modal_error, np.abs(port_q - modal_q))
-            action_state.append(state[action_coords])
             measured.append(state[joint_ids])
         if camera_poses:
+            from waves import SURFACE_HZ
+
+            np.savez_compressed(
+                args.output / "surface-motion.npz",
+                fps=SURFACE_HZ,
+                modes_m=np.concatenate(wave_frames),
+                voices=[voices[i].name for i in modal.waves.visible_rows],
+                orders=modal.waves.visible_columns,
+            )
             np.savez_compressed(args.output / "body-poses.npz", world_xyzw=camera_poses, fps=30)
         n = len(commands)
         if n == 0:

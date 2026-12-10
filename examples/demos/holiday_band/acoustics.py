@@ -11,6 +11,20 @@ import numpy as np
 from radiation import RATE, render_voice
 from scipy.io import wavfile
 
+DYNAMIC_VOICES = ("E4", "snare", "hi_hat", "kick", "violin_1_76", "violin_2_55", "viola_48", "cello_36")
+
+
+def dynamic_groups(events):
+    """Group strokes by the ensemble phrase marking, before individual part and beat accents."""
+    soft, strong = [], []
+    for event in events:
+        marking = event.get("written_dynamic", event["score_accent"])
+        if marking < 0.42:
+            soft.append(event)
+        elif marking > 0.72:
+            strong.append(event)
+    return soft, strong
+
 
 def receive(mix, dry, source, listener, source_hz=30):
     """Direct, stage-reflected and rear-wall paths to two microphones separated by 18 cm."""
@@ -84,10 +98,33 @@ def describe_touch(report, feedback, resolved, hz):
     report["tactile_coverage"] = result
     for name, comparison in report["dynamics"].items():
         hits = [e for e in report["attacks"] if e["voice"] == name and "peak_touch_N" in e]
-        soft = [e["peak_touch_N"] for e in hits if e["score_accent"] < 0.42]
-        strong = [e["peak_touch_N"] for e in hits if e["score_accent"] > 0.72]
+        soft, strong = dynamic_groups(hits)
         if soft and strong:
-            comparison["median_peak_touch_N"] = [float(np.median(soft)), float(np.median(strong))]
+            comparison["median_peak_touch_N"] = [
+                float(np.median([e["peak_touch_N"] for e in g])) for g in (soft, strong)
+            ]
+
+
+def ensemble_timing(events):
+    """Measure how tightly the audience hears attacks intended for the same beat."""
+    groups = {}
+    for event in events:
+        if "beat_time_s" in event:
+            groups.setdefault(round(event["beat_time_s"], 6), []).append(event)
+    spread = []
+    errors = []
+    for beat, chord in groups.items():
+        arrivals = [e["mic_arrival_s"] for e in chord]
+        errors.extend(1000 * (np.asarray(arrivals) - beat))
+        if len(chord) > 1:
+            spread.append(1000 * np.ptp(arrivals))
+    return dict(
+        shared_beats=len(spread),
+        median_shared_spread_ms=float(np.median(spread)) if spread else None,
+        p90_shared_spread_ms=float(np.percentile(spread, 90)) if spread else None,
+        median_abs_audible_error_ms=float(np.median(np.abs(errors))) if errors else None,
+        p90_abs_audible_error_ms=float(np.percentile(np.abs(errors), 90)) if errors else None,
+    )
 
 
 def render(
@@ -129,7 +166,7 @@ def render(
                 delay = np.linalg.norm(np.asarray(listener) - center) / 343
                 hit["mic_arrival_s"] = hit["emission_time_s"] + delay
                 j = round(hit["mic_arrival_s"] * RATE)
-                if voice.name in ("E4", "snare", "hi_hat", "kick"):
+                if voice.name in DYNAMIC_VOICES:
                     excerpts[voice.name, hit["time_s"]] = stereo[max(0, j - RATE // 50) : j + RATE // 3].copy()
                 hit["mic_rms_100ms"] = (
                     float(np.sqrt(np.mean(stereo[j : j + RATE // 10] ** 2))) if j < len(stereo) else 0.0
@@ -150,14 +187,17 @@ def render(
         errors = []
         for s in expected:
             candidates = [
-                (abs(h["time_s"] - s.time), j)
+                (abs(h["emission_time_s"] - s.time), j)
                 for j, h in enumerate(hits)
-                if h["voice"] == voices[s.voice].name and j not in used and abs(h["time_s"] - s.time) <= 0.12
+                if h["voice"] == voices[s.voice].name and j not in used and abs(h["emission_time_s"] - s.time) <= 0.12
             ]
             if candidates:
                 error, hit = min(candidates)
                 hits[hit]["score_accent"] = s.accent
+                hits[hit]["written_dynamic"] = s.written_dynamic if s.written_dynamic is not None else s.accent
                 hits[hit]["role"] = role
+                hits[hit]["beat_time_s"] = s.time
+                hits[hit]["audible_error_ms"] = 1000 * (hits[hit]["mic_arrival_s"] - s.time)
                 used.add(hit)
                 errors.append(error)
         results[role] = {
@@ -168,10 +208,9 @@ def render(
     contrasts = {}
     comparison = []
     cursor = 0
-    for name in ("E4", "snare", "hi_hat", "kick"):
-        events = [h for h in hits if h["voice"] == name and "score_accent" in h]
-        soft = [h for h in events if h["score_accent"] < 0.42]
-        loud = [h for h in events if h["score_accent"] > 0.72]
+    for name in DYNAMIC_VOICES:
+        events = [h for h in hits if h["voice"] == name and "written_dynamic" in h]
+        soft, loud = dynamic_groups(events)
         if soft and loud:
             rms = [float(np.median([h["mic_rms_100ms"] for h in group])) for group in (soft, loud)]
             impulses = [float(np.median([h["impulse_Ns"] for h in group])) for group in (soft, loud)]
@@ -198,7 +237,12 @@ def render(
     if comparison:
         wavfile.write(output / "soft-and-strong.wav", RATE, np.concatenate(comparison).astype(np.float32))
     return dict(
-        score=results, extra_attacks=len(hits) - len(used), audio_peak=float(peak), attacks=hits, dynamics=contrasts
+        score=results,
+        extra_attacks=len(hits) - len(used),
+        audio_peak=float(peak),
+        attacks=hits,
+        dynamics=contrasts,
+        ensemble_timing=ensemble_timing(hits),
     )
 
 

@@ -46,7 +46,11 @@ def string_modes(idx, j):
     # A taut string under a point load forms two straight segments. The mass follows
     # from integrating the square of this triangular displacement shape.
     modes.contact_mass = density * length / 3
-    modes.support_k = tension / (length * pluck * (1 - pluck))
+    string_k = tension / (length * pluck * (1 - pluck))
+    # Coupling and distributed string act in series. The parallel support
+    # supplies the rest of the static point stiffness at the contact patch.
+    modes.coupling_k = 0.20 * string_k
+    modes.support_k = string_k / 1.20
     return modes
 
 
@@ -153,9 +157,9 @@ def held_model(source, dest, idx):
             type="slide",
             name=f"wire_{j}_motion",
             axis="0 0 1",
-            stiffness=str(modes.support_k),
+            stiffness=str(modes.support_k + modes.coupling_k),
             # At the contact rate, k*(q + dt*v) adds k*dt to implicit velocity damping.
-            damping=str(modes.support_k / PHYSICS_HZ + 2 * modes.decay[0] * modes.contact_mass),
+            damping=str(1.20 * modes.support_k / PHYSICS_HZ + 2 * modes.decay[0] * modes.contact_mass),
             armature="0",
             limited="false",
         )
