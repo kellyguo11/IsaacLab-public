@@ -97,7 +97,7 @@ def make_film(take):
                 (5, 5),
             ),
             ContactPanel(
-                ["Violin I pick", "Violin II pick", "Viola pick", "Cello pick"],
+                ["Violin I index", "Violin II index", "Viola index", "Cello index"],
                 data["pick_feedback_N"],
                 data["pick_deformation_m"],
                 data["pick_taxel_status"],

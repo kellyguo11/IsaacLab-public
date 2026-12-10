@@ -8,6 +8,7 @@
 import numpy as np
 from instruments import PICK_KH, PICK_RADIUS, SOLE_KH
 from newton.sensors import SensorTactile
+from scipy.spatial import ConvexHull
 
 
 class SkinBank:
@@ -61,29 +62,58 @@ class SkinBank:
         }
 
 
-def pick_skins(backend, tips, receivers, ticks):
+def cap_taxels(vertices, directions):
+    """Seed rays from the cap interior. Newton refines each surface point against its CAD SDF."""
+    hull = ConvexHull(vertices)
+    center = vertices[hull.vertices].mean(axis=0)
+    normals, offset = hull.equations[:, :3], hull.equations[:, 3]
+    denominator = directions @ normals.T
+    distance = np.divide(
+        -(normals @ center + offset), denominator, out=np.full_like(denominator, np.inf), where=denominator > 1e-9
+    )
+    return center + directions * distance.min(axis=1)[:, None]
+
+
+def index_taxels(hand, grid, half_depth):
+    if not hand.wuji:
+        points = np.array([(x, y, -half_depth) for x in grid for y in grid])
+        return points, np.tile([0, 0, -1], (len(points), 1))
+    n = hand.cap_outward
+    a = np.eye(3)[np.argmin(np.abs(n))]
+    tangent = np.cross(n, a)
+    tangent /= np.linalg.norm(tangent)
+    directions = np.array([n + (x * tangent + y * np.cross(n, tangent)) / 0.008 for x in grid for y in grid])
+    directions /= np.linalg.norm(directions, axis=1, keepdims=True)
+    return cap_taxels(hand.cap_vertices, directions), directions
+
+
+def pick_skins(backend, hands, receivers, ticks):
     # Equal-area latitude bands resolve both faces of a pick during a lateral release.
     u = 2 * (np.arange(6) + 0.5) / 6 - 1
-    a = 2 * np.pi * np.arange(12) / 12
+    if hands[0].wuji:
+        # Stay on the exposed rubber, clear of the recessed mounting socket.
+        u = 0.30 + 0.62 * u
+    a = 2 * np.pi * (np.arange(12) + 0.17) / 12
     z, angle = np.meshgrid(u, a, indexing="ij")
     radius = np.sqrt(1 - z**2)
     normals = np.stack((radius * np.cos(angle), radius * np.sin(angle), z), axis=-1).reshape(-1, 3)
     return SkinBank(
         backend,
-        tips,
+        [h.tip for h in hands],
         receivers,
-        PICK_RADIUS * normals,
+        cap_taxels(hands[0].cap_vertices, normals) if hands[0].wuji else PICK_RADIUS * normals,
         normals,
-        4 * np.pi * PICK_RADIUS**2 / len(normals),
+        (ConvexHull(hands[0].cap_vertices).area if hands[0].wuji else 4 * np.pi * PICK_RADIUS**2) / len(normals),
         PICK_KH,
         2 * PICK_RADIUS,
         ticks,
+        reference_search=0.0018 if hands[0].wuji else 0.005,
     )
 
 
 def sole_skins(backend, tips, treads, ticks):
     pitch = 0.004
-    points = np.array([(x * pitch, y * pitch, -0.004) for x in range(-2, 3) for y in range(-2, 3)])
+    points = np.array([(0.113 + x * pitch, y * pitch, -0.035) for x in range(-2, 3) for y in range(-2, 3)])
     return SkinBank(
         backend, tips, treads, points, np.tile([0, 0, -1], (len(points), 1)), pitch**2, SOLE_KH, 0.008, ticks
     )

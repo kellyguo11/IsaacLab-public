@@ -8,87 +8,8 @@
 import math
 
 import numpy as np
-from resonance import transition
+from radiation import RATE, render_voice
 from scipy.io import wavfile
-from scipy.signal import lfilter, resample_poly
-
-RATE = 48000
-
-
-def velocity(force, hz, frequency, decay, mass):
-    """Exact underdamped velocity response to a piecewise-constant contact force."""
-    ratio = RATE // hz
-    if RATE % hz:
-        raise ValueError("Audio rate must be a multiple of physics rate.")
-    deltas = np.zeros(len(force) * ratio)
-    deltas[::ratio] = np.diff(force, prepend=0)
-    omega = math.sqrt((2 * math.pi * frequency) ** 2 - decay**2)
-    pole = math.exp(-decay / RATE)
-    angle = omega / RATE
-    return lfilter([0, pole * math.sin(angle) / (mass * omega)], [1, -2 * pole * math.cos(angle), pole * pole], deltas)
-
-
-def damped_velocity(force, hz, frequency, decay, mass, closed):
-    """Carry position and velocity across felt contact transitions at the audio rate."""
-    ratio = RATE // hz
-    cuts = np.r_[0, np.flatnonzero(closed[1:] != closed[:-1]) + 1, len(force)]
-    out = np.empty(len(force) * ratio)
-    q, v = 0.0, 0.0
-    for lo, hi in zip(cuts[:-1], cuts[1:], strict=True):
-        a, b, c, d, e, f = transition(frequency, decay + 33 * closed[lo], mass, RATE)
-        u = np.r_[np.repeat(force[lo:hi], ratio), 0.0]
-        denom = (1.0, -(a + d), a * d - b * c)
-        vs, _ = lfilter((0.0, f, c * e - a * f), denom, u, zi=(v, c * q - a * v))
-        qs, _ = lfilter((0.0, e, b * f - d * e), denom, u, zi=(q, b * v - d * q))
-        out[lo * ratio : hi * ratio] = vs[:-1]
-        q, v = qs[-1], vs[-1]
-    return out
-
-
-def sound(voice, force, contact_xyz, hz, closed=None):
-    dry = np.zeros(len(force) * (RATE // hz))
-    modes = voice.modes
-    if modes.string:
-        drive = modes.drive
-    else:
-        center = voice.target if voice.family == "kick" else voice.source
-        radius = np.linalg.norm(np.delete(contact_xyz - center, voice.axis, axis=1), axis=1) / voice.size
-        drive = modes.membrane_shape(np.clip(radius, 0.0, 1.0))
-    for i, freq in enumerate(modes.frequency):
-        if freq < RATE * 0.46:
-            args = (force * drive[..., i], hz, freq, modes.decay[i], modes.mass[i])
-            vel = velocity(*args) if closed is None else damped_velocity(*args, closed)
-            dry += modes.radiation[i] * vel
-    if modes.string and voice.family != "grand":
-        body_hz = {"violin_1": 285, "violin_2": 274, "viola": 220, "cello": 98}[voice.family]
-        dry = 0.20 * (
-            dry + 40 * velocity(dry, RATE, body_hz, 38, 0.23) + 58 * velocity(dry, RATE, body_hz * 1.8, 55, 0.20)
-        )
-    elif modes.string:
-        # One soundboard radiation gain for every course and dynamic in the concert mix.
-        dry = 2.0 * (dry + 16 * velocity(dry, RATE, 195, 45, 0.35) + 28 * velocity(dry, RATE, 475, 72, 0.24))
-    else:
-        dry *= {"ride": 0.68, "hat": 1.35, "kick": 0.025, "snare": 0.10}.get(voice.family, 0.046)
-    return dry
-
-
-def snare_wires(surface_velocity, radius, hz):
-    """Transfer batter-head motion through cavity air to the snare-side head and wires."""
-    head_area = math.pi * radius**2
-    effective_area = 0.12 * head_area
-    depth = 0.16
-    displacement = -np.cumsum(surface_velocity, dtype=float) / hz
-    air_force = 1.2 * 343**2 * effective_area**2 / (head_area * depth) * displacement
-    lower_velocity = velocity(air_force, hz, 214.0, 39.0, 0.009)
-    lower_position = np.cumsum(lower_velocity) / RATE
-    # Different strand adjustments leave 30–85 micrometers of gap at the snare bed.
-    radiation = np.zeros_like(lower_position)
-    for frequency, gap in zip((716, 913, 1223, 1637, 2153, 2837), (30, 41, 52, 63, 74, 85), strict=True):
-        interference = np.maximum(lower_position - gap * 1e-6, 0)
-        wire_force = 2.0e5 * interference**1.5
-        radiation += velocity(wire_force, RATE, frequency, 80.0 + frequency * 0.027, 0.00030)
-    # Each representative mode stands for three strands of an eighteen-wire set.
-    return 3 * radiation
 
 
 def receive(mix, dry, source, listener, source_hz=30):
@@ -131,7 +52,15 @@ def attacks(voices, forces, hz):
         for group in np.split(active, np.flatnonzero(np.diff(active) > 0.085 * hz) + 1):
             impulse = forces[group, i].sum() / hz
             if impulse > 0.00008:
-                hits.append(dict(voice=voice.name, time_s=group[0].item() / hz, impulse_Ns=impulse))
+                onset = group[-1] + 1 if voice.modes.string and voice.family != "grand" else group[0]
+                hits.append(
+                    dict(
+                        voice=voice.name,
+                        time_s=group[0].item() / hz,
+                        emission_time_s=float(onset) / hz,
+                        impulse_Ns=impulse,
+                    )
+                )
     return sorted(hits, key=lambda event: event["time_s"])
 
 
@@ -170,51 +99,45 @@ def render(
     listener,
     parts,
     dampers,
-    transmitted,
     surface_velocity=None,
     moving_sources=None,
 ):
     # Keep a fixed gain for every layout and allow the measured response to decay after the last tick.
-    forces_tail = np.pad(transmitted, ((0, 2 * hz), (0, 0)))
-    xyz = np.pad(positions, ((0, 2 * hz), (0, 0), (0, 0)))
-    mix = np.zeros((len(forces_tail) * (RATE // hz), 2))
+    mix = np.zeros(((len(forces) + 2 * hz) * (RATE // hz), 2))
     hits = attacks(voices, np.abs(forces), hz)
     excerpts = {}
+    stems = {}
     for i, voice in enumerate(voices):
         if np.max(np.abs(forces[:, i])) > 1e-7:
             closed = np.pad(dampers[:, i], (0, 2 * hz), constant_values=True) if i < dampers.shape[1] else None
-            if not voice.modes.string:
-                # Preserve the last contact radius while the surface rings freely.
-                active = np.abs(forces[:, i]) > 1e-8
-                previous = np.maximum.accumulate(np.where(active, np.arange(len(active)), 0))
-                xyz[: len(active), i] = positions[previous, i]
-                xyz[: np.argmax(active), i] = voice.target if voice.family == "kick" else voice.source
-                xyz[len(active) :, i] = xyz[len(active) - 1, i]
-            dry = sound(voice, forces_tail[:, i], xyz[:, i], hz, closed)
-            if not voice.modes.string and surface_velocity is not None:
-                # Low-frequency pressure of the moving surface (compact baffled radiator).
-                # Air density times effective radiating area times acceleration / (2 pi).
-                velocity_trace = np.pad(surface_velocity[:, i].astype(float), (0, 2 * hz))
-                if voice.family == "snare":
-                    dry += snare_wires(velocity_trace, voice.size, hz)
-                acceleration = np.diff(velocity_trace, prepend=0) * hz
-                dry += (1.20 * 0.12 * voice.size**2 / 2) * resample_poly(acceleration, RATE // hz, 1)
+            impact = np.pad(forces[:, i], (0, 2 * hz))
+            surface = np.pad(surface_velocity[:, i], (0, 2 * hz)) if surface_velocity is not None else None
+            dry = render_voice(voice, impact, hz, closed, surface_velocity=surface, positions=positions[:, i])
             stereo = np.zeros_like(mix)
             # Fixed recorder gain preserves contrasts between seats, voices and takes.
             radiation_source = (moving_sources or {}).get(voice.name, voice.source)
             receive(stereo, 0.32 * dry, radiation_source, listener)
             mix += stereo
+            instrument = voice.family if voice.modes.string else voice.name
+            if instrument not in stems:
+                stems[instrument] = np.zeros_like(mix, dtype=np.float32)
+            stems[instrument] += stereo
             for hit in (h for h in hits if h["voice"] == voice.name):
                 center = radiation_source
                 if np.ndim(center) == 2:
-                    center = center[min(round(hit["time_s"] * 30), len(center) - 1)]
+                    center = center[min(round(hit["emission_time_s"] * 30), len(center) - 1)]
                 delay = np.linalg.norm(np.asarray(listener) - center) / 343
-                j = round((hit["time_s"] + delay) * RATE)
+                hit["mic_arrival_s"] = hit["emission_time_s"] + delay
+                j = round(hit["mic_arrival_s"] * RATE)
                 if voice.name in ("E4", "snare", "hi_hat", "kick"):
                     excerpts[voice.name, hit["time_s"]] = stereo[max(0, j - RATE // 50) : j + RATE // 3].copy()
                 hit["mic_rms_100ms"] = (
                     float(np.sqrt(np.mean(stereo[j : j + RATE // 10] ** 2))) if j < len(stereo) else 0.0
                 )
+    stem_dir = output / "stems"
+    stem_dir.mkdir(exist_ok=True)
+    for instrument, stem in stems.items():
+        wavfile.write(stem_dir / (instrument + ".wav"), RATE, stem)
     peak = np.abs(mix).max()
     # Floating-point WAV preserves linear gain even for a near-field microphone.
     wavfile.write(output / "jingle-bells.wav", RATE, mix.astype(np.float32))
@@ -303,7 +226,7 @@ def describe_pedals(active, latched, key_open, toe_force, hz):
     return result
 
 
-def pedal_comparison(output, voices, excitation, xyz, closed, key_open, phrases, listener, hz):
+def pedal_comparison(output, voices, excitation, closed, key_open, phrases, listener, hz):
     """Replay the same measured hammer loads through keyed-only and performed damper states."""
     clips, entries = [], []
     cursor = 0
@@ -321,7 +244,7 @@ def pedal_comparison(output, voices, excitation, xyz, closed, key_open, phrases,
         for dampers in (~key_open, closed):
             mix = np.zeros(((end - start) * (RATE // hz), 2))
             for i in sources:
-                dry = sound(voices[i], excitation[start:end, i], xyz[start:end, i], hz, dampers[start:end, i])
+                dry = render_voice(voices[i], excitation[start:end, i], hz, dampers[start:end, i])
                 receive(mix, 0.32 * dry, voices[i].source, listener)
             fade = min(RATE // 100, len(mix) // 2)
             if fade:

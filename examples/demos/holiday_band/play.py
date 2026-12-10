@@ -12,6 +12,7 @@ from contextlib import ExitStack
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import newton
 import numpy as np
 from film import ConcertFilm
 from instruments import (
@@ -36,13 +37,21 @@ from posture import SEAT_Z, registration
 from resonance import PHYSICS_HZ as HZ
 from resonance import ModalContacts
 from score import KICK, SNARE, arrangement, pedal_phrases
-from tactile import instrument_skins, pick_skins, sole_skins
+from tactile import index_taxels, instrument_skins, pick_skins, sole_skins
 
 from isaaclab.app import add_launcher_args, launch_simulation
 from isaaclab.sim import SimulationCfg, SimulationContext
 from isaaclab.visualizers import VisualizerCfg, WindowCfg
 
 CONTROL_HZ = 200
+
+
+def filter_sole_contacts(builder, feet, treads):
+    """Keep each full-sole pressure surface on its pedal and the four G1 support contacts on the floor."""
+    for foot, tread in zip(feet, treads, strict=True):
+        for shape, flags in enumerate(builder.shape_flags):
+            if shape not in (foot.tip, tread) and flags & newton.ShapeFlags.COLLIDE_SHAPES:
+                builder.add_shape_collision_filter_pair(foot.tip, shape)
 
 
 def perform(args):
@@ -100,6 +109,7 @@ def perform(args):
         for idx, station in enumerate(stations):
             voices += add_strings(builder, idx, station, hands[4 + idx].tip)
         dress_stage(builder, drum_y)
+        filter_sole_contacts(builder, (sostenuto_foot, sustain_foot, hands[3]), (*piano_treads, kick_tread))
         phrases = pedal_phrases(args.bpm) if args.pedals == "score" else [[], []]
         for hand, part in zip(hands, [*parts, *phrases], strict=True):
             up = hand.prepare(part, voices)
@@ -113,15 +123,15 @@ def perform(args):
             capture_geometry(builder, args.output)
         sim.reset()
         backend = mgr.backend
-        # Points and outward normals are expressed in the pad's local frame.
+        # Points and outward normals are expressed in the contact surface's local frame.
         grid = np.arange(-1, 2) * TAXEL_WIDTH
-        points = np.array([(x, y, -PAD_HALF[2]) for x in grid for y in grid])
+        points, index_normals = index_taxels(hands[0], grid, PAD_HALF[2])
         skin = SensorTactile(
             backend.model,
             backend.collision_pipeline,
             [hands[0].tip],
             points,
-            np.tile([0, 0, -1], (len(points), 1)),
+            index_normals,
             counterpart_shapes=keys,
             max_depth=2 * PAD_HALF[2],
         )
@@ -156,7 +166,7 @@ def perform(args):
             counterpart_shapes=[voices[KICK].receiver],
             max_depth=0.016,
         )
-        cores = {hand.tip: hand.core for hand in [*hands[1:3], *hands[4:8]]}
+        cores = {hand.tip: hand.core for hand in [*hands[1:3], *hands[4:8]] if hasattr(hand, "core")}
         impacts = SensorContact(
             backend.model,
             sensing_shapes=[v.receiver for v in voices],
@@ -189,7 +199,7 @@ def perform(args):
         kick_status = np.zeros((ticks, 25), np.int32)
         kick_force = np.zeros(ticks)
         witnesses = instrument_skins(backend, hands, keys, voices, KICK, [*piano_treads, kick_tread], ticks)
-        picks = pick_skins(backend, [h.tip for h in hands[4:8]], [v.receiver for v in voices[KICK + 1 :]], ticks)
+        picks = pick_skins(backend, hands[4:8], [v.receiver for v in voices[KICK + 1 :]], ticks)
         soles = sole_skins(
             backend, [h.tip for h in (sostenuto_foot, sustain_foot, hands[3])], [*piano_treads, kick_tread], ticks
         )
@@ -458,7 +468,6 @@ def perform(args):
             args.listener,
             parts,
             dampers[:n],
-            transmitted[:n],
             surface_velocity[:n],
             moving_sources={v.name: np.asarray(source_track)[:, i // 4] for i, v in enumerate(voices[string_start:])},
         )
@@ -482,8 +491,7 @@ def perform(args):
         report["pedal_listening_pairs"] = pedal_comparison(
             args.output,
             voices,
-            transmitted[:n],
-            positions,
+            forces,
             dampers[:n],
             key_open[:n],
             report["piano_pedals"],

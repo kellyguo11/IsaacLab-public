@@ -39,6 +39,37 @@ TAXEL_WIDTH = 0.004
 REVISION = "a03e87bf13502b0b48ebbf2808928fd96ebf9cf3"
 
 
+def instrument_mesh(robot, shape, modulus, voxel):
+    """Use the existing CAD surface for both force transmission and tactile sampling."""
+    mesh = robot.shape_source[shape]
+    if mesh.sdf is None:
+        mesh.build_sdf(target_voxel_size=voxel, narrow_band_range=(-0.009, 0.009), margin=0.002)
+    robot.shape_flags[shape] |= int(newton.ShapeFlags.COLLIDE_SHAPES | newton.ShapeFlags.HYDROELASTIC)
+    robot.shape_material_kh[shape] = modulus
+    robot.shape_margin[shape] = robot.shape_gap[shape] = 0.0
+
+
+def register_cap(hand, robot, shape):
+    """Register the IK contact target and sample directions in the manufacturer's cap frame."""
+    mujoco.mj_kinematics(hand.model, hand.data)
+    distal = hand.model.body("right_finger2_link4").id
+    pose = np.asarray(robot.shape_transform[shape])
+    mesh_axes = Rotation.from_quat(pose[3:]).as_matrix()
+    wrist_axes = hand.data.xmat[hand.body].reshape(3, 3)
+    finger_axes = hand.data.xmat[distal].reshape(3, 3)
+    relative = wrist_axes.T @ finger_axes
+    cap_axes = relative @ mesh_axes
+    cap_origin = wrist_axes.T @ (hand.data.xpos[distal] - hand.data.xpos[hand.body]) + relative @ pose[:3]
+    vertices = np.asarray(robot.shape_source[shape].vertices)
+    outward = cap_axes.T @ hand.rotation.inv().apply(-hand.normal)
+    reach = vertices @ outward
+    point = vertices[reach > reach.max() - 0.00025].mean(axis=0)
+    hand.offset = cap_origin + cap_axes @ point
+    hand.clearance = 0.0
+    hand.cap_vertices = vertices
+    hand.cap_outward = outward
+
+
 def add_robot(builder, directory, pianist, base_y, role=None, wuji_dir=None):
     """Import the manufacturer's link inertias, joint limits, actuator force limits and geometry."""
     role = role or ("piano" if pianist else "drums")
@@ -109,15 +140,18 @@ def add_robot(builder, directory, pianist, base_y, role=None, wuji_dir=None):
         distal = f"{side}_hand_index_1_link" if pianist else f"{side}_wrist_yaw_link"
         if wuji_dir is not None and pianist:
             distal = side + "_playing_tip"
-        pad_offset = (0.0, 0.0, -0.004) if wuji_dir is not None else PAD_OFFSET
         body = next(i for i, name in enumerate(robot.body_label) if name.rsplit("/", 1)[-1] == distal)
-        if pluck:
-            pick_offset = (0.006, 0, -0.012) if wuji_dir is not None else (0.063, 0, -0.041)
-            delta = np.asarray(pick_offset) - pad_offset
+        native_cap = wuji_dir is not None and pianist
+        if native_cap:
+            tip = next(i for i, label in enumerate(robot.shape_label) if label.endswith("/right_finger2_link4_geom_1"))
+            instrument_mesh(robot, tip, PICK_KH if pluck else PAD_KH, 0.00055)
+        elif pluck:
+            pick_offset = (0.063, 0, -0.041)
+            delta = np.asarray(pick_offset) - PAD_OFFSET
             robot.add_shape_capsule(
                 body,
                 xform=wp.transform(
-                    wp.vec3(*((np.asarray(pad_offset) + pick_offset) / 2)),
+                    wp.vec3(*((np.asarray(PAD_OFFSET) + pick_offset) / 2)),
                     wp.quat_between_vectors(wp.vec3(0, 0, 1), wp.vec3(*(delta / np.linalg.norm(delta)))),
                 ),
                 radius=0.0016,
@@ -146,7 +180,7 @@ def add_robot(builder, directory, pianist, base_y, role=None, wuji_dir=None):
         elif pianist:
             tip = robot.add_shape_box(
                 body,
-                xform=wp.transform(wp.vec3(*pad_offset), wp.quat_from_axis_angle(wp.vec3(0, 1, 0), -0.42)),
+                xform=wp.transform(wp.vec3(*PAD_OFFSET), wp.quat_from_axis_angle(wp.vec3(0, 1, 0), -0.42)),
                 hx=PAD_HALF[0],
                 hy=PAD_HALF[1],
                 hz=PAD_HALF[2],
@@ -154,8 +188,7 @@ def add_robot(builder, directory, pianist, base_y, role=None, wuji_dir=None):
                 cfg=compliant(PAD_KH),
                 label="index_pad",
             )
-            if wuji_dir is None:
-                box(robot, body, (0.039, 0, -0.014), (0.008, 0.004, 0.012), GOLD)
+            box(robot, body, (0.039, 0, -0.014), (0.008, 0.004, 0.012), GOLD)
         else:
             delta = np.asarray(MALLET_OFFSET) - np.array([0.07, 0, 0])
             center = np.asarray(MALLET_OFFSET) - delta / 2
@@ -185,8 +218,6 @@ def add_robot(builder, directory, pianist, base_y, role=None, wuji_dir=None):
                 label=side + "_tactile_mallet",
             )
         hand = Hand(loaded_model, side, distal, pianist, base_y)
-        if pianist:
-            hand.offset = np.asarray(pad_offset)
         if wuji_dir is not None:
             for name, q in support.items():
                 if "_finger" in name:
@@ -208,15 +239,25 @@ def add_robot(builder, directory, pianist, base_y, role=None, wuji_dir=None):
             mujoco.mj_kinematics(hand.model, hand.data)
             hand.rotation = Rotation.from_matrix(hand.data.xmat[hand.body].reshape(3, 3))
             hand.limits[0, 3] = 0.05
-            hand.offset = np.asarray(pick_offset)
+            if not native_cap:
+                hand.offset = np.asarray(pick_offset)
             hand.clearance, hand.stroke_height, hand.lift = 0.0034, -0.007, 0.022
-        if role == "drums" or pluck:
+        if native_cap:
+            register_cap(hand, robot, tip)
+        if role == "drums" or (pluck and not native_cap):
             hand.core = start_shape + core
         hand.tip = start_shape + tip
         hand.joints = np.array([len(builder.joint_q) + offsets[name] for name in hand.names])
         hands.append(hand)
-    pedal_feet = {"piano": ("left", "right"), "drums": ("right",)}
-    for side in pedal_feet.get(role, ()):
+    hands.extend(pedal_feet(builder, robot, role, offsets, start_shape))
+    builder.add_builder(robot, xform=pose(0, base_y, SEAT_Z.get(role, 0.0)), label_prefix=role)
+    return hands
+
+
+def pedal_feet(builder, robot, role, offsets, start_shape):
+    """Instrument the factory soles under the working ankles."""
+    pedals = {"piano": ("left", "right"), "drums": ("right",)}
+    for side in pedals.get(role, ()):
         name = side + "_ankle_pitch_joint"
         robot.joint_q[offsets[name]] = robot.joint_target_q[offsets[name]] = -0.52
         robot.joint_effort_limit[offsets[name]] = 9.0
@@ -224,20 +265,16 @@ def add_robot(builder, directory, pianist, base_y, role=None, wuji_dir=None):
         foot.role = role
         distal = side + "_ankle_roll_link"
         ankle = next(i for i, label in enumerate(robot.body_label) if label.rsplit("/", 1)[-1] == distal)
-        foot.tip = start_shape + box(
-            robot,
-            ankle,
-            (0.113, 0, -0.033 if role == "drums" else -0.036),
-            (0.011, 0.012, 0.004),
-            RED,
-            compliant(SOLE_KH),
-            side + "_toe_pad",
+        sole = next(
+            i
+            for i, label in enumerate(robot.shape_label)
+            if robot.shape_body[i] == ankle and label.endswith("_geom_0_visual")
         )
+        instrument_mesh(robot, sole, SOLE_KH, 0.0012)
+        foot.tip = start_shape + sole
         foot.names = [name]
         foot.joints = np.array([len(builder.joint_q) + offsets[name]])
-        hands.append(foot)
-    builder.add_builder(robot, xform=pose(0, base_y, SEAT_Z.get(role, 0.0)), label_prefix=role)
-    return hands
+        yield foot
 
 
 def setup_holding_efforts(builder, hands, target, efforts, wuji):
@@ -348,7 +385,8 @@ class Hand:
         for voice in sorted({s.voice for s in part}):
             target = np.array(voices[voice].target) - [0, self.base_y, self.base_z] + self.normal * self.clearance
             if self.wuji and self.pluck and self.role != "cello":
-                target -= self.lateral * 0.004
+                treble = voice == max(s.voice for s in part)
+                target -= self.lateral * (0.007 if self.role == "violin_1" and treble else 0.004)
             if self.role == "cello":
                 target -= self.lateral * 0.0055
                 target -= self.normal * 0.0025
