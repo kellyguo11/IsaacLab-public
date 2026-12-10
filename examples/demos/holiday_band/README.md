@@ -13,12 +13,12 @@ Each G1 carries two articulated five-finger hands. Wuji supplies the meshes, lin
 Record Newton's visible geometry, rigid-body transforms and microphone signal, then render the performance with Blender 4.5 LTS.
 
 ```bash
-uv run --extra video python examples/demos/holiday_band/play.py --capture-stage --movie --viz newton --output logs/piano-action
-uv run --extra video python examples/demos/holiday_band/photograph.py logs/piano-action --proof 0.79 1.708 1.875 2.042 13.3 17.4 23.8
-uv run --extra video python examples/demos/holiday_band/photograph.py logs/piano-action --samples 20
-uv run --extra video python examples/demos/holiday_band/touch_film.py logs/piano-action
-uv run --extra video python examples/demos/holiday_band/photograph.py logs/piano-action --motion-study
-uv run --extra video python examples/demos/holiday_band/photograph.py logs/piano-action --piano-study --fps 48
+uv run --extra video python examples/demos/holiday_band/play.py --capture-stage --movie --viz newton --output logs/grand-piano-ensemble
+uv run --extra video python examples/demos/holiday_band/photograph.py logs/grand-piano-ensemble --proof 0.79 1.708 1.875 2.042 13.3 17.4 23.8
+uv run --extra video python examples/demos/holiday_band/photograph.py logs/grand-piano-ensemble --samples 20
+uv run --extra video python examples/demos/holiday_band/touch_film.py logs/grand-piano-ensemble
+uv run --extra video python examples/demos/holiday_band/photograph.py logs/grand-piano-ensemble --motion-study
+uv run --extra video python examples/demos/holiday_band/photograph.py logs/grand-piano-ensemble --piano-study --fps 48
 ```
 
 Set `BLENDER` or pass `--blender /path/to/blender` if Blender is outside your PATH. The proof command writes stills to `proofs/`. The movie command writes `jingle-bells-studio.mp4` and includes the recorded acoustic decay. Cycles samples the moving piano arm, Wuji fingers and key hinges from their 1,200 Hz recordings across each exposure. Other rigid bodies use the measured 30 Hz poses. Each concert cut has its own stationary camera. The camera adds lacquer, wood grain, cast plate trim, room furnishings and the printed melody. The companion `jingle-bells-touch.mp4` keeps the same camera edit and stereo audio. Its strip shows the strongest measured index, drum and quartet loads in the preceding 180 ms, their taxel maps, the 100 ms stereo RMS level, and the measured pedal state. The maps use the validity convention from Elle Miller’s draft Isaac Lab wrapper. Gray cells mark a missing reference, an unresolved pressure balance or a depth limit. Each map has a fixed micrometre scale across the take. A ≥ before a load means one or more taxels reached their depth limit. This main-based demo reads the underlying Newton sensor directly. Elle’s companion example demonstrates high-resolution Sharpa fingertip maps on a Flexiv Rizon 4s. [Isaac Lab tactile sensor PR #9502](https://github.com/isaac-sim/IsaacLab/pull/9502) · [Sharpa tactile applications PR #9505](https://github.com/isaac-sim/IsaacLab/pull/9505)
@@ -54,18 +54,20 @@ The live viewer reconstructs the speaking strings and bronze surfaces from these
 For the audio pass, Newton integrates the calibrated acoustic resonators’ independent displacement and velocity responses. Linear superposition gives the ring-down at 48 kHz. Measured hammer or mallet impulses and measured string excursion and release excite these responses. Sound reaches each microphone through the direct path and two first reflections. This is a reduced-order acoustic model. The hall has no volumetric air solver. Scenery, illumination and camera optics are visual assets.
 
 ```bash
-uv run python examples/demos/holiday_band/review_performance.py logs/piano-action --previous logs/conducted-ensemble
+uv run python examples/demos/holiday_band/review_performance.py logs/grand-piano-ensemble --previous logs/conducted-ensemble
 ```
 
 `performance-review.json` measures the spread of microphone onsets on shared beats, individual score errors, extra contacts, local mesh displacement and cymbal tilt. String endpoints and post-release force are checked against the recorded geometry and contact data. The score times refer to audible attacks. The cello begins loading its string before the beat so that release can coincide with the piano and percussion.
 
 ## Piano action
 
-The white key front extends 124 mm from its balance pin. The nominal full travel at that edge is 10.1 mm, and the resting felt-to-string distance is 46 mm. The pianist approaches with the palm facing the keys, plays the melody with the right index, and follows the escaping hammer through to the keybed. The left hand parks over the lap. Quiet and accented strokes each have a keybed target, approach velocity and tactile feedback. After impact the key-mounted backcheck catches the returning hammer. The heels bear on the pedal riser’s rail between pedal presses. The physics recorder saves the rail’s vertical reaction separately for each shoe. [Kawai grand piano regulation manual, pp. 17 and 28](https://kawaius.com/wp-content/uploads/2019/04/Kawai-Grand-Piano-Regulation-Manual.pdf#page=17)
+The white key front extends 124 mm from its balance pin. The nominal full travel at that edge is 10.1 mm, and the resting felt-to-string distance is 46 mm. The pianist approaches with the palm facing the keys, plays the melody with the right index, and follows the escaping hammer through to the keybed. The left hand parks over the lap. Quiet and accented strokes reach the same keybed target. The controller starts the quiet follow-through earlier and takes longer to reach the bed. The arm responds to measured fingertip force throughout the press. The acoustic response of the grand scales linearly with measured hammer impulse. After impact the key-mounted backcheck catches the returning hammer. The heels bear on the pedal riser’s rail between pedal presses. The physics recorder saves the rail’s vertical reaction separately for each shoe. [Kawai grand piano regulation manual, pp. 17 and 28](https://kawaius.com/wp-content/uploads/2019/04/Kawai-Grand-Piano-Regulation-Manual.pdf#page=17)
 
-`piano-key-action.mp4` shows the moving front edge against the adjacent white keys with the grand microphone solo, followed by a silent 6× slow-motion replay. Its readout is calculated from the measured hinge angle and the front-edge lever arm. The keyboard section of `performance-review.json` gives the bottom and release of each scored white-key stroke, the hammer’s rise and approach speed, and the time the wire carried hammer load above 0.035 N. A second blow counts separately after a gap longer than 12 ms.
+`piano-key-action.mp4` plays a quiet E4 and an accented E4 in succession, then replays each stroke in silent 6× slow motion. Both examples use the same microphone level and camera. The captions show peak fingertip force and instantaneous front-edge travel. Its readout is calculated from the measured hinge angle and the front-edge lever arm. The keyboard section of `performance-review.json` gives the bottom and release of each scored white-key stroke, the hammer’s rise and approach speed, and the time the wire carried hammer load above 0.035 N. A second blow counts separately after a gap longer than 12 ms.
 
-The full-depth take in `logs/piano-action` registered all 51 piano notes with one hammer impact per stroke and no incidental piano notes. The measured white-key dips ranged from 10.23 to 10.51 mm, with a median of 10.31 mm. Every front edge returned within 0.25 mm of its baseline. The E4 at 5.09 s dropped 10.42 mm and loaded the wire for 3.3 ms. At the same note in the prior conducted take the values were 6.65 mm and 24.2 ms. Across quiet and loud bars, E4’s median microphone levels differed by 0.11 dB.
+In the accented concert, all 51 piano attacks produced one hammer blow each. Front-edge travel ranged from 10.20 to 10.39 mm. Every key returned within 0.25 mm of its original height. In the 720p concert at 1.875 s the E4 front lip moved 101 pixels while the adjacent D4 lip moved one pixel. The 12 quiet E4s had a median hammer approach speed of 1.83 m/s, compared with 2.68 m/s for the 10 accented E4s. The latter were 2.83 dB louder at the audience microphones over the first 100 ms. The two E4s in the close-up differ by 4.40 dB and register peak fingertip forces of 4.6 N and 13.9 N. Both sostenuto phrases caught E4 after the finger released. The sextet registered all 197 scored entries and 24 incidental string plucks.
+
+The first full-depth take at `8ffb892c0d` in `logs/piano-action` registered all 51 piano notes with one hammer impact per stroke and no incidental piano notes. The measured white-key dips ranged from 10.23 to 10.51 mm, with a median of 10.31 mm. Every front edge returned within 0.25 mm of its baseline. The E4 at 5.09 s dropped 10.42 mm and loaded the wire for 3.3 ms. At the same note in the prior conducted take the values were 6.65 mm and 24.2 ms. Across quiet and loud bars, E4’s median microphone levels differed by 0.11 dB.
 
 ## Playing mechanics
 
@@ -101,7 +103,7 @@ The 124 arrays contain 3,570 taxels and run at 1,200 Hz. The robot controller us
 The renderer also writes an audience-microphone stem for the grand, each of the six kit pieces and each quartet seat. To generate level-matched solo excerpts, run the following command after recording the full take.
 
 ```bash
-uv run --extra video python examples/demos/holiday_band/sound_check.py logs/piano-action
+uv run --extra video python examples/demos/holiday_band/sound_check.py logs/grand-piano-ensemble
 ```
 
 Open `sound-check/index.html` in the take directory. Each row pairs an isolated concert strike or pluck with a held-out acoustic recording of the same instrument and pitch or stroke. The comparison reports third-octave energy overlap, spectral centroid, high-frequency energy and measured fundamental for pitched voices. The comparison clips use equal RMS level. The concert mix preserves force differences. The physical performance uses only the fitted resonance frequencies, decay rates and gains. The reference audio is downloaded separately for comparison.

@@ -134,5 +134,7 @@ def render_voice(voice, force, hz, closed=None, surface_velocity=None, positions
             brightness = 0.75 + 0.5 * min(np.linalg.norm(delta) / voice.size, 1)
         cutoff = min(21000.0, 14500.0 * max(strength, 0.003) ** 0.16 * brightness)
         pole = np.exp(-2 * np.pi * cutoff / RATE)
-        dry[start : start + count] += pressure * strength**0.72 * lfilter([1 - pole], [1, -pole], block)
+        # The grand's linear modal response scales with the measured hammer impulse.
+        amplitude = strength if family == "grand" else strength**0.72
+        dry[start : start + count] += pressure * amplitude * lfilter([1 - pole], [1, -pole], block)
     return dry

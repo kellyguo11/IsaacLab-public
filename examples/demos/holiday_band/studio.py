@@ -819,8 +819,21 @@ class Stage:
     def animate(self):
         """Expose recorded poses to Cycles at subframes for a finite camera shutter."""
         frames = 1 + (np.arange(len(self.poses)) / self.pose_fps - self.args.at) * self.args.fps * self.args.slowdown
-        detail_frames = np.unique(np.r_[frames, self.shutter_frames()])
-        times = self.args.at + (detail_frames - 1) / (self.args.fps * self.args.slowdown)
+        shutter = self.shutter_frames()
+        playback_rate = self.args.fps * self.args.slowdown
+        if self.args.detail == "keyboard" and self.keys:
+            # Blender merges nearly coincident F-curve keys. In a cropped shot a shutter
+            # sample can land beside a 30 Hz frame. Use the actual solver ticks throughout.
+            first, last = self.args.at + (shutter[[0, -1]] - 1) / playback_rate
+            end_tick = len(next(iter(self.keys.values()))) - 1
+            start, end = np.clip(
+                [math.floor(first / self.tilt_dt) - 1, math.ceil(last / self.tilt_dt) + 1], 0, end_tick
+            )
+            times = np.arange(start, end + 1) * self.tilt_dt
+            detail_frames = 1 + (times - self.args.at) * playback_rate
+        else:
+            detail_frames = np.unique(np.r_[frames, shutter])
+            times = self.args.at + (detail_frames - 1) / playback_rate
         for j, obj in enumerate(self.parents):
             motion = self.poses[:, j].copy()
             frames_for_body = frames

@@ -84,6 +84,40 @@ def encode_movie(take, prefix, fps, audio_peak):
     movie.replace(take / "jingle-bells-studio.mp4")
 
 
+def study_excerpts(events, keyboard):
+    """Choose recorded strikes before inspecting their force or microphone levels."""
+    if keyboard:
+        piano = [e for e in events if e.get("role") == "piano"]
+        notes = [e for e in piano if e["voice"] == "E4"]
+        if not notes:
+            raise ValueError("The piano study requires a recorded E4 strike.")
+        separated = [
+            e
+            for i, e in enumerate(piano)
+            if e["voice"] == "E4"
+            and (i == 0 or e["time_s"] - piano[i - 1]["time_s"] > 0.15)
+            and (i == len(piano) - 1 or piano[i + 1]["time_s"] - e["time_s"] > 0.40)
+        ] or notes
+        by_accent = sorted(separated, key=lambda e: e["score_accent"])
+        pair = [("soft", by_accent[0]), ("accented", by_accent[-1])]
+        if pair[0][1]["score_accent"] == pair[1][1]["score_accent"]:
+            pair = [("strike", by_accent[0])]
+        for speed, before, span in ((1, 0.13, 0.53), (6, 0.09, 2.4)):
+            for marking, event in pair:
+                title = f"E4 {marking}"
+                if (force := event.get("peak_touch_N")) is not None:
+                    title += f" · {force:.1f} N peak"
+                yield event, "grand", title, speed, before, span
+    else:
+        for voice, stem, title, slowdown, before in (
+            ("violin_1_76", "violin_1", "Violin I plucking E5", 96, 0.011),
+            ("ride", "ride", "Ride cymbal", 6, 0.055),
+        ):
+            event = next(e for e in events if e["voice"] == voice and "role" in e)
+            yield event, stem, title, 1, 0.33, 1.25
+            yield event, stem, title, slowdown, before, 4.0
+
+
 def motion_study(take, base, fps, scratch, keyboard=False):
     """Show a real-time strike and a silent slow-motion replay, both at physical scale."""
     import numpy as np
@@ -94,69 +128,61 @@ def motion_study(take, base, fps, scratch, keyboard=False):
     gain = min(1.0, 0.94 / max(report["audio_peak"], 1e-9))
     font = ImageFont.truetype("DejaVuSans.ttf", 20)
     excerpts, frame_number = [], 0
-    shots = (
-        ("violin_1_76", "violin_1", "Violin I plucking E5", 96, 0.011),
-        ("ride", "ride", "Ride cymbal", 6, 0.055),
-    )
     if keyboard:
         from review_performance import key_dip_mm
 
-        shots = (("E4", "grand", "Piano E4", 6, 0.090),)
         with np.load(take / "telemetry.npz") as data:
             dt = float(data["dt"])
             index = data["instrument_joints"].tolist().index("key_hinge_43")
             angle = data["instrument_q"][:, index]
-    for voice, role, title, slowdown, before in shots:
-        event = next(e for e in report["attacks"] if e["voice"] == voice and "role" in e)
+    for event, role, title, speed, before, seconds in study_excerpts(report["attacks"], keyboard):
         emission = event["emission_time_s"]
-        _, stem = wavfile.read(take / "stems" / (role + ".wav"), mmap=True)
+        at = emission - before
+        voice = event["voice"]
         if keyboard:
             rest = np.median(angle[round((emission - 0.12) / dt) : round((emission - 0.065) / dt)])
             travel = key_dip_mm(angle, rest)
-        for speed, at, seconds in (
-            (1, emission - 0.33, 1.8 if keyboard else 1.25),
-            (slowdown, emission - before, 2.4 if keyboard else 4.0),
-        ):
-            n = round(seconds * fps)
-            prefix = scratch / "shot-"
-            subprocess.run(
-                [
-                    *base,
-                    "--detail",
-                    "keyboard" if keyboard else voice,
-                    "--at",
-                    str(at),
-                    "--slowdown",
-                    str(speed),
-                    "--frames",
-                    str(n),
-                    "--output",
-                    str(prefix),
-                ],
-                check=True,
-            )
-            block = np.zeros((round(n * rate / fps), 2), dtype=np.float32)
-            if speed == 1:
-                start = round(at * rate)
-                section = stem[start : start + len(block)]
-                block[: len(section)] = section * gain
-                block[:240] *= np.linspace(0, 1, 240)[:, None]
-                block[-240:] *= np.linspace(1, 0, 240)[:, None]
-            excerpts.append(block)
-            for j in range(n):
-                with Image.open(scratch / f"shot-{j + 1:04d}.jpg") as frame:
-                    pen = ImageDraw.Draw(frame)
-                    label = "Real time · concert microphone solo" if speed == 1 else f"{speed}× slower · silent replay"
-                    text = f"{title}    |    {label}"
-                    if keyboard:
-                        tick = np.clip((at + j / (speed * fps)) / dt - 1, 0, len(travel) - 1)
-                        k = int(tick)
-                        dip = travel[k] + (tick - k) * (travel[min(k + 1, len(travel) - 1)] - travel[k])
-                        text += f"    |    Key dip {max(0, dip):.1f} mm"
-                    pen.rectangle((0, frame.height - 40, frame.width, frame.height), fill=(20, 25, 25))
-                    pen.text((14, frame.height - 33), text, font=font, fill="white")
-                    frame_number += 1
-                    frame.save(scratch / f"study-{frame_number:04d}.jpg", quality=94)
+        n = round(seconds * fps)
+        prefix = scratch / "shot-"
+        subprocess.run(
+            [
+                *base,
+                "--detail",
+                "keyboard" if keyboard else voice,
+                "--at",
+                str(at),
+                "--slowdown",
+                str(speed),
+                "--frames",
+                str(n),
+                "--output",
+                str(prefix),
+            ],
+            check=True,
+        )
+        block = np.zeros((round(n * rate / fps), 2), dtype=np.float32)
+        if speed == 1:
+            _, stem = wavfile.read(take / "stems" / (role + ".wav"), mmap=True)
+            start = round(at * rate)
+            section = stem[start : start + len(block)]
+            block[: len(section)] = section * gain
+            block[:240] *= np.linspace(0, 1, 240)[:, None]
+            block[-240:] *= np.linspace(1, 0, 240)[:, None]
+        excerpts.append(block)
+        for j in range(n):
+            with Image.open(scratch / f"shot-{j + 1:04d}.jpg") as frame:
+                pen = ImageDraw.Draw(frame)
+                label = "Real time · concert microphone solo" if speed == 1 else f"{speed}× slower · silent replay"
+                text = f"{title}    |    {label}"
+                if keyboard:
+                    tick = np.clip((at + j / (speed * fps)) / dt - 1, 0, len(travel) - 1)
+                    k = int(tick)
+                    dip = travel[k] + (tick - k) * (travel[min(k + 1, len(travel) - 1)] - travel[k])
+                    text += f"    |    Key dip {max(0, dip):.1f} mm"
+                pen.rectangle((0, frame.height - 40, frame.width, frame.height), fill=(20, 25, 25))
+                pen.text((14, frame.height - 33), text, font=font, fill="white")
+                frame_number += 1
+                frame.save(scratch / f"study-{frame_number:04d}.jpg", quality=94)
     wavfile.write(scratch / "study.wav", rate, np.concatenate(excerpts))
     subprocess.run(
         [

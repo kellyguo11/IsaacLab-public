@@ -445,6 +445,7 @@ class Hand:
             }.get(self.role, 0.011 if self.piano else 0.013 if self.side == "left" else 0.012),
             kind="pluck" if self.pluck else self.role,
             keybeds=keybeds,
+            keybed_ramp_s=(0.109, 0.014),
             releases=releases,
             preparations=preparations,
             lift_time=0.052 if self.wuji and self.pluck and self.role != "cello" else 0.065,

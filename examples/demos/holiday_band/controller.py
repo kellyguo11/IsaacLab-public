@@ -34,9 +34,11 @@ class StrokeController:
         preparations=None,
         lift_time=0.065,
         keybeds=None,
+        keybed_ramp_s=(0.025, 0.025),
     ):
         self.preparations = preparations or {}
         self.keybeds = keybeds or {}
+        self.keybed_ramp_s = keybed_ramp_s
         self.releases = releases or {}
         self.lift_time = lift_time
         self.kind = kind
@@ -56,6 +58,7 @@ class StrokeController:
             lift_time=self.lift_time,
             preparations={str(i): v.tolist() for i, v in self.preparations.items()},
             keybeds={str(i): v.tolist() for i, v in self.keybeds.items()},
+            keybed_ramp_s=self.keybed_ramp_s,
             releases={str(i): v.tolist() for i, v in self.releases.items()},
             joints=self.names,
             advance_s=self.advance_s,
@@ -78,6 +81,7 @@ class StrokeController:
             {int(i): np.asarray(v) for i, v in data.get("preparations", {}).items()},
             lift_time=data.get("lift_time", 0.065),
             keybeds={int(i): np.asarray(v) for i, v in data.get("keybeds", {}).items()},
+            keybed_ramp_s=data.get("keybed_ramp_s", (0.025, 0.025)),
         )
 
     def ready(self, stroke):
@@ -100,7 +104,14 @@ class StrokeController:
         attack = attack_s * (1.22 - 0.44 * stroke.accent)
         if self.kind == "kick":
             attack = 0.10 * (1.42 - 0.63 * stroke.accent)
-        if -attack <= phase <= 0.105:
+        ramp, hold = 0.025, 0.055
+        if self.keybeds:
+            quiet, loud = self.keybed_ramp_s
+            ramp = loud + (quiet - loud) * (1.0 - np.clip(stroke.accent, 0, 1))
+            # Begin the slower descent earlier so the hammer still reaches the wire on the beat.
+            phase += 0.62 * (ramp - 0.025)
+            hold = max(hold, ramp + 0.015)
+        if -attack <= phase <= hold + 0.050:
             u = (phase + attack) / attack if phase < 0 else max(0.0, 1 - phase / 0.105)
             weight = 0.5 - 0.5 * math.cos(math.pi * min(u, 1.0))
             if self.kind in ("drums", "kick"):
@@ -120,11 +131,11 @@ class StrokeController:
                 # Follow the escaping hammer through to the felt stop. The score
                 # controls the approach velocity. The bed is fixed for each key.
                 bed = up + (1 - self.feedback) * (self.keybeds[stroke.voice] - up)
-                if phase < 0.025:
-                    blend = 0.5 - 0.5 * math.cos(math.pi * phase / 0.025)
+                if phase < ramp:
+                    blend = 0.5 - 0.5 * math.cos(math.pi * phase / ramp)
                     at_escape = up + (minimum + travel * stroke.accent - self.feedback) * (down - up)
                     return (1 - blend) * at_escape + blend * bed
-                release = np.clip((phase - 0.055) / 0.050, 0, 1)
+                release = np.clip((phase - hold) / 0.050, 0, 1)
                 return bed + (0.5 - 0.5 * math.cos(math.pi * release)) * (up - bed)
             if self.kind == "pluck" and phase > 0:
                 # Lift on the far side of the string before resetting for another pluck.
