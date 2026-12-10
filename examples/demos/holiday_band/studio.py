@@ -15,6 +15,8 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
+KEY_FRONT_VIEW = ((0.235, 0.254, 0.770), (0.385, 0.278, 0.717), 43, 11)
+
 
 def matrix(pose):
     x, y, z, qx, qy, qz, qw = pose
@@ -117,6 +119,11 @@ class Stage:
         with np.load(args.take / "body-poses.npz") as recording:
             self.poses = recording["world_xyzw"]
             self.pose_fps = float(recording["fps"])
+            self.piano_bodies = {}
+            if "piano_bodies" in recording:
+                self.piano_bodies = {int(body): i for i, body in enumerate(recording["piano_bodies"])}
+                self.piano_motion = recording["piano_world_xyzw"]
+                self.piano_fps = float(recording["piano_fps"])
         self.surfaces = {}
         recording = args.take / "surface-motion.npz"
         if recording.exists():
@@ -125,12 +132,20 @@ class Stage:
                 self.wave_q = data["modes_m"]
                 self.wave_names, self.wave_orders = data["voices"], data["orders"]
         self.tilt = None
-        if args.detail in ("ride", "hi_hat"):
+        self.keys = {}
+        if (args.take / "telemetry.npz").exists():
             with np.load(args.take / "telemetry.npz") as telemetry:
                 names = list(telemetry["instrument_joints"])
-                axes = [names.index(args.detail + suffix) for suffix in ("_tilt_0", "_tilt_1", "_displacement")]
-                self.tilt = telemetry["instrument_q"][:, axes]
+                coordinates = telemetry["instrument_q"]
                 self.tilt_dt = float(telemetry["dt"])
+                for i, name in enumerate(names):
+                    if name.startswith("key_hinge_"):
+                        # A key hinge turns about local -Y. Row zero is the first completed step.
+                        midi = 21 + int(name.removeprefix("key_hinge_"))
+                        self.keys[f"key_{midi}"] = np.r_[0, coordinates[:, i]]
+                if args.detail in ("ride", "hi_hat"):
+                    axes = [names.index(args.detail + suffix) for suffix in ("_tilt_0", "_tilt_1", "_displacement")]
+                    self.tilt = coordinates[:, axes]
         self.meshes = {}
         self.materials = {}
         for key, color, r, metal, coat, grain in (
@@ -178,6 +193,8 @@ class Stage:
         self.camera = bpy.data.objects.new("Concert camera", bpy.data.cameras.new("Concert lens"))
         self.scene.collection.objects.link(self.camera)
         self.scene.camera = self.camera
+        if not args.detail:
+            self.place_concert_cameras()
 
     def finish_materials(self):
         photograph = bpy.data.images.load(str(self.args.assets / "wood_table_001_diff_2k.jpg"))
@@ -272,6 +289,11 @@ class Stage:
             bevel.width = 0.012
             bevel.segments = 4
             obj.modifiers.new("Cushion normals", "WEIGHTED_NORMAL")
+        if name == "white_key_face":
+            edge = obj.modifiers.new("Keytop edges", "BEVEL")
+            edge.width = 0.00045
+            edge.segments = 3
+            obj.modifiers.new("Keytop normals", "WEIGHTED_NORMAL")
         return obj
 
     def shape(self, s, data):
@@ -374,14 +396,17 @@ class Stage:
             basis = data[voice + "_basis"][:, self.wave_orders[cols]]
             self.surfaces[voice] = (obj, rest, basis, cols, body)
 
+    def shutter_frames(self):
+        frames = np.arange(self.args.first_frame - 1, self.args.frames + 2, dtype=float)
+        if self.args.proof:
+            frames = np.r_[frames, 1 + np.asarray(self.args.proof) * self.args.fps]
+        return np.unique((frames[:, None] + np.array([-0.225, -0.1125, 0.0, 0.1125, 0.225])).ravel())
+
     def animate_surfaces(self):
         """Sample physical mode weights across the camera shutter, including exact exposure centers."""
         if not self.surfaces:
             return
-        frames = np.arange(self.args.first_frame - 1, self.args.frames + 2, dtype=float)
-        if self.args.proof:
-            frames = np.r_[frames, 1 + np.asarray(self.args.proof) * self.args.fps]
-        frames = np.unique((frames[:, None] + np.array([-0.225, -0.1125, 0.0, 0.1125, 0.225])).ravel())
+        frames = self.shutter_frames()
         times = self.args.at + (frames - 1) / (self.args.fps * self.args.slowdown)
         ticks = np.clip(times * self.wave_time - 1, 0, len(self.wave_q) - 1)
         first = ticks.astype(int)
@@ -794,10 +819,30 @@ class Stage:
     def animate(self):
         """Expose recorded poses to Cycles at subframes for a finite camera shutter."""
         frames = 1 + (np.arange(len(self.poses)) / self.pose_fps - self.args.at) * self.args.fps * self.args.slowdown
+        detail_frames = np.unique(np.r_[frames, self.shutter_frames()])
+        times = self.args.at + (detail_frames - 1) / (self.args.fps * self.args.slowdown)
         for j, obj in enumerate(self.parents):
             motion = self.poses[:, j].copy()
             frames_for_body = frames
-            if self.tilt is not None and self.layout["bodies"][j] == self.args.detail:
+            name = self.layout["bodies"][j]
+            if name in self.keys:
+                angles = self.keys[name]
+                q = np.interp(times / self.tilt_dt, np.arange(len(angles)), angles)
+                motion = np.tile(motion[0], (len(q), 1))
+                motion[:, 4], motion[:, 6] = -np.sin(q / 2), np.cos(q / 2)
+                frames_for_body = detail_frames
+            elif j in self.piano_bodies:
+                track = self.piano_motion[:, self.piano_bodies[j]]
+                ticks = np.clip(times * self.piano_fps, 0, len(track) - 1)
+                a = ticks.astype(int)
+                b = np.minimum(a + 1, len(track) - 1)
+                # Adjacent quaternion samples must share a hemisphere before interpolation.
+                end = track[b].copy()
+                end[np.sum(track[a, 3:] * end[:, 3:], axis=1) < 0, 3:] *= -1
+                motion = track[a] + (ticks - a)[:, None] * (end - track[a])
+                motion[:, 3:] /= np.linalg.norm(motion[:, 3:], axis=1, keepdims=True)
+                frames_for_body = detail_frames
+            elif self.tilt is not None and name == self.args.detail:
                 # Resolve the washer hinges at their native 1,200 Hz for slow motion.
                 # At rest both hinge frames coincide with the original plate center.
                 motion_time = np.arange(len(self.tilt) + 1) * self.tilt_dt
@@ -864,15 +909,17 @@ class Stage:
                     raise RuntimeError(f"{obj.name} does not follow its Newton recording at sample {sample}")
         self.scene.frame_set(self.scene.frame_start)
 
-    def frame(self, scene, *_):
-        time = max(0.0, self.args.at + (scene.frame_current_final - 1) / (self.args.fps * self.args.slowdown))
+    def place_concert_cameras(self):
+        """Bind each cut to a stationary camera so the shutter stays within a shot."""
         y = self.drum_y
         shots = [
             (0, (5.85, -0.38, 3.12), (0.19, -0.22, 0.69), 32),
-            (4.85, (-0.08, -0.25, 0.97), (0.40, 0.275, 0.733), 55),
+            (1.14, *KEY_FRONT_VIEW),
+            (3.36, (-0.61, 0.02, 1.24), (0.20, 0.47, 0.69), 32),
+            (4.85, *KEY_FRONT_VIEW),
             (7.25, (1.28, 0.67, 1.54), (0.15, 1.72, 1.08), 44),
             (9.25, (-0.78, -0.92, 1.12), (0.21, 0.49, 0.56), 28),
-            (10.7, (-0.08, -0.25, 0.97), (0.40, 0.275, 0.733), 60),
+            (10.7, (0.305, 0.072, 0.815), (0.385, 0.275, 0.719), 44, 11),
             (12.1, (1.94, y - 0.55, 1.15), (0.19, y, 0.54), 29),
             (14.8, (-0.72, y - 0.87, 0.99), (0.15, y, 0.54), 29),
             (16.4, (1.82, y - 2.28, 1.06), (0.14, y - 1.73, 0.59), 27),
@@ -882,11 +929,26 @@ class Stage:
             (26.25, (0.74, -0.05, 0.245), (0.31, 0.54, 0.17), 34),
             (27.6, (0.98, y - 1.71, 1.37), (0.18, y - 0.72, 1.07), 37),
             (29.3, (-0.075, 1.19, 1.29), (0.45, 0.37, 0.70), 43),
-            (32.6, (-0.08, -0.25, 0.97), (0.40, 0.275, 0.733), 55),
+            (32.6, *KEY_FRONT_VIEW),
             (35.1, (5.34, -0.28, 2.04), (0.17, -0.21, 0.67), 31),
         ]
-        _, eye, look, lens = next(z for z in reversed(shots) if z[0] <= time)
-        if self.args.detail:
+        for i, (at, *view) in enumerate(shots):
+            cam = (
+                self.camera if i == 0 else bpy.data.objects.new(f"Camera {i + 1}", bpy.data.cameras.new("Concert lens"))
+            )
+            if i:
+                self.scene.collection.objects.link(cam)
+            self.aim(cam, *view)
+            frame = 1 + math.ceil((at - self.args.at) * self.args.fps * self.args.slowdown - 1e-8)
+            self.scene.timeline_markers.new(cam.name, frame=frame).camera = cam
+
+    def frame(self, scene, *_):
+        if not self.args.detail:
+            return
+        if self.args.detail == "keyboard":
+            self.aim(self.camera, *KEY_FRONT_VIEW)
+        else:
+            time = max(0.0, self.args.at + (scene.frame_current_final - 1) / (self.args.fps * self.args.slowdown))
             _, rest, _, _, body = self.surfaces[self.args.detail]
             anchor = matrix(self.poses[min(round(time * self.pose_fps), len(self.poses) - 1), body])
             if self.args.detail in ("ride", "hi_hat"):
@@ -899,15 +961,18 @@ class Stage:
                 look = anchor @ local
                 eye = anchor @ (local + Vector((0.15, -0.095, 0.07)))
                 lens = 58
+            self.aim(self.camera, eye, look, lens)
+
+    @staticmethod
+    def aim(cam, eye, look, lens, fstop=5.6):
         eye = Vector(eye)
         look = Vector(look)
-        cam = self.camera
         cam.location = eye
         cam.rotation_euler = (look - eye).to_track_quat("-Z", "Y").to_euler()
         cam.data.lens = lens
         cam.data.dof.use_dof = True
         cam.data.dof.focus_distance = (look - eye).length
-        cam.data.dof.aperture_fstop = 5.6
+        cam.data.dof.aperture_fstop = fstop
         cam.data.clip_start = 0.015
 
 
@@ -918,7 +983,7 @@ def main():
     p.add_argument("--proof", nargs="+", type=float, help="Photograph these camera times as individual JPEGs.")
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--time", type=float)
-    p.add_argument("--detail", help="Follow one recorded vibrating voice.")
+    p.add_argument("--detail", help="Watch the keyboard or follow one recorded vibrating voice.")
     p.add_argument("--at", type=float, default=0.0)
     p.add_argument("--slowdown", type=float, default=1.0)
     p.add_argument("--width", type=int, default=1280)

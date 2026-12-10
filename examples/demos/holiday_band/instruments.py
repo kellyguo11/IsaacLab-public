@@ -86,11 +86,39 @@ class Voice:
     normal: tuple[float, float, float] | None = None
 
 
+def white_key_face(low, high):
+    """Closed keytop with shoulders cut around the two adjacent black keys."""
+    front, shoulder, rear, width = -0.124, -0.054, 0.029, 0.0112
+    outline = list(
+        dict.fromkeys(
+            (
+                (front, -width),
+                (shoulder, -width),
+                (shoulder, low),
+                (rear, low),
+                (rear, high),
+                (shoulder, high),
+                (shoulder, width),
+                (front, width),
+            )
+        )
+    )
+    n = len(outline)
+    vertices = [(x, y, z) for z in (-0.008, 0.008) for x, y in outline]
+    vertices.extend([(-0.089, 0, -0.008), (-0.089, 0, 0.008)])
+    triangles = []
+    for i in range(n):
+        j = (i + 1) % n
+        triangles.extend((2 * n, j, i, 2 * n + 1, i + n, j + n, i, j, j + n, i, j + n, i + n))
+    return newton.Mesh(np.asarray(vertices, dtype=np.float32), triangles, compute_inertia=False)
+
+
 def add_piano(builder):
     """Each weighted key lifts a jack that throws a hinged felt hammer against its speaking wire."""
     voices, keys = [], []
     felt = newton.ModelBuilder.ShapeConfig(density=520, ke=6e4, kd=50, gap=0.0)
     white_index = -1
+    key_faces = {}
     for i, midi in enumerate(range(21, 109)):
         black = midi % 12 in (1, 3, 6, 8, 10)
         white_index += int(not black)
@@ -101,7 +129,11 @@ def add_piano(builder):
         pivot = (KEY_X + 0.084, y, KEY_Z - 0.008)
         key = builder.add_link(xform=pose(*pivot), label=f"key_{midi}")
         # Narrow shanks pass between neighboring black actions behind the white key fronts.
-        box(builder, key, (0.027 if black else 0.009, 0, 0), (0.077 if black else 0.095, 0.0048, 0.008), WOOD, felt)
+        if black:
+            box(builder, key, (0.027, 0, 0), (0.077, 0.0048, 0.008), WOOD, felt)
+        else:
+            # Leave 2 mm above the timber for the white key covering.
+            box(builder, key, (0.009, 0, -0.001), (0.095, 0.0048, 0.007), WOOD, felt)
         if not black:
             balance = newton.ModelBuilder.ShapeConfig(
                 density=7400, has_shape_collision=False, has_particle_collision=False
@@ -122,27 +154,24 @@ def add_piano(builder):
             )
         )
         if not black:
-            # The ivory finish covers the lever up to the black-key shoulders.
-            # Only the original playing surface carries the tactile collision.
-            box(builder, key, (-0.089, 0, 0.008), (0.035, 0.0112, 0.0002), IVORY, label="white_key_veneer")
+            # Keep the calibrated collision face and cover the wooden lever
+            # with one continuous keytop, including the exposed front lip.
+            builder.shape_flags[keys[-1]] &= ~int(newton.ShapeFlags.VISIBLE)
             cut = 0.0052
             low = -cut if (midi + 1) % 12 in (1, 3, 6, 8, 10) else -0.0112
             high = cut if (midi - 1) % 12 in (1, 3, 6, 8, 10) else 0.0112
-            box(
-                builder,
-                key,
-                (-0.0125, (low + high) / 2, 0.0003),
-                (0.0415, (high - low) / 2, 0.008),
-                IVORY,
-                label="white_key_tail",
-            )
+            if (low, high) not in key_faces:
+                key_faces[low, high] = white_key_face(low, high)
+            builder.add_shape_mesh(key, mesh=key_faces[low, high], cfg=passive(), color=IVORY, label="white_key_face")
         joint = builder.add_joint_revolute(
             -1,
             key,
             parent_xform=pose(*pivot),
             axis=(0, -1, 0),
             limit_lower=-0.003,
-            limit_upper=0.110,
+            # The white key front is 124 mm from the balance pin. Its two stops
+            # give 10.1 mm of dip, including the -0.003 rad resting angle.
+            limit_upper=0.110 if black else 0.0784,
             stiffness=0.28,
             damping=0.003,
             armature=0.00007,
@@ -152,11 +181,11 @@ def add_piano(builder):
         x = pivot[0] + 0.088
         # The jack pivots against a stationary regulating button near the end of travel.
         # Its crown rolls clear of the hammer knuckle, allowing the hammer to rebound.
-        jack_local = (0.084, 0, 0.006)
+        jack_local = (0.084, 0, 0.007)
         jack_origin = (pivot[0] + jack_local[0], y, pivot[2] + jack_local[2])
         jack = builder.add_link(xform=pose(*jack_origin), label=f"jack_{midi}")
         box(builder, jack, (0.002, 0, 0.008), (0.002, 0.0024, 0.008), WOOD, felt)
-        builder.add_shape_sphere(jack, xform=pose(0.004, 0, 0.0165), radius=0.0023, color=IVORY, cfg=felt)
+        builder.add_shape_sphere(jack, xform=pose(0.006, 0, 0.0165), radius=0.0023, color=IVORY, cfg=felt)
         box(builder, jack, (0.007, 0, 0.003), (0.005, 0.0036, 0.0015), WOOD, felt)
         joint = builder.add_joint_revolute(
             key,
@@ -181,19 +210,19 @@ def add_piano(builder):
         )
         # The key lifts the knuckle near the flange. The longer shank carries the
         # felt head away from the player, across the pinblock to the speaking wire.
-        knuckle_arm = 0.079
+        knuckle_arm = 0.036
         head_arm = 0.292
         flange = (x - knuckle_arm, y, KEY_Z + 0.028)
         strike_x = flange[0] + head_arm
         hammer = builder.add_link(xform=pose(*flange), label=f"hammer_{midi}")
         box(builder, hammer, (head_arm / 2, 0, 0.001), (head_arm / 2, 0.0018, 0.0018), WOOD, felt)
-        box(builder, hammer, (knuckle_arm, 0, -0.005), (0.006, 0.0042, 0.005), WOOD, felt)
+        box(builder, hammer, (knuckle_arm, 0, -0.005), (0.0036, 0.0042, 0.005), WOOD, felt)
         tip = builder.add_shape_capsule(
             hammer,
             xform=pose(head_arm, 0, 0.011),
             radius=0.0039,
             half_height=0.0040,
-            cfg=felt,
+            cfg=newton.ModelBuilder.ShapeConfig(density=520, ke=8.0e5, kd=65.0, gap=0.0),
             color=(0.79, 0.65, 0.56),
         )
         joint = builder.add_joint_revolute(
@@ -209,8 +238,11 @@ def add_piano(builder):
             label=f"hammer_flange_{midi}",
         )
         builder.add_articulation([joint])
-        string_z = flange[2] + 0.019 + 0.007
-        # A local contact patch represents the string's transverse driving point.
+        # Resting felt-to-wire blow distance in the regulated grand action.
+        string_z = flange[2] + 0.0189 + 0.046
+        # The lower face is the string's transverse driving point. Back the
+        # face in the direction of compression so a fast hammer cannot tunnel
+        # through a thin two-sided box and come to rest above the wire.
         strike = (strike_x, y, string_z + 0.001)
         string = builder.add_link(xform=pose(*strike), label=f"string_{i}")
         modes = Resonator(string=True, size=length, density=density)
@@ -218,11 +250,12 @@ def add_piano(builder):
         receiver = box(
             builder,
             string,
-            (0, 0, 0),
-            (0.012, 0.004, 0.001),
+            (-0.005, 0, 0.015),
+            (0.020, 0.004, 0.016),
             GOLD,
-            newton.ModelBuilder.ShapeConfig(density=mass / (8 * 0.012 * 0.004 * 0.001), ke=6e4, kd=30, gap=0),
+            newton.ModelBuilder.ShapeConfig(density=mass / (8 * 0.020 * 0.004 * 0.016), ke=8.0e5, kd=65.0, gap=0),
         )
+        builder.shape_flags[receiver] &= ~int(newton.ShapeFlags.VISIBLE)
         joint = builder.add_joint_prismatic(
             -1,
             string,
@@ -526,4 +559,15 @@ def dress_stage(builder, drum_y):
         (0.115, 0.077, 0.047),
         fixture(),
         "pedal_riser",
+    )
+    # The G1 pivots its working feet at the ankles. Support its heels when the
+    # toes are up and leave room for the heels to lift as the pedals go down.
+    return box(
+        builder,
+        -1,
+        (0.176, PIANO_Y, PIANO_FOOT_Z + 0.0115),
+        (0.038, 0.164, 0.0115),
+        WOOD,
+        compliant(6e7),
+        "piano_heel_rail",
     )

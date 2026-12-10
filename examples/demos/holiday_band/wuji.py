@@ -73,6 +73,12 @@ def finger_posture(role, side):
         thumb, index, others = (0.76, 0.34, 0.30, 0.36), (0.65, 0.04, 0.70, 0.46), (0.55, 0.0, 0.62, 0.48)
     elif side == "right" and role != "piano":
         index = (0.15, 0.0, 0.21, 0.19)
+    elif role == "piano":
+        if side == "right":
+            index = (0.49, 0.0, 0.57, 0.32)
+            others = (0.13, 0.0, 0.22, 0.16)
+        else:
+            index = others = (0.23, 0.0, 0.28, 0.16)
     return {
         f"{side}_finger{i}_joint{j}": q
         for i, angles in enumerate((thumb, index, others, others, others), 1)

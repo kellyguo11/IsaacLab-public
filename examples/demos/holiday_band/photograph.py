@@ -84,7 +84,7 @@ def encode_movie(take, prefix, fps, audio_peak):
     movie.replace(take / "jingle-bells-studio.mp4")
 
 
-def motion_study(take, base, fps, scratch):
+def motion_study(take, base, fps, scratch, keyboard=False):
     """Show a real-time strike and a silent slow-motion replay, both at physical scale."""
     import numpy as np
     from PIL import Image, ImageDraw, ImageFont
@@ -94,21 +94,36 @@ def motion_study(take, base, fps, scratch):
     gain = min(1.0, 0.94 / max(report["audio_peak"], 1e-9))
     font = ImageFont.truetype("DejaVuSans.ttf", 20)
     excerpts, frame_number = [], 0
-    for voice, role, title, slowdown, before in (
+    shots = (
         ("violin_1_76", "violin_1", "Violin I plucking E5", 96, 0.011),
         ("ride", "ride", "Ride cymbal", 6, 0.055),
-    ):
+    )
+    if keyboard:
+        from review_performance import key_dip_mm
+
+        shots = (("E4", "grand", "Piano E4", 6, 0.090),)
+        with np.load(take / "telemetry.npz") as data:
+            dt = float(data["dt"])
+            index = data["instrument_joints"].tolist().index("key_hinge_43")
+            angle = data["instrument_q"][:, index]
+    for voice, role, title, slowdown, before in shots:
         event = next(e for e in report["attacks"] if e["voice"] == voice and "role" in e)
         emission = event["emission_time_s"]
         _, stem = wavfile.read(take / "stems" / (role + ".wav"), mmap=True)
-        for speed, at, seconds in ((1, emission - 0.33, 1.25), (slowdown, emission - before, 4.0)):
+        if keyboard:
+            rest = np.median(angle[round((emission - 0.12) / dt) : round((emission - 0.065) / dt)])
+            travel = key_dip_mm(angle, rest)
+        for speed, at, seconds in (
+            (1, emission - 0.33, 1.8 if keyboard else 1.25),
+            (slowdown, emission - before, 2.4 if keyboard else 4.0),
+        ):
             n = round(seconds * fps)
             prefix = scratch / "shot-"
             subprocess.run(
                 [
                     *base,
                     "--detail",
-                    voice,
+                    "keyboard" if keyboard else voice,
                     "--at",
                     str(at),
                     "--slowdown",
@@ -123,7 +138,8 @@ def motion_study(take, base, fps, scratch):
             block = np.zeros((round(n * rate / fps), 2), dtype=np.float32)
             if speed == 1:
                 start = round(at * rate)
-                block[:] = stem[start : start + len(block)] * gain
+                section = stem[start : start + len(block)]
+                block[: len(section)] = section * gain
                 block[:240] *= np.linspace(0, 1, 240)[:, None]
                 block[-240:] *= np.linspace(1, 0, 240)[:, None]
             excerpts.append(block)
@@ -132,6 +148,11 @@ def motion_study(take, base, fps, scratch):
                     pen = ImageDraw.Draw(frame)
                     label = "Real time · concert microphone solo" if speed == 1 else f"{speed}× slower · silent replay"
                     text = f"{title}    |    {label}"
+                    if keyboard:
+                        tick = np.clip((at + j / (speed * fps)) / dt - 1, 0, len(travel) - 1)
+                        k = int(tick)
+                        dip = travel[k] + (tick - k) * (travel[min(k + 1, len(travel) - 1)] - travel[k])
+                        text += f"    |    Key dip {max(0, dip):.1f} mm"
                     pen.rectangle((0, frame.height - 40, frame.width, frame.height), fill=(20, 25, 25))
                     pen.text((14, frame.height - 33), text, font=font, fill="white")
                     frame_number += 1
@@ -165,7 +186,8 @@ def motion_study(take, base, fps, scratch):
         ],
         check=True,
     )
-    (scratch / "study.mp4").replace(take / "string-and-cymbal-motion.mp4")
+    output = "piano-key-action.mp4" if keyboard else "string-and-cymbal-motion.mp4"
+    (scratch / "study.mp4").replace(take / output)
 
 
 def main():
@@ -173,9 +195,15 @@ def main():
     p.add_argument("take", type=Path)
     p.add_argument("--blender", default=os.environ.get("BLENDER", "blender"), help="Blender 4.5 LTS executable")
     p.add_argument("--assets", type=Path, default=Path.home() / ".cache/holiday-concert-render")
-    p.add_argument("--proof", nargs="+", type=float, metavar="SECOND", help="Render individual shots to proofs/")
-    p.add_argument(
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--proof", nargs="+", type=float, metavar="SECOND", help="Render individual shots to proofs/")
+    mode.add_argument(
         "--motion-study", action="store_true", help="Film the violin release and cymbal strike at physical scale."
+    )
+    mode.add_argument(
+        "--piano-study",
+        action="store_true",
+        help="Film a measured key press and release with its travel in millimeters.",
     )
     p.add_argument("--width", type=int, default=1280)
     p.add_argument("--fps", type=int, default=24)
@@ -223,8 +251,8 @@ def main():
         subprocess.run([*base, "--output", str(take / "proofs"), "--proof", *map(str, args.proof)], check=True)
         return
     with tempfile.TemporaryDirectory(prefix="concert-", dir=take) as scratch:
-        if args.motion_study:
-            motion_study(take, base, args.fps, Path(scratch))
+        if args.motion_study or args.piano_study:
+            motion_study(take, base, args.fps, Path(scratch), keyboard=args.piano_study)
             return
         prefix = str(Path(scratch) / "frame-")
         subprocess.run([*base, "--output", prefix], check=True)

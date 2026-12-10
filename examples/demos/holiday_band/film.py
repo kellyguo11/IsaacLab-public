@@ -44,7 +44,7 @@ class ConcertFilm:
             sim.set_camera_view(eye=(0.74, PIANO_Y - 0.60, 0.25), target=(0.31, PIANO_Y, 0.17))
             label = "Piano pedals"
         elif shot in (1, 5):
-            sim.set_camera_view(eye=(-0.50, PIANO_Y - 1.22, 1.14), target=(0.26, PIANO_Y - 0.09, 0.66))
+            sim.set_camera_view(eye=(0.22, PIANO_Y + 0.045, 0.845), target=(0.385, PIANO_Y - 0.27, 0.718))
             label = "Grand piano"
         elif shot in (2, 6):
             sim.set_camera_view(eye=(1.57, drum_y - 0.53, 1.16), target=(0.19, drum_y, 0.58))
@@ -137,7 +137,7 @@ class ConcertFilm:
     def close(self):
         self.writer.close()
 
-    def finish(self):
+    def finish(self, audio_peak):
         # Hold the last image through the simulated acoustic decay.
         subprocess.run(
             [
@@ -159,6 +159,8 @@ class ConcertFilm:
                 "4",
                 "-c:a",
                 "aac",
+                "-af",
+                f"volume={min(1.0, 0.94 / max(audio_peak, 1e-9)):.9f}",
                 "-b:a",
                 "256k",
                 "-shortest",

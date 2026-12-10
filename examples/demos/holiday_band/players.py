@@ -56,6 +56,11 @@ def register_cap(hand, robot, shape):
     pose = np.asarray(robot.shape_transform[shape])
     mesh_axes = Rotation.from_quat(pose[3:]).as_matrix()
     wrist_axes = hand.data.xmat[hand.body].reshape(3, 3)
+    if hand.role == "piano":
+        # The Wuji palm's local +X faces the keys and +Z points toward the fingers.
+        palm = hand.model.body("right_palm_link").id
+        tip_to_palm = wrist_axes.T @ hand.data.xmat[palm].reshape(3, 3)
+        hand.rotation = Rotation.from_euler("y", np.pi / 2 + 0.10) * Rotation.from_matrix(tip_to_palm).inv()
     finger_axes = hand.data.xmat[distal].reshape(3, 3)
     relative = wrist_axes.T @ finger_axes
     cap_axes = relative @ mesh_axes
@@ -68,6 +73,19 @@ def register_cap(hand, robot, shape):
     hand.clearance = 0.0
     hand.cap_vertices = vertices
     hand.cap_outward = outward
+
+
+def piano_rest_posture(wuji):
+    """Park the idle palm over the left thigh, clear of the bass keys."""
+    if wuji:
+        angles = (0.33361, 0.43913, -0.58322, 0.22976, 1.14966, 0.19673, 0.71711)
+        return {f"left_{joint}_joint": q for joint, q in zip(ARM_JOINTS, angles, strict=True)}
+    return dict(
+        left_shoulder_pitch_joint=-0.67,
+        left_shoulder_roll_joint=0.25,
+        left_shoulder_yaw_joint=0.03,
+        left_elbow_joint=0.57,
+    )
 
 
 def add_robot(builder, directory, pianist, base_y, role=None, wuji_dir=None):
@@ -106,12 +124,7 @@ def add_robot(builder, directory, pianist, base_y, role=None, wuji_dir=None):
             for joint, q in (("hip_pitch", -1.39), ("knee", 1.73), ("ankle_pitch", -0.34)):
                 support[f"{side}_{joint}_joint"] = q
         if role == "piano":
-            support.update(
-                left_shoulder_pitch_joint=-0.67,
-                left_shoulder_roll_joint=0.25,
-                left_shoulder_yaw_joint=0.03,
-                left_elbow_joint=0.57,
-            )
+            support.update(piano_rest_posture(wuji_dir is not None))
         # Level the idle shoes on the stage. The working ankles use the raised pedal treads.
         if role == "drums":
             support.update(left_hip_pitch_joint=-1.28527, left_knee_joint=1.59670, left_ankle_pitch_joint=-0.31150)
@@ -405,6 +418,11 @@ class Hand:
                 releases[voice] = self.inverse(target + self.lateral * lateral + self.normal * height, down)
             poses[voice] = (up, down)
             seed = up
+        keybeds = {}
+        if self.wuji and self.role == "piano":
+            for voice, (_, down) in poses.items():
+                target = np.asarray(voices[voice].target) - [0, self.base_y, self.base_z]
+                keybeds[voice] = self.inverse(target - [0, 0, 0.0066], down)
         transfers = {}
         for first, second in zip(part, part[1:]):
             key = (first.voice, second.voice)
@@ -418,10 +436,15 @@ class Hand:
             part,
             poses,
             transfers,
-            advance_s={"violin_1": 0.046, "violin_2": 0.027, "viola": 0.037, "cello": 0.198}.get(
-                self.role, 0.011 if self.piano else 0.013 if self.side == "left" else 0.012
-            ),
+            advance_s={
+                "violin_1": 0.046,
+                "violin_2": 0.027,
+                "viola": 0.037,
+                "cello": 0.198,
+                "piano": 0.048 if self.wuji else 0.011,
+            }.get(self.role, 0.011 if self.piano else 0.013 if self.side == "left" else 0.012),
             kind="pluck" if self.pluck else self.role,
+            keybeds=keybeds,
             releases=releases,
             preparations=preparations,
             lift_time=0.052 if self.wuji and self.pluck and self.role != "cello" else 0.065,

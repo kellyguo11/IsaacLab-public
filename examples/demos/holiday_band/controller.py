@@ -23,9 +23,20 @@ STROKES = {
 
 class StrokeController:
     def __init__(
-        self, names, part, poses, transfers, advance_s, kind="piano", releases=None, preparations=None, lift_time=0.065
+        self,
+        names,
+        part,
+        poses,
+        transfers,
+        advance_s,
+        kind="piano",
+        releases=None,
+        preparations=None,
+        lift_time=0.065,
+        keybeds=None,
     ):
         self.preparations = preparations or {}
+        self.keybeds = keybeds or {}
         self.releases = releases or {}
         self.lift_time = lift_time
         self.kind = kind
@@ -44,6 +55,7 @@ class StrokeController:
             kind=self.kind,
             lift_time=self.lift_time,
             preparations={str(i): v.tolist() for i, v in self.preparations.items()},
+            keybeds={str(i): v.tolist() for i, v in self.keybeds.items()},
             releases={str(i): v.tolist() for i, v in self.releases.items()},
             joints=self.names,
             advance_s=self.advance_s,
@@ -65,6 +77,7 @@ class StrokeController:
             {int(i): np.asarray(v) for i, v in data.get("releases", {}).items()},
             {int(i): np.asarray(v) for i, v in data.get("preparations", {}).items()},
             lift_time=data.get("lift_time", 0.065),
+            keybeds={int(i): np.asarray(v) for i, v in data.get("keybeds", {}).items()},
         )
 
     def ready(self, stroke):
@@ -103,6 +116,16 @@ class StrokeController:
                 desired_force = 0.045 + 0.20 * stroke.accent
                 gain = 2.5
             self.feedback = np.clip(self.feedback + dt * gain * (force - desired_force), 0, 0.26)
+            if self.keybeds and phase > 0:
+                # Follow the escaping hammer through to the felt stop. The score
+                # controls the approach velocity. The bed is fixed for each key.
+                bed = up + (1 - self.feedback) * (self.keybeds[stroke.voice] - up)
+                if phase < 0.025:
+                    blend = 0.5 - 0.5 * math.cos(math.pi * phase / 0.025)
+                    at_escape = up + (minimum + travel * stroke.accent - self.feedback) * (down - up)
+                    return (1 - blend) * at_escape + blend * bed
+                release = np.clip((phase - 0.055) / 0.050, 0, 1)
+                return bed + (0.5 - 0.5 * math.cos(math.pi * release)) * (up - bed)
             if self.kind == "pluck" and phase > 0:
                 # Lift on the far side of the string before resetting for another pluck.
                 lift = self.releases[stroke.voice]

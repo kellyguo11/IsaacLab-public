@@ -67,6 +67,72 @@ def timing(take):
     )
 
 
+def key_dip_mm(angle, rest):
+    """Vertical drop of the front top edge, 124 mm ahead of and 8 mm above the balance pin."""
+    return 124 * (np.sin(angle) - np.sin(rest)) + 8 * (np.cos(rest) - np.cos(angle))
+
+
+def keyboard_measurements(take):
+    report = json.loads((take / "performance.json").read_text())
+    stage = json.loads((take / "stage.json").read_text())
+    felt = {
+        stage["bodies"][s["body"]]: (s["pose"][0], s["pose"][2] + s["scale"][0] + s["scale"][1])
+        for s in stage["shapes"]
+        if s["body"] >= 0 and s["kind"] == "CAPSULE" and stage["bodies"][s["body"]].startswith("hammer_")
+    }
+    with np.load(take / "telemetry.npz") as data:
+        hz = 1 / float(data["dt"])
+        names = list(data["instrument_joints"])
+        angles = data["instrument_q"]
+        voices = data["voices"].tolist()
+        loads = data["force_N"]
+        rail = data.get("heel_rail_normal_N")
+        pedals = data["pedal_down"]
+    strokes = []
+    for event in report["attacks"]:
+        if event.get("role") != "piano":
+            continue
+        lane = voices.index(event["voice"])
+        if (lane + 21) % 12 in (1, 3, 6, 8, 10):
+            continue
+        q = angles[:, names.index(f"key_hinge_{lane}")]
+        t = event["time_s"]
+        lo, hi = max(0, round((t - 0.045) * hz)), min(len(q), round((t + 0.18) * hz))
+        baseline = q[max(0, round((t - 0.12) * hz)) : max(1, round((t - 0.065) * hz))]
+        if hi <= lo or not len(baseline):
+            continue
+        travel = key_dip_mm(q[lo:hi], np.median(baseline))
+        bottom = int(np.argmax(travel))
+        lifted = np.flatnonzero(np.abs(travel[bottom:]) <= 0.25)
+        stroke = dict(
+            note=event["voice"],
+            strike_s=t,
+            bottom_s=(lo + bottom + 1) / hz,
+            travel_mm=float(travel[bottom]),
+            released=bool(len(lifted)),
+        )
+        # Include any second blow of the same hammer while the finger holds the key.
+        contact = np.flatnonzero(np.abs(loads[lo:hi, lane]) > 0.035)
+        stroke["wire_contact_ms"] = 1000 * len(contact) / hz
+        stroke["hammer_impacts"] = int(contact.size > 0) + int(np.count_nonzero(np.diff(contact) > 0.012 * hz))
+        midi = lane + 21
+        if f"hammer_{midi}" in felt:
+            arm, offset = felt[f"hammer_{midi}"]
+            hammer = angles[lo:hi, names.index(f"hammer_flange_{midi}")]
+            height = arm * np.sin(hammer) + offset * (np.cos(hammer) - 1)
+            impact = round(t * hz) - lo
+            speed = np.diff(height[max(0, impact - 5) : impact]) * hz
+            stroke["hammer_rise_mm"] = float(1000 * np.max(height))
+            stroke["hammer_approach_m_s"] = float(np.max(speed)) if len(speed) else None
+        strokes.append(stroke)
+    results = {"strokes": strokes}
+    if rail is not None:
+        results["median_heel_load_with_pedal_up_N"] = [
+            float(np.median(rail[~pedals[:, i], i])) if np.any(~pedals[:, i]) else None for i in range(2)
+        ]
+    return results
+
+
 def surface_measurements(take):
     with np.load(take / "surface-motion.npz") as waves:
         modes = waves["modes_m"]
@@ -180,7 +246,9 @@ if __name__ == "__main__":
     parser.add_argument("take", type=Path)
     parser.add_argument("--previous", type=Path)
     args = parser.parse_args()
-    metrics = dict(ensemble=timing(args.take), surfaces=surface_measurements(args.take))
+    metrics = dict(
+        ensemble=timing(args.take), surfaces=surface_measurements(args.take), keyboard=keyboard_measurements(args.take)
+    )
     if args.previous:
         metrics["previous_ensemble"] = timing(args.previous)
     (args.take / "performance-review.json").write_text(json.dumps(metrics, indent=2) + "\n")

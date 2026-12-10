@@ -112,6 +112,11 @@ class ModalContacts:
         )
         key_joints = [builder.joint_label.index(f"key_hinge_{i}") for i in range(88)]
         jack_joints = [builder.joint_label.index(f"jack_pivot_{midi}") for midi in range(21, 109)]
+        hammer_joints = [builder.joint_label.index(f"hammer_flange_{midi}") for midi in range(21, 109)]
+        self.hammer_coords = np.asarray(builder.joint_q_start)[hammer_joints]
+        self.hammer_dofs = np.asarray(builder.joint_qd_start)[hammer_joints]
+        self.struck = np.zeros(88, dtype=bool)
+        self.checked = np.zeros(88, dtype=bool)
         self.key_dofs = np.asarray(builder.joint_qd_start)[key_joints]
         self.jack_dofs = np.asarray(builder.joint_qd_start)[jack_joints]
         self.jack_coords = np.asarray(builder.joint_q_start)[jack_joints]
@@ -142,12 +147,25 @@ class ModalContacts:
     def before_step(self, position, velocity, joint_q, joint_qd):
         # Unilateral let-off cam. The stationary button acts on the jack toe.
         # The transposed cam Jacobian returns its reaction to the key.
-        slope = 9.0
-        compression = slope * (joint_q[self.damper_coords] - 0.039) - joint_q[self.jack_coords]
+        key = joint_q[self.damper_coords]
+        slope = 23.0
+        compression = slope * (key - 0.060) - joint_q[self.jack_coords]
         speed = slope * joint_qd[self.key_dofs] - joint_qd[self.jack_dofs]
         torque = np.where(compression > 0, np.maximum(0, 0.085 * compression + 0.00032 * speed), 0)
         self.efforts[self.jack_dofs] = torque
         self.efforts[self.key_dofs] = -slope * torque
+        # The key-mounted leather backcheck catches the returning hammer tail
+        # about 17 mm below the wire. Its compliance and damping act on both levers.
+        hammer = joint_q[self.hammer_coords]
+        hammer_speed = joint_qd[self.hammer_dofs]
+        ratio = 1.28
+        gap = hammer - ratio * key
+        self.struck &= key > 0.012
+        self.checked = self.struck & (self.checked | ((gap < 0) & (hammer_speed < 0)))
+        slip = hammer_speed - ratio * joint_qd[self.key_dofs]
+        catch = np.where(self.checked, np.clip(-5.0 * gap - 0.048 * slip, -0.45, 0.45), 0)
+        self.efforts[self.hammer_dofs] = catch
+        self.efforts[self.key_dofs] -= ratio * catch
         self.key_open = joint_q[self.damper_coords[: self.num_dampers]] >= 0.006
         # Lost motion at the rod and a small release clearance avoid contact chatter.
         down = joint_q[self.pedal_coords] >= np.where(self.pedal_down, 0.053, 0.075)
@@ -169,6 +187,7 @@ class ModalContacts:
         self.backend.control.joint_f.assign(self.efforts)
 
     def after_step(self, force, positions, surface_q):
+        self.struck |= np.abs(force[:88]) > 0.035
         transmitted = force.copy()
         for i, mode, voice in self.membranes:
             if abs(force[i]) > 1e-8:

@@ -47,11 +47,14 @@ from isaaclab.visualizers import VisualizerCfg, WindowCfg
 CONTROL_HZ = 200
 
 
-def filter_sole_contacts(builder, feet, treads):
-    """Keep each full-sole pressure surface on its pedal and the four G1 support contacts on the floor."""
+def filter_sole_contacts(builder, feet, treads, heel_rail):
+    """Keep each working sole on its pedal and allow the pianist's heels to bear on the rail."""
     for foot, tread in zip(feet, treads, strict=True):
+        allowed = {foot.tip, tread}
+        if foot.role == "piano":
+            allowed.add(heel_rail)
         for shape, flags in enumerate(builder.shape_flags):
-            if shape not in (foot.tip, tread) and flags & newton.ShapeFlags.COLLIDE_SHAPES:
+            if shape not in allowed and flags & newton.ShapeFlags.COLLIDE_SHAPES:
                 builder.add_shape_collision_filter_pair(foot.tip, shape)
 
 
@@ -109,8 +112,8 @@ def perform(args):
         voices.append(kick)
         for idx, station in enumerate(stations):
             voices += add_strings(builder, idx, station, hands[4 + idx].tip)
-        dress_stage(builder, drum_y)
-        filter_sole_contacts(builder, (sostenuto_foot, sustain_foot, hands[3]), (*piano_treads, kick_tread))
+        heel_rail = dress_stage(builder, drum_y)
+        filter_sole_contacts(builder, (sostenuto_foot, sustain_foot, hands[3]), (*piano_treads, kick_tread), heel_rail)
         phrases = pedal_phrases(args.bpm) if args.pedals == "score" else [[], []]
         for hand, part in zip(hands, [*parts, *phrases], strict=True):
             up = hand.prepare(part, voices)
@@ -185,6 +188,14 @@ def perform(args):
         )
         target = backend.control.joint_target_q.numpy()
         ticks = math.ceil(min(duration, args.seconds or duration) * HZ)
+        heel_sensor = SensorContact(
+            backend.model,
+            sensing_shapes=[sostenuto_foot.tip, sustain_foot.tip],
+            counterpart_shapes=[heel_rail],
+            measure_total=False,
+        )
+        heel_rows = [heel_sensor.sensing_indices.index(foot.tip) for foot in (sostenuto_foot, sustain_foot)]
+        heel_load = np.zeros((ticks, 2), dtype=np.float32)
         forces = np.zeros((ticks, len(voices)))
         positions = np.zeros((ticks, len(voices), 3))
         transmitted = np.zeros_like(forces)
@@ -269,6 +280,12 @@ def perform(args):
         local_source = case_rotation.inv().apply(np.asarray([v.source for v in voices[string_start::4]]) - held[:, :3])
         source_track = []
         camera_poses = []
+        piano_bodies = [
+            j
+            for j, name in enumerate(builder.body_label)
+            if name.startswith("piano/") and "/right_shoulder_pitch_link/" in name
+        ]
+        piano_poses = [body_state[piano_bodies]] if args.capture_stage else []
         wave_frames = []
         for step in range(ticks):
             if not sim.is_running():
@@ -317,6 +334,8 @@ def perform(args):
             digit.update(backend.state_0, backend.contacts, observables=mgr.get_solver_observables())
             normal_force[step] = digit.force_matrix.numpy()[0, :, 2].sum()
             impacts.update(backend.state_0, backend.contacts, observables=mgr.get_solver_observables())
+            heel_sensor.update(backend.state_0, backend.contacts, observables=mgr.get_solver_observables())
+            heel_load[step] = np.abs(heel_sensor.force_matrix.numpy()[heel_rows, 0, 2])
             matrix = impacts.force_matrix.numpy()
             xyz = impacts.position_matrix.numpy()
             body_state = backend.state_0.body_q.numpy()
@@ -342,6 +361,7 @@ def perform(args):
             transmitted[step] = modal.after_step(vertical, positions[step], port_q)
             if args.capture_stage:
                 wave_frames.append(modal.waves.surface.numpy())
+                piano_poses.append(body_state[piano_bodies])
             modal_q = modal.displacement()
             max_modal_error = np.maximum(max_modal_error, np.abs(port_q - modal_q))
             action_state.append(state[action_coords])
@@ -382,7 +402,14 @@ def perform(args):
                 voices=[voices[i].name for i in modal.waves.visible_rows],
                 orders=modal.waves.visible_columns,
             )
-            np.savez_compressed(args.output / "body-poses.npz", world_xyzw=camera_poses, fps=30)
+            np.savez_compressed(
+                args.output / "body-poses.npz",
+                world_xyzw=camera_poses,
+                fps=30,
+                piano_bodies=piano_bodies,
+                piano_world_xyzw=piano_poses,
+                piano_fps=HZ,
+            )
         n = len(commands)
         if n == 0:
             raise RuntimeError("The simulation stopped before the first physics step.")
@@ -411,6 +438,7 @@ def perform(args):
             **picks.telemetry("pick", n),
             **soles.telemetry("sole", n),
             pedal_down=pedal_active[:n],
+            heel_rail_normal_N=heel_load[:n],
             key_damper_lift=key_open[:n],
             sostenuto_latched=sostenuto_latch[:n],
             quartet_source_xyz_m=source_track,
@@ -543,7 +571,7 @@ def perform(args):
         }
         if film:
             film.close()
-            film.finish()
+            film.finish(report["audio_peak"])
         report.update(
             beater_depth_limited_samples=int(np.count_nonzero(kick_status[:n] & int(SensorTactile.Status.DEPTH_LIMIT))),
             peak_beater_tactile_N=float(kick_force[:n].max()),
