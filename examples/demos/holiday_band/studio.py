@@ -937,15 +937,21 @@ class Stage:
                     raise RuntimeError(f"{obj.name} does not follow its Newton recording at sample {sample}")
         self.scene.frame_set(self.scene.frame_start)
 
+    def drum_grip_view(self):
+        """Frame both native hands, the snare and the hi-hat from the audience side."""
+        y = self.drum_y
+        return (0.98, y + 0.17, 1.54), (0.28, y + 0.08, 0.69), 42, 11
+
     def place_concert_cameras(self):
         """Bind each cut to a stationary camera so the shutter stays within a shot."""
         y = self.drum_y
+        free_sticks = "drums/left_stick" in self.layout["bodies"]
         shots = [
             (0, (5.40, -0.38, 2.14), (0.35, -0.22, 0.64), 29),
             (1.14, *KEY_FRONT_VIEW),
             (3.36, (-0.61, 0.02, 1.24), (0.20, 0.47, 0.69), 32),
             (4.85, *KEY_FRONT_VIEW),
-            (7.25, (1.28, 0.67, 1.54), (0.15, 1.72, 1.08), 44),
+            (8.65 if free_sticks else 7.25, (1.28, 0.67, 1.54), (0.15, 1.72, 1.08), 44),
             (9.25, (2.45, -1.74, 0.46), (1.07, 0.32, 0.43), 32),
             (10.7, (0.305, 0.072, 0.815), (0.385, 0.275, 0.719), 44, 11),
             (12.1, (1.94, y - 0.55, 1.15), (0.19, y, 0.54), 29),
@@ -960,6 +966,10 @@ class Stage:
             (32.6, *KEY_FRONT_VIEW),
             (35.1, (5.34, -0.28, 2.04), (0.17, -0.21, 0.67), 31),
         ]
+        if free_sticks:
+            # Let the first snare-to-ride transfer play through before cutting to the quartet.
+            shots.append((6.78, *self.drum_grip_view()))
+            shots.sort(key=lambda shot: shot[0])
         for i, (at, *view) in enumerate(shots):
             cam = (
                 self.camera if i == 0 else bpy.data.objects.new(f"Camera {i + 1}", bpy.data.cameras.new("Concert lens"))
@@ -976,8 +986,7 @@ class Stage:
         if self.args.detail == "keyboard":
             self.aim(self.camera, *KEY_FRONT_VIEW)
         elif self.args.detail == "drum_grips":
-            y = self.drum_y
-            self.aim(self.camera, (0.98, y + 0.17, 1.54), (0.28, y + 0.08, 0.69), 42, 11)
+            self.aim(self.camera, *self.drum_grip_view())
         else:
             time = max(0.0, self.args.at + (scene.frame_current_final - 1) / (self.args.fps * self.args.slowdown))
             _, rest, _, _, body = self.surfaces[self.args.detail]
@@ -1007,27 +1016,14 @@ class Stage:
         cam.data.clip_start = 0.015
 
 
-def main():
-    p = argparse.ArgumentParser()
-    p.add_argument("take", type=Path)
-    p.add_argument("--assets", type=Path, required=True)
-    p.add_argument("--proof", nargs="+", type=float, help="Photograph these camera times as individual JPEGs.")
-    p.add_argument("--output", type=Path, required=True)
-    p.add_argument("--time", type=float)
-    p.add_argument("--detail", help="Watch the keyboard or follow one recorded vibrating voice.")
-    p.add_argument("--at", type=float, default=0.0)
-    p.add_argument("--slowdown", type=float, default=1.0)
-    p.add_argument("--width", type=int, default=1280)
-    p.add_argument("--fps", type=int, default=24)
-    p.add_argument("--samples", type=int, default=16)
-    p.add_argument("--frames", type=int, required=True)
-    p.add_argument("--first-frame", type=int, default=1)
-    args = p.parse_args(sys.argv[sys.argv.index("--") + 1 :])
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    stage = Stage(args)
-    scene = stage.scene
+def set_renderer(scene, engine, samples):
+    """Photograph the same recorded poses with Cycles or Eevee."""
+    if engine == "eevee":
+        scene.render.engine = "BLENDER_EEVEE_NEXT"
+        scene.eevee.taa_render_samples = samples
+        return
     scene.render.engine = "CYCLES"
-    scene.cycles.samples = args.samples
+    scene.cycles.samples = samples
     scene.cycles.use_denoising = True
     scene.cycles.max_bounces = 6
     prefs = bpy.context.preferences.addons["cycles"].preferences
@@ -1044,6 +1040,29 @@ def main():
             scene.cycles.denoiser = "OPENIMAGEDENOISE"
             scene.cycles.denoising_use_gpu = prefs.has_oidn_gpu_devices()
             break
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("take", type=Path)
+    p.add_argument("--assets", type=Path, required=True)
+    p.add_argument("--proof", nargs="+", type=float, help="Photograph these camera times as individual JPEGs.")
+    p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--time", type=float)
+    p.add_argument("--detail", help="Watch the keyboard or follow one recorded vibrating voice.")
+    p.add_argument("--at", type=float, default=0.0)
+    p.add_argument("--slowdown", type=float, default=1.0)
+    p.add_argument("--width", type=int, default=1280)
+    p.add_argument("--fps", type=int, default=24)
+    p.add_argument("--engine", choices=("cycles", "eevee"), default="cycles")
+    p.add_argument("--samples", type=int, default=16)
+    p.add_argument("--frames", type=int, required=True)
+    p.add_argument("--first-frame", type=int, default=1)
+    args = p.parse_args(sys.argv[sys.argv.index("--") + 1 :])
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    stage = Stage(args)
+    scene = stage.scene
+    set_renderer(scene, args.engine, args.samples)
     scene.render.resolution_x = args.width
     scene.render.resolution_y = max(2, 2 * round(args.width * 9 / 32))
     scene.render.resolution_percentage = 100

@@ -261,7 +261,8 @@ def main():
     )
     p.add_argument("--width", type=int, default=1280)
     p.add_argument("--fps", type=int, default=24)
-    p.add_argument("--samples", type=int, default=16, help="Maximum Cycles path samples per pixel")
+    p.add_argument("--engine", choices=("cycles", "eevee"), default="cycles")
+    p.add_argument("--samples", type=int, default=16, help="Render samples per pixel")
     args = p.parse_args()
     if min(args.fps, args.samples) < 1 or args.width < 2 or (not args.proof and args.width % 2):
         p.error("Use positive rates and an even width for video encoding.")
@@ -296,6 +297,8 @@ def main():
         str(args.width),
         "--fps",
         str(args.fps),
+        "--engine",
+        args.engine,
         "--samples",
         str(args.samples),
         "--frames",
