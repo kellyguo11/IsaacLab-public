@@ -45,7 +45,7 @@ uv run python examples/demos/holiday_band/review_sticks.py logs/sticks-release
 uv run --extra video python examples/demos/holiday_band/photograph.py logs/sticks-held --drum-grips
 ```
 
-In a 3.25 s full-stage take, both hands remained in contact with their sticks throughout. The left stick sounded all three scheduled hi-hat strikes and the right sounded both scheduled snare strikes. Median hand loads were 14.2 N and 16.6 N. The grip centers moved up to 12.3 mm and 7.5 mm relative to the wrists. In a separate 1.45 s take with the same starting pose and a release at 0.32 s, both hand loads ended at zero. After contact with the kit the left stick rebounded unusually high. A full-speed cross-kit transfer can still dislodge a stick.
+The [playing close-up](media/drumstick-grasp.mp4) and [release close-up](media/drumstick-release.mp4) show the simulated grip load of each hand. In the 3.25 s full-stage take, both hands remained in contact with their sticks throughout. The left stick sounded all three scheduled hi-hat strikes and the right sounded both scheduled snare strikes. Median hand loads were 14.2 N and 16.6 N. The grip centers moved up to 12.3 mm and 7.5 mm relative to the wrists. In a separate 1.45 s take with the same starting pose and a release at 0.32 s, both hand loads ended at zero. After contact with the kit the left stick rebounded unusually high. A full-speed cross-kit transfer can still dislodge a stick.
 
 ## Concert film
 
