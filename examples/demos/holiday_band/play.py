@@ -15,6 +15,7 @@ from tempfile import TemporaryDirectory
 import newton
 import numpy as np
 from capture import LiveSurfaces, prepare_surfaces
+from controller import drum_finger_command
 from film import ConcertFilm
 from instruments import (
     KEY_PITCH,
@@ -33,7 +34,16 @@ from isaaclab_visualizers.newton import NewtonGLBackendCfg
 from lutherie import QUARTET, add_kick, add_strings, grand_case, grand_pedals, quartet_stations
 from newton.examples import download_external_git_folder
 from newton.sensors import SensorContact, SensorTactile
-from players import MALLET_KH, PAD_KH, REVISION, TAXEL_WIDTH, add_robot, setup_holding_efforts
+from players import (
+    MALLET_KH,
+    PAD_KH,
+    REVISION,
+    TAXEL_WIDTH,
+    add_drumstick,
+    add_robot,
+    place_drumstick,
+    setup_holding_efforts,
+)
 from posture import FOOT_X, registration
 from resonance import PHYSICS_HZ as HZ
 from resonance import ModalContacts
@@ -58,6 +68,22 @@ def filter_sole_contacts(builder, feet, treads, heel_rail):
                 builder.add_shape_collision_filter_pair(foot.tip, shape)
 
 
+def command_players(hands, time_s, forces, poses, target, release_s):
+    """Send arm and ankle commands and record the free-stick tracking corrections."""
+    trims = []
+    for i, hand in enumerate(hands):
+        command = hand.controller.command(time_s, forces[i], 1 / CONTROL_HZ)
+        if i in (1, 2):
+            if release_s is None or time_s < release_s:
+                corrected = hand.aim_stick(command, poses[hand.wrist_body], poses[hand.tool], 1 / CONTROL_HZ)
+            else:
+                corrected = hand.withdraw(command, time_s - release_s)
+            trims.append(corrected - command)
+            command = corrected
+        target[hand.joints] = command
+    return trims
+
+
 def perform(args):
     directory = args.robot_dir or download_external_git_folder(
         "https://github.com/google-deepmind/mujoco_menagerie.git", "unitree_g1", ref=REVISION
@@ -65,11 +91,10 @@ def perform(args):
     from wuji import REVISION as WUJI_REVISION
     from wuji import wuji_axes
 
-    wuji_dir = None
-    if args.hand == "wuji":
-        wuji_dir = args.wuji_dir or download_external_git_folder(
-            "https://github.com/wuji-technology/wuji-description.git", "hand", ref=WUJI_REVISION
-        )
+    drum_hand_dir = args.wuji_dir or download_external_git_folder(
+        "https://github.com/wuji-technology/wuji-description.git", "hand", ref=WUJI_REVISION
+    )
+    wuji_dir = drum_hand_dir if args.hand == "wuji" else None
     parts, duration = arrangement(args.bpm)
     cfg = SimulationCfg(
         device=args.device,
@@ -92,11 +117,13 @@ def perform(args):
         builder.rigid_gap = 0.001
         drum_y = PIANO_Y - args.spacing
         piano_hand, sostenuto_foot, sustain_foot = add_robot(builder, directory, True, PIANO_Y, wuji_dir=wuji_dir)
-        hands = [piano_hand, *add_robot(builder, directory, False, drum_y, wuji_dir=wuji_dir)]
+        hands = [piano_hand, *add_robot(builder, directory, False, drum_y, wuji_dir=drum_hand_dir)]
         stations = quartet_stations(PIANO_Y, drum_y)
         for role, station in zip(QUARTET, stations, strict=True):
             hands += add_robot(builder, directory, True, station, role=role, wuji_dir=wuji_dir)
         hands += [sostenuto_foot, sustain_foot]
+        for hand in hands[1:3]:
+            add_drumstick(builder, hand)
         first_instrument_joint = builder.joint_count
         voices, keys = add_piano(builder)
         mid = PIANO_Y - 0.27 - 0.5 * KEY_PITCH
@@ -132,6 +159,8 @@ def perform(args):
             up = hand.prepare(part, voices)
             for idx, q in zip(hand.joints, up, strict=True):
                 builder.joint_q[idx] = builder.joint_target_q[idx] = float(q)
+        for hand in hands[1:3]:
+            place_drumstick(builder, hand)
         mgr.request_solver_observables(*SensorContact.solver_observable_kinds, owner=perform)
         sim.set_camera_view(eye=(2.8, -1.7, 1.8), target=(0.10, 0.03, 0.78))
         meshes = prepare_surfaces(builder, voices, args.output if args.capture_stage else None)
@@ -158,7 +187,6 @@ def perform(args):
         )
         from scipy.spatial.transform import Rotation
 
-        points = Rotation.from_euler("y", -0.24).apply(points)
         drum_skin = SensorTactile(
             backend.model,
             backend.collision_pipeline,
@@ -222,6 +250,31 @@ def perform(args):
         drum_touch = np.zeros((ticks, 2, 25), np.float32)
         drum_status = np.zeros((ticks, 2, 25), np.int32)
         drum_force = np.zeros((ticks, 2))
+        hand_shapes = [
+            [
+                j
+                for j, label in enumerate(builder.shape_label)
+                if label.startswith("drums/")
+                and f"/{hand.side}_" in label
+                and ("_finger" in label or "_palm" in label)
+                and builder.shape_flags[j] & newton.ShapeFlags.COLLIDE_SHAPES
+            ]
+            for hand in hands[1:3]
+        ]
+        grip_sensor = SensorContact(
+            backend.model,
+            sensing_bodies=[h.tool for h in hands[1:3]],
+            counterpart_shapes=hand_shapes[0] + hand_shapes[1],
+            measure_total=False,
+        )
+        grip_rows = np.array([grip_sensor.sensing_indices.index(h.tool) for h in hands[1:3]])
+        grip_cols = np.array(
+            [
+                [grip_sensor.counterpart_indices[row].index(j) for j in shapes]
+                for row, shapes in zip(grip_rows, hand_shapes, strict=True)
+            ]
+        )
+        shaft_loads = np.zeros((ticks, 2))
         kick_touch = np.zeros((ticks, 25), np.float32)
         kick_status = np.zeros((ticks, 25), np.int32)
         kick_force = np.zeros(ticks)
@@ -263,6 +316,13 @@ def perform(args):
         holding_efforts, finger_targets = setup_holding_efforts(
             builder, hands, target, modal.efforts, wuji_dir is not None
         )
+        drum_finger_names, drum_axes = wuji_axes(builder, ["drums"])
+        limits = np.asarray([builder.joint_limit_lower, builder.joint_limit_upper])[:, drum_axes]
+        grip_targets = np.asarray(builder.joint_q)[drum_axes] + np.tile([0.16, 0, 0.18, 0.16], 10)
+        grip_targets = np.clip(grip_targets, *limits)
+        open_targets = np.clip(0, *limits)
+        target[drum_axes] = grip_targets
+        finger_targets.update(zip(drum_finger_names, grip_targets.tolist(), strict=True))
         state = backend.state_0.joint_q.numpy()
         dampers = np.zeros((ticks, modal.num_dampers), dtype=bool)
         key_open = np.zeros_like(dampers)
@@ -293,7 +353,8 @@ def perform(args):
         ]
         body_state = backend.state_0.body_q.numpy()
         fixture_frames = registration(builder.body_label, body_state)
-        finger_names, finger_coords = wuji_axes(builder, fixture_frames) if wuji_dir is not None else ([], [])
+        finger_names, finger_coords = wuji_axes(builder, fixture_frames if wuji_dir is not None else ["drums"])
+        held_position_targets = target[finger_coords].copy()
         finger_positions = []
         held = body_state[held_bodies]
         case_rotation = Rotation.from_quat(held[:, 3:])
@@ -307,18 +368,26 @@ def perform(args):
         ]
         piano_poses = [body_state[piano_bodies]] if args.capture_stage else []
         wave_frames = []
+        stick_poses = []
+        stick_arm_trim = []
+        stick_finger_commands = []
+        stick_bodies = [h.tool for h in hands[1:3]] + [h.wrist_body for h in hands[1:3]]
         for step in range(ticks):
             if not sim.is_running():
                 break
             if step % (HZ // 30) == 0:
+                stick_poses.append(body_state[stick_bodies].copy())
                 source_track.append(held[:, :3] + case_rotation.apply(local_source))
                 if args.capture_stage:
                     camera_poses.append(body_state)
             if step % (HZ // CONTROL_HZ) == 0:
                 if finger_coords:
                     finger_positions.append(state[finger_coords])
-                for i, hand in enumerate(hands):
-                    target[hand.joints] = hand.controller.command(step / HZ, last_force[i], 1 / CONTROL_HZ)
+                stick_arm_trim.append(
+                    command_players(hands, step / HZ, last_force, body_state, target, args.release_sticks_at)
+                )
+                target[drum_axes] = drum_finger_command(step / HZ, args.release_sticks_at, grip_targets, open_targets)
+                stick_finger_commands.append(target[drum_axes].copy())
                 interval_peak.fill(0)
                 backend.control.joint_target_q.assign(target)
             modal.before_step(port_q, port_v, state, joint_qd)
@@ -333,6 +402,10 @@ def perform(args):
             valid = (status[step] & int(SensorTactile.Status.HIT | SensorTactile.Status.DEPTH_LIMIT)) != 0
             index_force = PAD_KH * TAXEL_WIDTH**2 * touch[step, valid].sum()
             feedback_force[step] = index_force
+            grip_sensor.update(backend.state_0, backend.contacts, observables=mgr.get_solver_observables())
+            shaft_loads[step] = np.linalg.norm(
+                grip_sensor.force_matrix.numpy()[grip_rows[:, None], grip_cols], axis=-1
+            ).sum(axis=1)
             drum_skin.update(backend.state_0)
             drum_touch[step] = drum_skin.deformation.numpy()
             drum_status[step] = drum_skin.status.numpy()
@@ -454,7 +527,7 @@ def perform(args):
             args.output / "telemetry.npz",
             dt=1 / HZ,
             wuji_joints=finger_names,
-            wuji_target_rad=target[finger_coords],
+            wuji_target_rad=held_position_targets,
             wuji_measured_rad=finger_positions,
             wuji_rate_hz=CONTROL_HZ,
             **{k: v for name, bank in witnesses.items() for k, v in bank.telemetry(name, n).items()},
@@ -478,6 +551,13 @@ def perform(args):
             instrument_joints=[backend.model.joint_label[j] for j in instrument_joints],
             contact_xyz_m=positions,
             deformation_m=touch,
+            stick_arm_trim_rad=stick_arm_trim,
+            stick_finger_command_rad=stick_finger_commands,
+            stick_hand_contact_N=shaft_loads[:n],
+            stick_and_wrist_xyzw=stick_poses,
+            stick_grip_local_m=[h.grip for h in hands[1:3]],
+            stick_pose_hz=30,
+            stick_release_s=np.nan if args.release_sticks_at is None else args.release_sticks_at,
             mallet_deformation_m=drum_touch[:n],
             mallet_taxel_status=drum_status[:n],
             mallet_feedback_N=drum_force[:n],
@@ -492,9 +572,22 @@ def perform(args):
         )
         plan = dict(
             hand_model=args.hand,
+            drummer_hand_model="wuji",
+            drummer_hand_asset_revision=WUJI_REVISION,
             wuji_position_targets_rad=finger_targets,
             hand_asset_revision=WUJI_REVISION if wuji_dir is not None else REVISION,
-            version=5 if wuji_dir is not None else 4,
+            version=6,
+            stick_release_s=args.release_sticks_at,
+            stick_open_rad=dict(zip(("left", "right"), open_targets.reshape(2, 5, 4).tolist(), strict=True)),
+            stick_tracking={
+                h.side: dict(
+                    grip_local_m=h.grip.tolist(),
+                    tip_local_m=h.offset.tolist(),
+                    shaft_direction=h.stick_axis.tolist(),
+                    wrist_body=builder.body_label[h.wrist_body],
+                )
+                for h in hands[1:3]
+            },
             holding_effort_Nm=holding_efforts,
             fixture_frames=fixture_frames,
             control_hz=CONTROL_HZ,
@@ -635,16 +728,24 @@ if __name__ == "__main__":
         default="score",
         help="Play the scored piano pedals or keep both feet raised.",
     )
+    parser.add_argument("--release-sticks-at", type=float, help="Open both drum hands at this simulation time (s).")
     parser.add_argument("--bpm", type=float, default=112.0)
     parser.add_argument("--spacing", type=float, default=1.65, help="Distance between the pelvis fixtures in meters.")
     parser.add_argument("--listener", type=float, nargs=3, default=(2.3, 0, 1.3), metavar=("X", "Y", "Z"))
     parser.add_argument("--seconds", type=float, help="Record a shorter rehearsal.")
-    parser.add_argument("--hand", choices=("wuji", "stock"), default="wuji", help="Wrist hardware on all six G1s.")
+    parser.add_argument(
+        "--hand",
+        choices=("wuji", "stock"),
+        default="wuji",
+        help="Piano and quartet hand model. Both drumsticks use Wuji hands.",
+    )
     parser.add_argument("--wuji-dir", type=Path, help="First-generation Wuji description's hand directory.")
     add_launcher_args(parser)
     args = parser.parse_args()
     if not 60 <= args.bpm <= 120 or not 1.5 <= args.spacing <= 3.0:
         parser.error("Use a tempo in [60, 120] BPM and a station spacing in [1.5, 3.0] m.")
+    if args.release_sticks_at is not None and (not math.isfinite(args.release_sticks_at) or args.release_sticks_at < 0):
+        parser.error("--release-sticks-at must be finite and nonnegative.")
     if args.seconds is not None and (not math.isfinite(args.seconds) or args.seconds <= 0):
         parser.error("--seconds must be positive.")
     if not np.all(np.isfinite(args.listener)):

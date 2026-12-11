@@ -45,7 +45,7 @@ def prepare_lighting(directory):
             source.replace(target)
 
 
-def encode_movie(take, prefix, fps, audio_peak):
+def encode_movie(take, prefix, fps, audio_peak, output="jingle-bells-studio.mp4"):
     """Mux the matching floating-point stereo take with its numbered camera frames."""
     movie = Path(prefix).parent / "concert.mp4"
     # A single linear recorder trim keeps the encoded track within full scale.
@@ -81,7 +81,34 @@ def encode_movie(take, prefix, fps, audio_peak):
         ],
         check=True,
     )
-    movie.replace(take / "jingle-bells-studio.mp4")
+    movie.replace(take / output)
+
+
+def caption_grips(take, prefix, fps):
+    """Show the actual contact load of each hand, averaged over one camera exposure interval."""
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFont
+
+    with np.load(take / "telemetry.npz") as data:
+        dt = float(data["dt"])
+        loads = data["stick_hand_contact_N"]
+        release = float(data["stick_release_s"])
+    for frame, path in enumerate(sorted(Path(prefix).parent.glob(Path(prefix).name + "*.jpg"))):
+        with Image.open(path) as image:
+            draw = ImageDraw.Draw(image)
+            size = max(14, round(image.width / 47))
+            font = ImageFont.truetype("DejaVuSans.ttf", size)
+            start, end = (round(t / (fps * dt)) for t in (frame, frame + 1))
+            if start >= len(loads):
+                caption = "Acoustic decay"
+            else:
+                left, right = loads[start : max(start + 1, end)].mean(axis=0)
+                action = "Opening fingers" if frame / fps >= release else "Holding sticks"
+                caption = f"{action}    |    Grip load    Left {left:.1f} N    Right {right:.1f} N"
+            h = round(size * 1.9)
+            draw.rectangle((0, image.height - h, image.width, image.height), fill=(22, 24, 25))
+            draw.text((size, image.height - h // 2), caption, anchor="lm", font=font, fill=(248, 247, 243))
+            image.save(path, quality=94)
 
 
 def study_excerpts(events, keyboard):
@@ -222,6 +249,7 @@ def main():
     p.add_argument("--blender", default=os.environ.get("BLENDER", "blender"), help="Blender 4.5 LTS executable")
     p.add_argument("--assets", type=Path, default=Path.home() / ".cache/holiday-concert-render")
     mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--drum-grips", action="store_true", help="Film both hands and their freely moving drumsticks.")
     mode.add_argument("--proof", nargs="+", type=float, metavar="SECOND", help="Render individual shots to proofs/")
     mode.add_argument(
         "--motion-study", action="store_true", help="Film the violin release and cymbal strike at physical scale."
@@ -281,9 +309,14 @@ def main():
             motion_study(take, base, args.fps, Path(scratch), keyboard=args.piano_study)
             return
         prefix = str(Path(scratch) / "frame-")
+        if args.drum_grips:
+            base.extend(["--detail", "drum_grips"])
         subprocess.run([*base, "--output", prefix], check=True)
         report = json.loads((take / "performance.json").read_text())
-        encode_movie(take, prefix, args.fps, report["audio_peak"])
+        if args.drum_grips:
+            caption_grips(take, prefix, args.fps)
+        output = "drum-grips.mp4" if args.drum_grips else "jingle-bells-studio.mp4"
+        encode_movie(take, prefix, args.fps, report["audio_peak"], output)
 
 
 if __name__ == "__main__":

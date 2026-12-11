@@ -21,6 +21,15 @@ STROKES = {
 }
 
 
+def drum_finger_command(time_s, release_s, closed, opened):
+    """Open the actual finger motors over 200 ms for the release control."""
+    if release_s is None or time_s < release_s:
+        return closed
+    fraction = min((time_s - release_s) / 0.20, 1.0)
+    opening = 0.5 - 0.5 * np.cos(np.pi * fraction)
+    return (1 - opening) * closed + opening * opened
+
+
 class StrokeController:
     def __init__(
         self,

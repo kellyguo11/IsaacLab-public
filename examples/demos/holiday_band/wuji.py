@@ -16,6 +16,12 @@ REVISION = "9d718e1f9cec3f2916094d2a53d4abc2240505d9"
 TIP = (-0.00105, 0.0002, 0.029)
 
 
+def grip_gains(servo, stiffness_ratio):
+    """Increase closed-loop stiffness and preserve the manufacturer's torque saturation."""
+    servo.set("kp", str(float(servo.get("kp")) * stiffness_ratio))
+    servo.set("kv", str(float(servo.get("kv")) * np.sqrt(stiffness_ratio)))
+
+
 def motor_names(side):
     """Return the five-by-four native joint ordering, from thumb through little finger."""
     return [f"{side}_finger{i}_joint{j}" for i in range(1, 6) for j in range(1, 5)]
@@ -68,7 +74,25 @@ def finger_posture(role, side):
     index = (0.25, 0.0, 0.36, 0.25)
     others = (0.63, 0.0, 0.83, 0.55)
     if role == "drums":
-        thumb, index, others = (0.8, 0.50, 0.55, 0.45), (0.9, 0.06, 0.96, 0.72), (1.0, 0.0, 1.13, 0.77)
+        # Native motor angles for wrapping each digit around the handle.
+        if side == "left":
+            fingers = (
+                (0.11796, 0.57068, 1.30116, -0.45801),
+                (0.84331, -0.29751, 1.54828, 1.56006),
+                (1.26068, -0.13101, 1.5203, 1.47537),
+                (1.45025, -0.16499, 1.53193, 1.51926),
+                (1.40344, -0.14528, 1.54899, 1.57319),
+            )
+        else:
+            fingers = (
+                (0.27194, 0.45151, 0.82153, -0.07983),
+                (0.95061, 0.13161, 1.54538, 1.52917),
+                (1.21939, 0.01446, 1.51348, 1.44146),
+                (1.41741, -0.02792, 1.51555, 1.47035),
+                (1.43364, -0.04826, 1.54821, 1.57178),
+            )
+        angles = np.ravel(fingers)
+        return dict(zip(motor_names(side), angles, strict=True))
     elif side == "left" and role != "piano":
         thumb, index, others = (0.76, 0.34, 0.30, 0.36), (0.65, 0.04, 0.70, 0.46), (0.55, 0.0, 0.62, 0.48)
     elif side == "right" and role != "piano":
@@ -133,6 +157,8 @@ def assemble(g1, hand, destination, role):
         defaults.append(description.find("default/joint"))
         palm.set("childclass", defaults.get("class"))
         for servo in description.findall("actuator/position"):
+            if role == "drums":
+                grip_gains(servo, 6)
             motors.append(servo)
         settings.update(finger_posture(role, side))
     tree.write(destination)

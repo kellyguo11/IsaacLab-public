@@ -301,6 +301,40 @@ class Stage:
             obj.modifiers.new("Keytop normals", "WEIGHTED_NORMAL")
         return obj
 
+    @staticmethod
+    def player_material(name, leaf, kind, color, scale):
+        """Assign the robot and hand-tool finishes to the recorded collision and visual geometry."""
+        if "tactile_mallet" in name or "mallet_core" in name:
+            mat = "leather"
+        elif "_grip_collar" in name:
+            mat = "rubber"
+        elif "_wooden_" in name:
+            mat = "maple"
+        elif "finger_pick" in name:
+            mat = "brass"
+        elif kind == "CAPSULE":
+            mat = "spruce" if max(scale) > 0.06 else "brass"
+        elif "_finger" in leaf and "_link" in leaf:
+            if leaf.endswith("_link4") and "geom_1_visual" in name:
+                mat = "rubber"
+            elif leaf.endswith("_link2"):
+                mat = "link bearings"
+            else:
+                mat = "machined aluminum"
+        elif leaf.endswith("_palm_link"):
+            mat = "machined aluminum"
+        elif kind in ("MESH", "CONVEX_MESH"):
+            mat = (
+                "visor"
+                if "torso_link" in leaf and color.mean() < 0.24
+                else "ceramic"
+                if color.mean() > 0.38
+                else "polymer"
+            )
+        else:
+            mat = "felt" if color[0] > 2 * color[1] else "brass"
+        return mat
+
     def shape(self, s, data):
         name = s["label"]
         body = s["body"]
@@ -314,31 +348,7 @@ class Stage:
         if body < 0 and ((z < 0 and kind != "MESH") or x < -0.88):
             return
         if parent and "/" in parent and "instrument_case" not in parent:
-            if "tactile_mallet" in name or "mallet_core" in name:
-                mat = "leather"
-            elif "finger_pick" in name:
-                mat = "brass"
-            elif kind == "CAPSULE" and max(s["scale"]) > 0.06:
-                mat = "spruce"
-            elif "_finger" in leaf and "_link" in leaf:
-                if leaf.endswith("_link4") and "geom_1_visual" in name:
-                    mat = "rubber"
-                elif leaf.endswith("_link2"):
-                    mat = "link bearings"
-                else:
-                    mat = "machined aluminum"
-            elif leaf.endswith("_palm_link"):
-                mat = "machined aluminum"
-            elif kind in ("MESH", "CONVEX_MESH"):
-                mat = (
-                    "visor"
-                    if "torso_link" in leaf and color.mean() < 0.24
-                    else "ceramic"
-                    if color.mean() > 0.38
-                    else "polymer"
-                )
-            else:
-                mat = "felt" if color[0] > 2 * color[1] else "brass"
+            mat = self.player_material(name, leaf, kind, color, s["scale"])
         elif "instrument_case" in parent:
             mat = (
                 "maple"
@@ -965,6 +975,9 @@ class Stage:
             return
         if self.args.detail == "keyboard":
             self.aim(self.camera, *KEY_FRONT_VIEW)
+        elif self.args.detail == "drum_grips":
+            y = self.drum_y
+            self.aim(self.camera, (0.98, y + 0.17, 1.54), (0.28, y + 0.08, 0.69), 42, 11)
         else:
             time = max(0.0, self.args.at + (scene.frame_current_final - 1) / (self.args.fps * self.args.slowdown))
             _, rest, _, _, body = self.surfaces[self.args.detail]

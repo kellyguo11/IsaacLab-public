@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-from controller import PedalController, StrokeController
+from controller import PedalController, StrokeController, drum_finger_command
 
 # Unitree G1 arm7 SDK ordering, shared by the physical LowState and LowCmd messages.
 ARM_AXES = ("shoulder_pitch", "shoulder_roll", "shoulder_yaw", "elbow", "wrist_roll", "wrist_pitch", "wrist_yaw")
@@ -52,7 +52,7 @@ class G1ArmPlayer:
         }
         self.last_tick = -1
 
-    def step(self, tick, force_n):
+    def step(self, tick, force_n, *, stick_trim_rad=None):
         """Return {SDK motor index: position in radians} at consecutive control ticks."""
         if tick != self.last_tick + 1:
             raise ValueError(f"Expected control tick {self.last_tick + 1}, received {tick}.")
@@ -62,6 +62,11 @@ class G1ArmPlayer:
         command = np.concatenate(
             [hand.command(tick * self.dt, force, self.dt) for hand, force in zip(self.hands, forces, strict=True)]
         )
+        if stick_trim_rad is not None:
+            trim = np.asarray(stick_trim_rad)
+            if self.role != "drums" or trim.shape != (2, 7) or not np.isfinite(trim).all():
+                raise ValueError("Two seven-axis stick tracking corrections are required for the drummer.")
+            command[:14] += trim.ravel()
         self.last_tick = tick
         return dict(zip(self.slots, command.tolist(), strict=True))
 
@@ -75,16 +80,20 @@ class G1ArmPlayer:
                 low_cmd.motor_cmd[slot].tau = self.holding_effort[slot]
 
 
-def wuji_positions(plan, role, side):
-    """Return the held position command for a Wuji SDK hand in finger-major radians."""
-    if plan.get("hand_model") != "wuji" or role not in ROLES or side not in ("left", "right"):
+def wuji_positions(plan, role, side, time_s=None):
+    """Return native Wuji motor positions, including an optional timed drumstick release."""
+    model = plan.get("drummer_hand_model", plan.get("hand_model")) if role == "drums" else plan.get("hand_model")
+    if model != "wuji" or role not in ROLES or side not in ("left", "right"):
         raise ValueError("Choose a Wuji performance, a concert role and a hand side.")
     setup = {
         label.rsplit("/", 1)[-1]: q
         for label, q in plan["wuji_position_targets_rad"].items()
         if label.startswith(role + "/")
     }
-    return np.asarray([[setup[f"{side}_finger{i}_joint{j}"] for j in range(1, 5)] for i in range(1, 6)])
+    closed = np.asarray([[setup[f"{side}_finger{i}_joint{j}"] for j in range(1, 5)] for i in range(1, 6)])
+    if role == "drums" and time_s is not None and plan.get("stick_release_s") is not None:
+        return drum_finger_command(time_s, plan["stick_release_s"], closed, np.asarray(plan["stick_open_rad"][side]))
+    return closed
 
 
 def verify_take(directory):
@@ -100,6 +109,18 @@ def verify_take(directory):
             positions = data["wuji_measured_rad"]
             if positions.shape[1] != 240 or not np.isfinite(positions).all():
                 raise ValueError("Invalid Wuji encoder recording.")
+        if "stick_finger_command_rad" in data:
+            commands = data["stick_finger_command_rad"]
+            expected_fingers = [
+                np.concatenate(
+                    [
+                        wuji_positions(plan, "drums", side, tick / plan["control_hz"]).ravel()
+                        for side in ("left", "right")
+                    ]
+                )
+                for tick in range(len(commands))
+            ]
+            np.testing.assert_allclose(expected_fingers, commands, rtol=0, atol=2e-6)
         stride = round(1 / (plan["control_hz"] * float(data["dt"])))
         names = list(data["joint_names"])
         columns = [names.index(f"{p.role}/{joint}") for p in players for joint in p.joints]
@@ -110,6 +131,7 @@ def verify_take(directory):
         extended = plan["version"] >= 3
         if extended:
             picks, soles = data["pick_feedback_N"], data["sole_feedback_N"]
+        stick_trims = data.get("stick_arm_trim_rad")
         for tick, recorded in enumerate(expected):
             previous = slice(max(0, (tick - 1) * stride), tick * stride)
             piano = float(forces[previous].max()) if tick else 0.0
@@ -119,7 +141,14 @@ def verify_take(directory):
                 foot = soles[previous].max(axis=0) if tick else np.zeros(3)
                 string = picks[previous].max(axis=0) if tick else np.zeros(4)
                 inputs = ([piano, *foot[:2]], inputs[1], *string)
-            targets = [p.step(tick, f) for p, f in zip(players, inputs, strict=True)]
+            targets = [
+                p.step(
+                    tick,
+                    f,
+                    stick_trim_rad=stick_trims[tick] if p.role == "drums" and stick_trims is not None else None,
+                )
+                for p, f in zip(players, inputs, strict=True)
+            ]
             replay = [cmd[slot] for player, cmd in zip(players, targets, strict=True) for slot in player.slots]
             np.testing.assert_allclose(replay, recorded, atol=2e-6, rtol=0, err_msg=f"Control tick {tick}")
     print(f"Reproduced {len(expected)} control ticks on {len(columns)} G1 motor axes.")
