@@ -84,6 +84,14 @@ def command_players(hands, time_s, forces, poses, target, release_s):
     return trims
 
 
+def validate_recording(steps, arrays):
+    """Save and render only completed, finite solver steps."""
+    if not steps:
+        raise RuntimeError("The simulation stopped before the first physics step.")
+    if not all(np.isfinite(array).all() for array in arrays):
+        raise RuntimeError("Non-finite simulated state or sensor output.")
+
+
 def perform(args):
     directory = args.robot_dir or download_external_git_folder(
         "https://github.com/google-deepmind/mujoco_menagerie.git", "unitree_g1", ref=REVISION
@@ -372,6 +380,7 @@ def perform(args):
         stick_arm_trim = []
         stick_finger_commands = []
         stick_bodies = [h.tool for h in hands[1:3]] + [h.wrist_body for h in hands[1:3]]
+        solver_failure = None
         for step in range(ticks):
             if not sim.is_running():
                 break
@@ -396,6 +405,10 @@ def perform(args):
             pedal_active[step] = modal.pedal_down
             sostenuto_latch[step] = modal.latched
             sim.step(render=False)
+            body_state = backend.state_0.body_q.numpy()
+            if not np.isfinite(body_state).all() or np.min(np.linalg.norm(body_state[:, 3:], axis=1)) < 0.5:
+                solver_failure = f"Newton returned an invalid body pose at {(step + 1) / HZ:.4f} s."
+                break
             skin.update(backend.state_0)
             touch[step] = skin.deformation.numpy()[0]
             status[step] = skin.status.numpy()[0]
@@ -433,7 +446,6 @@ def perform(args):
             support_load[step] = np.abs(support.force_matrix.numpy()[support_rows, 0, 2].sum(axis=1))
             matrix = impacts.force_matrix.numpy()
             xyz = impacts.position_matrix.numpy()
-            body_state = backend.state_0.body_q.numpy()
             held = body_state[held_bodies]
             case_rotation = Rotation.from_quat(held[:, 3:])
             normals[string_start:] = np.repeat(case_rotation.apply([0, 0, 1]), 4, axis=0)
@@ -487,6 +499,25 @@ def perform(args):
                     witnesses_in_shot,
                 )
             measured.append(state[joint_ids])
+        n = len(commands)
+        pose_count = math.ceil(n / (HZ // 30))
+        control_count = math.ceil(n / (HZ // CONTROL_HZ))
+        validate_recording(
+            n,
+            (
+                forces[:n],
+                positions[:n],
+                touch[:n],
+                normal_force[:n],
+                support_load[:n],
+                action_state,
+                measured,
+                shaft_loads[:n],
+                stick_poses[:pose_count],
+                stick_finger_commands[:control_count],
+                *(bank.force[:n] for bank in [*witnesses.values(), picks, soles]),
+            ),
+        )
         if camera_poses:
             from waves import SURFACE_HZ
 
@@ -499,36 +530,19 @@ def perform(args):
             )
             np.savez_compressed(
                 args.output / "body-poses.npz",
-                world_xyzw=camera_poses,
+                world_xyzw=camera_poses[:pose_count],
                 fps=30,
                 piano_bodies=piano_bodies,
                 piano_world_xyzw=piano_poses,
                 piano_fps=HZ,
             )
-        n = len(commands)
-        if n == 0:
-            raise RuntimeError("The simulation stopped before the first physics step.")
         forces, positions, touch, status = forces[:n], positions[:n], touch[:n], status[:n]
-        if not all(
-            np.isfinite(a).all()
-            for a in (
-                forces,
-                positions,
-                touch,
-                normal_force,
-                support_load[:n],
-                action_state,
-                measured,
-                *(bank.force[:n] for bank in [*witnesses.values(), picks, soles]),
-            )
-        ):
-            raise RuntimeError("Non-finite simulated state or sensor output.")
         np.savez_compressed(
             args.output / "telemetry.npz",
             dt=1 / HZ,
             wuji_joints=finger_names,
             wuji_target_rad=held_position_targets,
-            wuji_measured_rad=finger_positions,
+            wuji_measured_rad=finger_positions[:control_count],
             wuji_rate_hz=CONTROL_HZ,
             **{k: v for name, bank in witnesses.items() for k, v in bank.telemetry(name, n).items()},
             **picks.telemetry("pick", n),
@@ -539,7 +553,7 @@ def perform(args):
             heel_rail_normal_N=heel_load[:n],
             key_damper_lift=key_open[:n],
             sostenuto_latched=sostenuto_latch[:n],
-            quartet_source_xyz_m=source_track,
+            quartet_source_xyz_m=source_track[:pose_count],
             quartet_source_hz=30,
             force_N=forces,
             modal_excitation_N=transmitted[:n],
@@ -551,10 +565,10 @@ def perform(args):
             instrument_joints=[backend.model.joint_label[j] for j in instrument_joints],
             contact_xyz_m=positions,
             deformation_m=touch,
-            stick_arm_trim_rad=stick_arm_trim,
-            stick_finger_command_rad=stick_finger_commands,
+            stick_arm_trim_rad=stick_arm_trim[:control_count],
+            stick_finger_command_rad=stick_finger_commands[:control_count],
             stick_hand_contact_N=shaft_loads[:n],
-            stick_and_wrist_xyzw=stick_poses,
+            stick_and_wrist_xyzw=stick_poses[:pose_count],
             stick_grip_local_m=[h.grip for h in hands[1:3]],
             stick_pose_hz=30,
             stick_release_s=np.nan if args.release_sticks_at is None else args.release_sticks_at,
@@ -630,7 +644,9 @@ def perform(args):
             parts,
             dampers[:n],
             surface_velocity[:n],
-            moving_sources={v.name: np.asarray(source_track)[:, i // 4] for i, v in enumerate(voices[string_start:])},
+            moving_sources={
+                v.name: np.asarray(source_track[:pose_count])[:, i // 4] for i, v in enumerate(voices[string_start:])
+            },
         )
         resolved = int(SensorTactile.Status.HIT)
         describe_touch(
@@ -697,6 +713,7 @@ def perform(args):
             mallet_depth_limited_samples=(drum_status[:n] & int(SensorTactile.Status.DEPTH_LIMIT) != 0)
             .sum(axis=(0, 2))
             .tolist(),
+            solver_failure=solver_failure,
             completed_score=n >= math.ceil(duration * HZ),
             duration_s=n / HZ,
             peak_surface_to_modes_mm=(max_modal_error * 1000).tolist(),
@@ -712,6 +729,8 @@ def perform(args):
         )
         (args.output / "performance.json").write_text(json.dumps(report, indent=2) + "\n")
         print(json.dumps({k: v for k, v in report.items() if k != "attacks"}, indent=2), flush=True)
+        if solver_failure:
+            raise RuntimeError(f"{solver_failure} Saved the preceding {n / HZ:.4f} s in {args.output}.")
 
 
 if __name__ == "__main__":
