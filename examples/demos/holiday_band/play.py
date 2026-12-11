@@ -776,7 +776,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--drum-part",
         choices=("backbeat", "fills"),
-        default="backbeat",
+        default="fills",
         help="Play hi-hat, snare and kick, or move across the kit for tom and ride fills.",
     )
     parser.add_argument("--release-sticks-at", type=float, help="Open both drum hands at this simulation time (s).")

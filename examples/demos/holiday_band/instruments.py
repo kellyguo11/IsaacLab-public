@@ -417,7 +417,7 @@ def add_drum(builder, name, center, radius, tip, family="drum", *, bass_mount=No
             foot = (x + 0.15 * np.cos(angle), y + 0.15 * np.sin(angle))
             beam(builder, (x, y, 0.17), (*foot, 0.010), 0.006, metal)
             stand_foot(builder, *foot)
-        target = (x + 0.052, y + 0.009, z) if family == "hat" else (x - 0.107, y + 0.030, z)
+        target = (x + 0.052, y + 0.009, z) if family == "hat" else (x - 0.107, y + 0.095, z)
         return Voice(name, target, (x, y, z), head, tip, radius, modes, family)
     shell_depth = {"snare": 0.103, "rack_tom": 0.137, "floor_tom": 0.258}[name]
     from lutherie import turned
@@ -499,7 +499,7 @@ def add_drum(builder, name, center, radius, tip, family="drum", *, bass_mount=No
             stand_foot(builder, *foot)
         if name == "snare":
             beam(builder, (x, y, 0.048), (x, y, z - shell_depth - 0.072), 0.009, metal)
-    dx, dy = {"snare": (-0.020, -0.112), "rack_tom": (0, 0), "floor_tom": (-0.015, 0.143)}[name]
+    dx, dy = {"snare": (-0.020, -0.112), "rack_tom": (0, 0), "floor_tom": (-0.090, 0.110)}[name]
     return Voice(name, (x + dx, y + dy, z), (x, y, z), head, tip, radius, modes, family)
 
 
