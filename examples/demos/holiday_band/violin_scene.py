@@ -41,6 +41,13 @@ def world(xyz):
     return ORIGIN + AXES @ xyz
 
 
+def dress_fingerboard(vertices):
+    """Raise the ebony board to the measured 0.65 mm first-position action."""
+    y = vertices[:, 1]
+    correction = 0.00535 + 0.0034 * (y / 0.012) ** 2 + (Y**2 - y**2) / (2 * CROWN)
+    vertices[:, 2] += correction * np.clip((-0.02 * LENGTH - vertices[:, 0]) / (0.45 * LENGTH), 0, 1)
+
+
 def visual_violin(root):
     """Reuse the concert luthier's carved shell, scroll, bridge and fingerboard."""
     b = newton.ModelBuilder()
@@ -78,10 +85,7 @@ def visual_violin(root):
             name = f"luthier_{i}"
             vertices = np.array(mesh.vertices, copy=True)
             if label.endswith("_fingerboard"):
-                # Dress the existing ebony board to this violin's 0.65 mm first-position action.
-                y = vertices[:, 1]
-                correction = 0.00535 + 0.0034 * (y / 0.012) ** 2 + (Y**2 - y**2) / (2 * CROWN)
-                vertices[:, 2] += correction * np.clip((-0.02 * LENGTH - vertices[:, 0]) / (0.45 * LENGTH), 0, 1)
+                dress_fingerboard(vertices)
             ET.SubElement(
                 root.find("asset"),
                 "mesh",

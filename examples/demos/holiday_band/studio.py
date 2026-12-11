@@ -347,7 +347,11 @@ class Stage:
             return
         if body < 0 and ((z < 0 and kind != "MESH") or x < -0.88):
             return
-        if parent and "/" in parent and "instrument_case" not in parent:
+        if leaf == "free_bow":
+            mat = "ivory" if color.min() > 0.55 else "ebony" if color.max() < 0.16 else "maple"
+        elif name.endswith("_bowed_D"):
+            mat = "steel"
+        elif parent and "/" in parent and "instrument_case" not in parent:
             mat = self.player_material(name, leaf, kind, color, s["scale"])
         elif "instrument_case" in parent:
             mat = (
@@ -969,6 +973,24 @@ class Stage:
         if free_sticks:
             # Let the first snare-to-ride transfer play through before cutting to the quartet.
             shots.append((6.78, *self.drum_grip_view()))
+            shots.sort(key=lambda shot: shot[0])
+        if "violin_1/free_bow" in self.layout["bodies"]:
+
+            def violin_view(desk, eye, target, lens):
+                body = self.layout["bodies"].index(desk + "/free_bow")
+                station = self.poses[0, body, 1]
+                return (eye[0], station + eye[1], eye[2]), (target[0], station + target[1], target[2]), lens
+
+            shots.extend(
+                [
+                    (1.55, *violin_view("violin_1", (2.25, 0.30, 1.48), (0.11, 0.45, 1.21), 34)),
+                    (4.0, *violin_view("violin_2", (0.84, -0.47, 1.48), (0.15, 0.07, 1.15), 46)),
+                    (11.18, *violin_view("violin_1", (0.87, -0.24, 1.45), (0.14, 0.12, 1.15), 43)),
+                    (21.9, *violin_view("violin_2", (1.65, -0.45, 1.37), (0.14, -0.27, 1.11), 37)),
+                    (30.27, *violin_view("violin_1", (2.05, 0.20, 1.43), (0.14, 0.46, 1.18), 34)),
+                    (32.87, (5.40, -0.38, 2.14), (0.35, -0.22, 0.64), 29),
+                ]
+            )
             shots.sort(key=lambda shot: shot[0])
         for i, (at, *view) in enumerate(shots):
             cam = (

@@ -1,8 +1,29 @@
 # Jingle Bells for grand piano, drum kit and string quartet
 
-Six fixture-mounted Unitree G1 humanoids fitted with first-generation Wuji hands play the sixteen-bar Christmas refrain in C major at 112 BPM. The piano carries the melody. The drummer moves between the hi-hat, snare, toms and ride while keeping time with the kick pedal. Two violins, a viola and a cello play open-string pizzicato. The bass shares the kick downbeat, the upper strings answer the piano on beat three, and all six players resolve together on the last downbeat. All six play in the same Newton scene. The original two-player performance is preserved on `demo/newton-holiday-band` at `5885f73a02`.
+Six fixture-mounted Unitree G1 humanoids fitted with first-generation Wuji hands play the sixteen-bar Christmas refrain in C major at 112 BPM. The piano carries the melody. The drummer moves between the hi-hat, snare, toms and ride while keeping time with the kick pedal. Two violins, a viola and a cello complete the quartet. The bass shares the kick downbeat, the upper strings answer the piano, and all six players resolve together on the last downbeat. The original full-kit take simulates all six in one Newton scene with the quartet playing pizzicato. The original two-player performance is preserved on `demo/newton-holiday-band` at `5885f73a02`.
 
-[Watch the full six-player concert](media/jingle-bells-full-kit.mp4).
+[Watch the full concert with two bowed violins and hand-held drumsticks](media/jingle-bells-bowed-concert.mp4) or [watch the earlier all-pizzicato quartet arrangement](media/jingle-bells-full-kit.mp4).
+
+## Bowed concert film
+
+Both violins play all sixteen bars alongside grand piano, full kit, plucked viola and plucked cello. The two-violin camera starts at 1.55 s, the bow-hand close-up at 4.00 s and the drumstick close-up at 6.78 s. The 38.5-second film includes the acoustic decay.
+
+This is a multitrack Newton recording. The piano, drummer, violist and cellist come from the full-kit concert take. Each violin was simulated continuously in its own Newton MJWarp run at 600 Hz on the same score clock. Blender places the measured robot, bow and string poses at their respective seats. Interaction forces between desks are outside this recording. Each violin is supported at the shoulder fixture. Pickup from a stand and hardware transfer remain untested.
+
+- Each five-finger Wuji hand grips a free 60 g bow with two flanges bordering its winding. Both hands registered contact on all 21,891 steps. The largest frog displacement relative to the hand was 11.6 mm and 12.1 mm for violins I and II. Opening the first violinist’s hand at 35.0 s released the bow. Its measured hand load reached zero and the frog ended 1.74 m from the registered grip.
+- The two right arms alternate draw direction. Their left index fingers lift for open D4 and shorten the vibrating string for E4, F4 or G4. The score supplies motor targets. The sensed stop, measured hair speed and contact load drive the 48 kHz string solver. The soundtrack contains all 32 scored violin entries, with a maximum absolute median pitch error of 3.8 cents. Some return strokes speak late. Hair contact occupied 61–100% of the evaluated central portion of individual strokes.
+- The stereo microphones receive the bowed violins’ recorded bridge forces through the same radiation model for both violins and the same direct and reflected paths as the rest of the band. Each dry source uses the same fixed recorder gain. The film replaces the old violin stems and retains the original drumstick contacts, all 79 percussion attacks and the lower strings’ additional unscored plucks. The raw violin recordings include both tactile strips, bow contact loads and 49 measured string positions per frame.
+- The first violin’s recorded E4 is darker than the solo-violin reference. Over a 380 ms sustained window the simulated microphone signal had a 513 Hz spectral centroid, compared with 789 Hz for the reference. The generated film uses the simulated instrument audio throughout. [VSCO reference recording](https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin)
+
+To reproduce the film, record the accompaniment and both violin parts, then assemble and photograph them. The assembly writes the pitch and contact measurements for each bowed note to `performance.json`.
+
+```bash
+uv run --extra video python examples/demos/holiday_band/play.py --viz none --capture-stage --drum-part fills --output logs/kit
+uv run --extra video python examples/demos/holiday_band/concert_bows.py violin_1 --output logs/bows
+uv run --extra video python examples/demos/holiday_band/concert_bows.py violin_2 --output logs/bows
+uv run --extra video python examples/demos/holiday_band/bowed_film.py logs/kit logs/bows logs/bowed-stage
+uv run --extra video python examples/demos/holiday_band/photograph.py logs/bowed-stage --engine eevee --width 960 --fps 20 --samples 16
+```
 
 ## Fingering and bowing study
 

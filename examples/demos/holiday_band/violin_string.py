@@ -104,7 +104,7 @@ class ViolinString:
         )
 
 
-def radiate(bridge):
+def radiate(bridge, *, chamber_body=False):
     """A reduced violin body with air, body and broad bridge-hill resonances."""
     from scipy.signal import iirpeak
 
@@ -119,4 +119,15 @@ def radiate(bridge):
     ):
         b, a = iirpeak(frequency, quality, fs=RATE)
         signal += gain * lfilter(b, a, bridge)
-    return sosfilt(butter(2, [90, 1420], fs=RATE, btype="bandpass", output="sos"), signal)
+    signal = sosfilt(butter(2, [90, 1420], fs=RATE, btype="bandpass", output="sos"), signal)
+    if chamber_body:
+        # Low body modes also radiate the bridge displacement. Keep their phase relative
+        # to the bridge-hill component and the same transfer function for every note.
+        from scipy.signal import bilinear
+
+        signal *= 1.3
+        for frequency, quality, coupling in ((295, 5, 0.45), (354, 4, 1.0), (425, 4.2, 0.65), (505, 4.5, 0.15)):
+            omega = 2 * np.pi * frequency
+            b, a = bilinear([2.2 * coupling * omega**2], [1, omega / quality, omega**2], fs=RATE)
+            signal += lfilter(b, a, bridge)
+    return signal

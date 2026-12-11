@@ -231,7 +231,7 @@ def measure(player):
     return left, left_force, right, force, travel, adjacent_gap, bow_skew
 
 
-def simulate(sim, xml, player, paths, out, name, device, release_at=None):
+def simulate(sim, xml, player, paths, out, name, device, release_at=None, *, concert=None):
     dt = 1 / HZ
     builder = sim.backend_manager.builder
     builder.add_mjcf(str(xml), parse_sites=False, enable_self_collisions=True)
@@ -297,13 +297,21 @@ def simulate(sim, xml, player, paths, out, name, device, release_at=None):
     previous_travel = None
     last_height = None
     seated = False
-    for step in range(round(DURATION * HZ)):
+    duration = DURATION if concert is None else concert.duration
+    for step in range(round(duration * HZ)):
         t = step * dt
+        if concert is None:
+            stop_load = np.interp(t, [1.02, 1.17, 2.07, 2.22], [0, 1.65, 1.65, 0], left=0, right=0)
+            bow_load = 0.22 if 0.34 < t < 2.95 else 0.0
+        else:
+            stop_load, bow_load = concert.loads(t)
         q = initial.copy()
         q[source] = backend.state_0.joint_q.numpy()[addresses]
         if player.bowed:
             pose = backend.state_0.body_q.numpy()[bow_body]
             q[mj_start : mj_start + 7] = pose[[0, 1, 2, 6, 3, 4, 5]]
+        if not np.isfinite(q).all():
+            raise RuntimeError(f"Newton returned an invalid joint pose at {t:.3f} s.")
         player.fk(q)
         left, lf, right, rf, travel, adjacent_gap, bow_skew = measure(player)
         if player.bowed:
@@ -356,13 +364,12 @@ def simulate(sim, xml, player, paths, out, name, device, release_at=None):
                 bias += jac.T @ (AXES @ f)
             # A force feedforward seats the string under the compliant finger servos.
             if side == "left":
-                desired = np.interp(t, [1.02, 1.17, 2.07, 2.22], [0, 1.65, 1.65, 0], left=0, right=0)
-                bias -= jac.T @ (AXES[:, 2] * desired)
+                bias -= jac.T @ (AXES[:, 2] * stop_load)
             if side == "right" and player.bowed:
                 # Admittance on the arm: advance the wrist when measured bow pressure falls.
                 # The command goes to the seven G1 motors. The hair and frog remain passive.
-                drawing = 0.34 < t < 2.95 and (release_at is None or t < release_at)
-                rate = np.clip(0.04 * (0.22 - rf), -0.012, 0.012) if drawing else -0.04
+                drawing = bow_load > 0 and (release_at is None or t < release_at)
+                rate = np.clip(0.04 * (bow_load - rf), -0.012, 0.012) if drawing else -0.04
                 draw_depth = np.clip(draw_depth + dt * rate, 0.0, 0.008)
                 arm_jac = jac[:, arm_dof]
                 direction = np.linalg.solve(arm_jac @ arm_jac.T + 0.0001 * np.eye(3), AXES @ NORMAL)
@@ -392,7 +399,7 @@ def simulate(sim, xml, player, paths, out, name, device, release_at=None):
                 backend.state_0, backend.contacts, observables=sim.backend_manager.get_solver_observables()
             )
             grip_load.append(np.linalg.norm(grip_sensor.force_matrix.numpy(), axis=-1).sum())
-    signal = radiate(np.array(samples))
+    signal = radiate(np.array(samples), chamber_body=concert is not None)
     np.savez_compressed(
         out / (name + ".npz"),
         q=poses,

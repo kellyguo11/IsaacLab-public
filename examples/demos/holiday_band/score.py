@@ -9,6 +9,7 @@ from dataclasses import dataclass, replace
 
 SNARE, RACK_TOM, FLOOR_TOM, HI_HAT, RIDE, KICK = range(88, 94)
 FIRST_STRING = KICK + 1
+CHORDS = ("C", "C", "C", "C", "F", "C", "G", "G", "C", "C", "C", "C", "F", "C", "G", "C")
 
 
 @dataclass(frozen=True)
@@ -73,10 +74,9 @@ def arrangement(bpm: float, *, drum_part: str = "fills") -> tuple[list[list[Stro
     # One harmonic rhythm for all four string desks. The upper strings answer
     # sustained melody notes. Bass and kick establish the same bar line.
     voicing = {"C": (3, 0, 0, 0), "F": (2, 2, 0, 0), "G": (1, 0, 1, 1)}
-    chords = ("C", "C", "C", "C", "F", "C", "G", "G", "C", "C", "C", "C", "F", "C", "G", "C")
     strings = [[] for _ in range(4)]
     left, right, kick = [], [], []
-    for bar, chord in enumerate(chords):
+    for bar, chord in enumerate(CHORDS):
         first = 4 * bar
         last = bar == 15
         kick.append(hit(first, KICK))
