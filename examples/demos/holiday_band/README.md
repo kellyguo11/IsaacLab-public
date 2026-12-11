@@ -37,7 +37,7 @@ At 200 Hz the drummer uses the measured position of each striking head relative 
 
 Use `--drum-part fills` for the original tom and ride changes or `--drum-part backbeat` to keep the hands over the hi-hat and snare. Both parts retain the same written onsets and accents and use the same physical stick models.
 
-To compare a held take with a deliberate release, run the same arrangement twice. The release command opens the fingers over 200 ms and lifts the hands clear of the kit. The review reports wrist-relative handle travel, hand contact forces and the number of scored strikes that actually sounded.
+To compare a held take with a deliberate release, run the same arrangement twice. The release command opens the fingers over 200 ms and retracts the wrists laterally to clear the falling handles. The review reports wrist-relative handle travel, hand contact forces and the number of scored strikes that actually sounded.
 
 ```bash
 uv run --extra video python examples/demos/holiday_band/play.py --viz none --capture-stage --seconds 3.25 --output logs/sticks-held
@@ -47,7 +47,7 @@ uv run python examples/demos/holiday_band/review_sticks.py logs/sticks-release
 uv run --extra video python examples/demos/holiday_band/photograph.py logs/sticks-held --drum-grips
 ```
 
-The [playing close-up](media/drumstick-grasp.mp4) and [release close-up](media/drumstick-release.mp4) show the simulated grip load of each hand. In the 3.25 s full-stage take at `b1560b5c4e`, both hands remained in contact with their sticks throughout. The left stick sounded all three scheduled hi-hat strikes and the right sounded both scheduled snare strikes. Median hand loads were 14.2 N and 16.6 N. The grip centers moved up to 12.3 mm and 7.5 mm relative to the wrists. In a separate 1.45 s take with the same starting pose and a release at 0.32 s, both hand loads ended at zero. After contact with the kit the left stick rebounded unusually high. A full-speed cross-kit transfer can still dislodge a stick.
+The [playing close-up](media/drumstick-grasp.mp4) and [release close-up](media/drumstick-release.mp4) show the simulated grip load of each hand. In the 3.25 s full-stage take at `b1560b5c4e`, both hands remained in contact with their sticks throughout. The left stick sounded all three scheduled hi-hat strikes and the right sounded both scheduled snare strikes. Median hand loads were 14.2 N and 16.6 N. The grip centers moved up to 12.3 mm and 7.5 mm relative to the wrists. In the updated release clip, the fingers start to open at 0.32 s. Both hand loads end at zero. At the final recorded camera frame the grip centers are 131 mm and 252 mm from their original positions in the left and right hands. The left stick rebounds after contacting the kit.
 
 ## Concert film
 

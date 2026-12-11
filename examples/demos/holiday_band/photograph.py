@@ -103,7 +103,7 @@ def caption_grips(take, prefix, fps):
                 caption = "Acoustic decay"
             else:
                 left, right = loads[start : max(start + 1, end)].mean(axis=0)
-                action = "Opening fingers" if frame / fps >= release else "Holding sticks"
+                action = "Release commanded" if frame / fps >= release else "Holding sticks"
                 caption = f"{action}    |    Grip load    Left {left:.1f} N    Right {right:.1f} N"
             h = round(size * 1.9)
             draw.rectangle((0, image.height - h, image.width, image.height), fill=(22, 24, 25))

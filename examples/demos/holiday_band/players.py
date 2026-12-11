@@ -422,14 +422,25 @@ class Hand:
         """Pause the stroke while opening, then lift the empty hand clear of the kit."""
         if self.withdrawal is None:
             start = np.clip(command + self.aim_correction, *self.limits)
-            self.data.qpos[self.qidx] = start
-            mujoco.mj_kinematics(self.model, self.data)
-            frame = self.data.xmat[self.body].reshape(3, 3)
-            goal = self.data.xpos[self.body] + frame @ self.offset + [-0.025, 0.0, 0.075]
-            end = self.inverse(goal, start)
+            # Retract the grip itself away from the falling shaft. Limit wrist rotation
+            # and follow nearby arm configurations while the fingers extend.
+            end = start.copy()
+            side = 1 if self.side == "left" else -1
+            travel = np.array([-0.045, side * 0.070, 0.025])
+            for _ in range(8):
+                self.data.qpos[self.qidx] = end
+                mujoco.mj_kinematics(self.model, self.data)
+                mujoco.mj_comPos(self.model, self.data)
+                frame = self.data.xmat[self.body].reshape(3, 3)
+                point = self.data.xpos[self.body] + frame @ self.grip
+                linear, angular = np.zeros((2, 3, self.model.nv))
+                mujoco.mj_jac(self.model, self.data, linear, angular, point, self.body)
+                jac = np.vstack((linear[:, self.dofidx], 0.06 * angular[:, self.dofidx], 0.03 * np.eye(7)))
+                delta = np.linalg.lstsq(jac, np.r_[travel / 8, np.zeros(10)], rcond=None)[0]
+                end = np.clip(end + np.clip(delta, -0.09, 0.09), *self.limits)
             self.withdrawal = start, end
         start, end = self.withdrawal
-        phase = np.clip((elapsed - 0.20) / 0.35, 0, 1)
+        phase = np.clip((elapsed - 0.16) / 0.26, 0, 1)
         return start + (end - start) * (0.5 - 0.5 * np.cos(np.pi * phase))
 
     def aim_stick(self, command, wrist_pose, stick_pose, dt):
