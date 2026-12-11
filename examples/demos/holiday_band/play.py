@@ -84,6 +84,13 @@ def command_players(hands, time_s, forces, poses, target, release_s):
     return trims
 
 
+def mallet_feedback(pressure, reactions, drum_part):
+    """Bound oblique-stroke pressure estimates by the felt reaction and include the core load."""
+    if drum_part == "fills":
+        return np.minimum(pressure, reactions[:, 0]) + reactions[:, 1]
+    return pressure
+
+
 def validate_recording(steps, arrays):
     """Save and render only completed, finite solver steps."""
     if not steps:
@@ -235,6 +242,16 @@ def perform(args):
                 for row, voice in zip(core_rows, (voices[i] for i in core_voices), strict=True)
             ]
         )
+        drum_rows = rows[SNARE:KICK]
+        drum_cols = np.array(
+            [
+                [
+                    [impacts.counterpart_indices[row].index(shape) for shape in (hand.tip, hand.core)]
+                    for hand in hands[1:3]
+                ]
+                for row in drum_rows
+            ]
+        )
         target = backend.control.joint_target_q.numpy()
         ticks = math.ceil(min(duration, args.seconds or duration) * HZ)
         heel_sensor = SensorContact(
@@ -258,6 +275,8 @@ def perform(args):
         drum_touch = np.zeros((ticks, 2, 25), np.float32)
         drum_status = np.zeros((ticks, 2, 25), np.int32)
         drum_force = np.zeros((ticks, 2))
+        drum_pressure = np.zeros((ticks, 2))
+        head_load = np.zeros((ticks, 2, 2))
         hand_shapes = [
             [
                 j
@@ -423,7 +442,7 @@ def perform(args):
             drum_touch[step] = drum_skin.deformation.numpy()
             drum_status[step] = drum_skin.status.numpy()
             mask = (drum_status[step] & int(SensorTactile.Status.HIT | SensorTactile.Status.DEPTH_LIMIT)) != 0
-            drum_force[step] = MALLET_KH * 0.0034**2 * (drum_touch[step] * mask).sum(axis=1)
+            drum_pressure[step] = MALLET_KH * 0.0034**2 * (drum_touch[step] * mask).sum(axis=1)
             beater_skin.update(backend.state_0)
             kick_touch[step] = beater_skin.deformation.numpy()[0]
             kick_status[step] = beater_skin.status.numpy()[0]
@@ -433,10 +452,6 @@ def perform(args):
                 bank.read(backend.state_0, step)
             pick_force = picks.read(backend.state_0, step)
             toe_force = soles.read(backend.state_0, step)
-            interval_peak = np.maximum(
-                interval_peak, [index_force, *drum_force[step], kick_force[step], *pick_force, *toe_force[:2]]
-            )
-            last_force = interval_peak.copy()
             digit.update(backend.state_0, backend.contacts, observables=mgr.get_solver_observables())
             normal_force[step] = digit.force_matrix.numpy()[0, :, 2].sum()
             impacts.update(backend.state_0, backend.contacts, observables=mgr.get_solver_observables())
@@ -445,6 +460,12 @@ def perform(args):
             support.update(backend.state_0, backend.contacts, observables=mgr.get_solver_observables())
             support_load[step] = np.abs(support.force_matrix.numpy()[support_rows, 0, 2].sum(axis=1))
             matrix = impacts.force_matrix.numpy()
+            head_load[step] = np.linalg.norm(matrix[drum_rows[:, None, None], drum_cols].sum(axis=0), axis=-1)
+            drum_force[step] = mallet_feedback(drum_pressure[step], head_load[step], args.drum_part)
+            interval_peak = np.maximum(
+                interval_peak, [index_force, *drum_force[step], kick_force[step], *pick_force, *toe_force[:2]]
+            )
+            last_force = interval_peak.copy()
             xyz = impacts.position_matrix.numpy()
             held = body_state[held_bodies]
             case_rotation = Rotation.from_quat(held[:, 3:])
@@ -575,6 +596,8 @@ def perform(args):
             mallet_deformation_m=drum_touch[:n],
             mallet_taxel_status=drum_status[:n],
             mallet_feedback_N=drum_force[:n],
+            mallet_pressure_integral_N=drum_pressure[:n],
+            mallet_felt_and_core_contact_N=head_load[:n],
             beater_feedback_N=kick_force[:n],
             beater_deformation_m=kick_touch[:n],
             beater_taxel_status=kick_status[:n],
@@ -710,7 +733,8 @@ def perform(args):
         report.update(
             beater_depth_limited_samples=int(np.count_nonzero(kick_status[:n] & int(SensorTactile.Status.DEPTH_LIMIT))),
             peak_beater_tactile_N=float(kick_force[:n].max()),
-            peak_mallet_tactile_N=drum_force[:n].max(axis=0).tolist(),
+            peak_mallet_tactile_N=drum_pressure[:n].max(axis=0).tolist(),
+            peak_mallet_feedback_N=drum_force[:n].max(axis=0).tolist(),
             mallet_depth_limited_samples=(drum_status[:n] & int(SensorTactile.Status.DEPTH_LIMIT) != 0)
             .sum(axis=(0, 2))
             .tolist(),
@@ -752,7 +776,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--drum-part",
         choices=("backbeat", "fills"),
-        default="fills",
+        default="backbeat",
         help="Play hi-hat, snare and kick, or move across the kit for tom and ride fills.",
     )
     parser.add_argument("--release-sticks-at", type=float, help="Open both drum hands at this simulation time (s).")

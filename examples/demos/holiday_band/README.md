@@ -35,7 +35,7 @@ Each 37 cm stick has six free degrees of freedom. Newton integrates the tapered 
 
 At 200 Hz the drummer uses the measured position of each striking head relative to its wrist to correct the arm trajectory. The controller sends motor targets to the robot. The head and playing surface transmit the strike through Newton contact. For tom and ride transfers, the planner follows nearby arm configurations through a sequence of Cartesian points. This limits shoulder and wrist reversals while the stick is free in the fingers. The recording includes both stick and wrist poses at 30 Hz, the load between each stick and its own hand at 1,200 Hz, finger encoders and the 25 head taxels. The positions used for stick tracking come from the simulator. A hardware implementation would need a calibrated tool tracker.
 
-Use `--drum-part fills` for the original tom and ride changes or `--drum-part backbeat` to keep the hands over the hi-hat and snare. Both parts retain the same written onsets and accents and use the same physical stick models.
+The default `--drum-part backbeat` keeps the hands over the hi-hat and snare. Choose `--drum-part fills` for the original tom and ride changes. Both parts retain the same written onsets and accents and use the same physical stick models. The full-kit arms rotate the mallets across the head sensors’ field of view. Their stroke controller limits the pressure estimate to the measured felt reaction and adds the independently measured core load. The take records the raw pressure estimate, both contact loads and the command feedback separately.
 
 To compare a held take with a deliberate release, run the same arrangement twice. The release command opens the fingers over 200 ms and retracts the wrists laterally to clear the falling handles. The review reports wrist-relative handle travel, hand contact forces and the number of scored strikes that actually sounded.
 
@@ -48,6 +48,8 @@ uv run --extra video python examples/demos/holiday_band/photograph.py logs/stick
 ```
 
 The [playing close-up](media/drumstick-grasp.mp4) and [release close-up](media/drumstick-release.mp4) show the simulated grip load of each hand. In the 3.25 s full-stage take at `b1560b5c4e`, both hands remained in contact with their sticks throughout. The left stick sounded all three scheduled hi-hat strikes and the right sounded both scheduled snare strikes. Median hand loads were 14.2 N and 16.6 N. The grip centers moved up to 12.3 mm and 7.5 mm relative to the wrists. In the updated release clip, the fingers start to open at 0.32 s. Both hand loads end at zero. At the final recorded camera frame the grip centers are 131 mm and 252 mm from their original positions in the left and right hands. The left stick rebounds after contacting the kit.
+
+The six-player backbeat take ran for 36.486 s. Both hands had measured stick contact at every 1,200 Hz step. Maximum wrist-relative grip travel was 11.9 mm on the left and 16.1 mm on the right. All 26 hi-hat, 37 snare and 16 kick attacks matched the score, as did all 51 piano and 67 quartet attacks. The detector also counted 26 unscored string attacks. Recheck a take with `review_sticks.py` and the individual attacks in its `performance.json`.
 
 ## Concert film
 
