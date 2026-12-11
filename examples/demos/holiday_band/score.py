@@ -78,14 +78,19 @@ def arrangement(bpm: float) -> tuple[list[list[Stroke]], float]:
         first = 4 * bar
         last = bar == 15
         kick.append(hit(first, KICK))
-        for beat_in_bar in (0,) if last else (0, 2):
-            right.append(hit(first + beat_in_bar, RIDE if bar in (3, 7, 11, 14, 15) else HI_HAT, 0.76))
-        if not last:
-            for beat_in_bar in (1, 3):
-                drum = RACK_TOM if bar in (3, 11) and beat_in_bar == 3 else SNARE
-                left.append(hit(first + beat_in_bar, drum, 0.78))
-            if bar in (7, 14):
-                right.append(hit(first + 3, FLOOR_TOM, 0.70))
+        for beat_in_bar in range(1 if last else 4):
+            at = first + beat_in_bar
+            if beat_in_bar % 2 == 0:
+                if bar in (3, 7, 11, 14, 15):
+                    right.append(hit(at, RIDE, 0.76))
+                else:
+                    left.append(hit(at, HI_HAT, 0.76))
+            elif beat_in_bar == 3 and bar in (3, 7, 11, 14):
+                left.append(hit(at, RACK_TOM, 0.78))
+                if bar in (7, 14):
+                    right.append(hit(at, FLOOR_TOM, 0.70))
+            else:
+                right.append(hit(at, SNARE, 0.78))
         # Give the melody space in the first phrase, then let the whole quartet
         # accent beat three together. Everyone resolves on the last downbeat.
         entries = (

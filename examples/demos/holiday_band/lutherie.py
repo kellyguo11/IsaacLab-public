@@ -70,6 +70,15 @@ def turned(builder, profile, color, label, body=-1, transform=None):
 
 
 def grand_case(builder, mid):
+    # With the brakes on, the wheels and cabinet share one free rigid body.
+    # The nominal cabinet mass and principal inertias exclude the stage-mounted action.
+    case = builder.add_body(
+        com=wp.vec3(1.03, mid + 0.12, 0.72),
+        inertia=wp.mat33(43.0, 0, 0, 0, 95.0, 0, 0, 0, 121.0),
+        mass=300.0,
+        lock_inertia=True,
+        label="grand_cabinet",
+    )
     shell_start = builder.shape_count
     lacquer = (0.035, 0.048, 0.061)
     widths = [
@@ -89,45 +98,55 @@ def grand_case(builder, mid):
     ]
     # Long straight bass rim, concave treble rim and radiused tail.
     rows = [(x, mid + 0.65, mid - w) for x, w in widths]
-    boards(builder, [ring(x, a, b, 0.74, 0.74, 0.094) for x, a, b in rows], lacquer, "bent_rim", solid=True)
+    boards(builder, [ring(x, a, b, 0.74, 0.74, 0.094) for x, a, b in rows], lacquer, "bent_rim", solid=True, body=case)
     # The spruce soundboard begins inside the rim, behind the exposed keys.
-    boards(builder, [ring(x, a - 0.012, b + 0.012, 0.835, 0.835, 0.008) for x, a, b in rows[1:]], WOOD, "soundboard")
+    boards(
+        builder,
+        [ring(x, a - 0.012, b + 0.012, 0.835, 0.835, 0.008) for x, a, b in rows[1:]],
+        WOOD,
+        "soundboard",
+        body=case,
+    )
     for side in (1, 2):
         boards(
             builder,
             [ring(x, row[side] - 0.012, row[side] + 0.012, 0.835, 0.835, 0.124) for row in rows[1:] for x in [row[0]]],
             lacquer,
             "lacquered_inner_rim",
+            body=case,
         )
     # The cheek blocks, key slip and fallboard frame the action without covering the key tops.
     for dy in (-0.635, 0.635):
-        box(builder, -1, (0.410, mid + dy, 0.889), (0.120, 0.020, 0.033), lacquer, label="grand_cheek")
-    box(builder, -1, (0.345, mid, 0.853), (0.014, 0.635, 0.014), lacquer, label="key_slip")
+        box(builder, case, (0.410, mid + dy, 0.889), (0.120, 0.020, 0.033), lacquer, label="grand_cheek")
+    box(builder, case, (0.345, mid, 0.853), (0.014, 0.635, 0.014), lacquer, label="key_slip")
     # Put the nameboard in front of the hammer flanges, with clearance under
     # its lower edge for the raised black keys. The folded top covers the action.
-    box(builder, -1, (0.488, mid, 0.922), (0.004, 0.614, 0.023), lacquer, label="fallboard")
-    box(builder, -1, (0.515, mid, 0.947), (0.031, 0.614, 0.003), lacquer, label="fallboard_cap")
-    box(builder, -1, (0.541, mid, 0.951), (0.003, 0.614, 0.0015), GOLD, label="fallboard_hinge")
+    box(builder, case, (0.488, mid, 0.922), (0.004, 0.614, 0.023), lacquer, label="fallboard")
+    box(builder, case, (0.515, mid, 0.947), (0.031, 0.614, 0.003), lacquer, label="fallboard_cap")
+    box(builder, case, (0.541, mid, 0.951), (0.003, 0.614, 0.0015), GOLD, label="fallboard_hinge")
     desk = []
     for x, z in ((0.554, 0.944), (0.634, 1.126)):
         desk.append(ring(x, mid - 0.288, mid + 0.288, z, z, 0.010))
-    boards(builder, desk, lacquer, "music_desk")
-    box(builder, -1, (0.554, mid, 0.949), (0.024, 0.296, 0.006), lacquer, label="desk_lip")
+    boards(builder, desk, lacquer, "music_desk", body=case)
+    box(builder, case, (0.554, mid, 0.949), (0.024, 0.296, 0.006), lacquer, label="desk_lip")
     lid = []
     for x, a, b in rows[1:]:
         lid.append(ring(x, a, a + (b - a) * 0.63, 0.97, 0.97 + (a - b) * 0.76, 0.024))
-    boards(builder, lid, lacquer, "raised_grand_lid")
-    beam(builder, (1.05, mid - 0.32, 0.853), (1.05, mid + 0.04, 1.72), 0.013, WOOD)
+    boards(builder, lid, lacquer, "raised_grand_lid", body=case)
+    beam(builder, (1.05, mid - 0.32, 0.853), (1.05, mid + 0.04, 1.72), 0.013, WOOD, case)
     for shape in range(shell_start, builder.shape_count):
         builder.shape_transform[shape] = wp.transform_multiply(
             pose(0, 0, SEAT_Z["piano"]), builder.shape_transform[shape]
         )
+    casters = []
+    axle_rotation = wp.quat_from_axis_angle(wp.vec3(1, 0, 0), math.pi / 2)
     for x, y in ((0.42, mid - 0.55), (0.42, mid + 0.55), (2.05, mid + 0.37)):
         turned(
             builder,
             [(0.017, 0.065), (0.023, 0.092), (0.025, 0.17), (0.034, 0.45), (0.046, 0.54), (0.052, 0.58)],
             lacquer,
             "grand_leg",
+            body=case,
             transform=pose(x, y, 0),
         )
         turned(
@@ -135,9 +154,30 @@ def grand_case(builder, mid):
             [(0.020, 0.055), (0.026, 0.062), (0.026, 0.090), (0.023, 0.094)],
             GOLD,
             "caster_ferrule",
+            body=case,
             transform=pose(x, y, 0),
         )
-        builder.add_shape_sphere(-1, xform=pose(x, y, 0.077), radius=0.043, color=GOLD, cfg=passive())
+        wheel_pair = []
+        for sign in (-1, 1):
+            wheel_pair.append(
+                builder.add_shape_cylinder(
+                    case,
+                    xform=wp.transform(wp.vec3(x, y + sign * 0.017, 0.033), axle_rotation),
+                    radius=0.033,
+                    half_height=0.008,
+                    cfg=fixture(),
+                    color=(0.43, 0.30, 0.11),
+                    label="caster_wheel",
+                )
+            )
+            beam(builder, (x, y + sign * 0.027, 0.033), (x, y + sign * 0.010, 0.068), 0.0055, GOLD, case)
+        beam(builder, (x, y - 0.033, 0.033), (x, y + 0.033, 0.033), 0.0065, GOLD, case)
+        casters.append(wheel_pair)
+    return casters
+
+
+def grand_pedals(builder, mid):
+    lacquer = (0.035, 0.048, 0.061)
     # A split pedal extension brings the middle and right pedals under the mounted G1's feet.
     box(builder, -1, (0.19 + FOOT_X, PIANO_Y, 0.035 + PIANO_FOOT_Z), (0.019, 0.23, 0.014), lacquer)
     beam(builder, (0.19 + FOOT_X, PIANO_Y, 0.04 + PIANO_FOOT_Z), (0.48, mid, 0.58), 0.017, lacquer)

@@ -28,28 +28,38 @@ class SkinBank:
         tolerance=None,
         reference_search=0.005,
     ):
-        self.sensor = SensorTactile(
-            backend.model,
-            backend.collision_pipeline,
-            tips,
-            points,
-            normals,
-            counterpart_shapes=surfaces,
-            max_depth=max_depth,
-            reference_search=reference_search,
-            tolerance=tolerance or min(0.00006, max_depth / 100),
+        points = np.asarray(points)
+        grids = (
+            [(tips, points)] if points.ndim == 2 else [([tip], grid) for tip, grid in zip(tips, points, strict=True)]
         )
-        self.rows = [self.sensor.sensing_indices.index(tip) for tip in tips]
-        self.depth = np.zeros((ticks, len(tips), len(points)), np.float32)
+        self.sensors = []
+        for shapes, grid in grids:
+            sensor = SensorTactile(
+                backend.model,
+                backend.collision_pipeline,
+                shapes,
+                grid,
+                normals,
+                counterpart_shapes=surfaces,
+                max_depth=max_depth,
+                reference_search=reference_search,
+                tolerance=tolerance or min(0.00006, max_depth / 100),
+            )
+            self.sensors.append((sensor, [sensor.sensing_indices.index(tip) for tip in shapes]))
+        self.depth = np.zeros((ticks, len(tips), points.shape[-2]), np.float32)
         self.status = np.zeros(self.depth.shape, np.uint8)
         self.force = np.zeros((ticks, len(tips)), np.float32)
         self.newtons_per_meter = area * modulus
 
     def read(self, state, step):
-        self.sensor.update(state)
-        self.depth[step] = self.sensor.deformation.numpy()[self.rows]
-        flags = self.sensor.status.numpy()[self.rows]
-        self.status[step] = flags
+        offset = 0
+        for sensor, rows in self.sensors:
+            columns = slice(offset, offset + len(rows))
+            sensor.update(state)
+            self.depth[step, columns] = sensor.deformation.numpy()[rows]
+            self.status[step, columns] = sensor.status.numpy()[rows]
+            offset += len(rows)
+        flags = self.status[step]
         mask = flags & int(SensorTactile.Status.HIT | SensorTactile.Status.DEPTH_LIMIT) != 0
         self.force[step] = self.newtons_per_meter * (self.depth[step] * mask).sum(axis=1)
         return self.force[step]
@@ -123,15 +133,18 @@ def instrument_skins(backend, hands, keys, voices, kick_index, treads, ticks):
     """Place a witness array on the instrument side of every playing interface."""
     banks = {}
 
-    def surface(name, shapes, partners, x, y, z, direction, area, modulus=1.8e10, tolerance=2e-6):
+    def surface(name, shapes, partners, x, y, z, direction, area, modulus=1.8e10, tolerance=2e-6, offsets=None):
         # Offset from voxel seams before Newton projects the taxels onto the undeformed surface.
         points = np.array([(a + 0.000017, b + 0.000023, z + direction * 0.000013) for a in x for b in y])
+        normals = np.tile([0, 0, direction], (len(points), 1))
+        if offsets is not None:
+            points = points[None, :, :] + np.asarray(offsets)[:, None, :]
         banks[name] = SkinBank(
             backend,
             shapes,
             partners,
             points,
-            np.tile([0, 0, direction], (len(points), 1)),
+            normals,
             area,
             modulus,
             0.00025,
@@ -143,7 +156,17 @@ def instrument_skins(backend, hands, keys, voices, kick_index, treads, ticks):
     surface("key", keys, [hands[0].tip], 0.004 + 0.004 * np.arange(-2, 3), [-0.004, 0, 0.004], 0.008, 1, 0.004**2)
     kit = voices[len(keys) : kick_index]
     xy = np.arange(-3, 4) * 0.004
-    surface("kit", [v.receiver for v in kit[:3]], [h.tip for h in hands[1:3]], xy, xy, 0.008, 1, 0.004**2)
+    surface(
+        "kit",
+        [v.receiver for v in kit[:3]],
+        [h.tip for h in hands[1:3]],
+        xy,
+        xy,
+        0.008,
+        1,
+        0.004**2,
+        offsets=[np.subtract(v.target, v.source) for v in kit[:3]],
+    )
     for v in kit[3:]:
         dx, dy, _ = np.subtract(v.target, v.source)
         surface(v.name, [v.receiver], [v.exciter], xy + dx, xy + dy, 0.008, 1, 0.004**2)

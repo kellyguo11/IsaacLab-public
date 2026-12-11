@@ -186,6 +186,42 @@ def surface_measurements(take):
     return result
 
 
+def stage_support(take):
+    """Measure signed wheel clearance from the stage and the load at each braked caster."""
+    from scipy.spatial.transform import Rotation
+
+    with np.load(take / "telemetry.npz") as data:
+        if "grand_caster_normal_N" not in data:
+            return None
+        loads = data["grand_caster_normal_N"]
+        names = data["grand_caster_names"]
+        settled = loads[min(len(loads) - 1, round(0.25 / float(data["dt"]))) :]
+    stage = json.loads((take / "stage.json").read_text())
+    case = stage["bodies"].index("grand_cabinet")
+    with np.load(take / "body-poses.npz") as data:
+        poses = data["world_xyzw"][:, case]
+    rotation = Rotation.from_quat(poses[:, 3:])
+    heights = []
+    for shape in stage["shapes"]:
+        if shape["body"] != case or shape["label"] != "caster_wheel":
+            continue
+        center_z = (rotation.apply(shape["pose"][:3]) + poses[:, :3])[:, 2]
+        local_axle = Rotation.from_quat(shape["pose"][3:]).apply([0, 0, 1])
+        axle_z = np.clip(rotation.apply(local_axle)[:, 2], -1, 1)
+        radius, half_width = shape["scale"][:2]
+        heights.append(center_z - radius * np.sqrt(1 - axle_z**2) - half_width * np.abs(axle_z))
+    deck = next(s for s in stage["shapes"] if s["label"] == "stage_deck")
+    floor_z = deck["pose"][2] + deck["scale"][1]
+    height_mm = 1000 * (np.asarray(heights) - floor_z)
+    return dict(
+        wheel_bottom_range_mm=[float(height_mm.min()), float(height_mm.max())],
+        median_load_N=dict(zip(names, np.median(settled, axis=0).tolist(), strict=True)),
+        minimum_load_N=dict(zip(names, settled.min(axis=0).tolist(), strict=True)),
+        median_total_load_N=float(np.median(settled.sum(axis=1))),
+        all_three_loaded_fraction=float(np.all(settled > 0, axis=1).mean()),
+    )
+
+
 def plot_motion(take, surfaces):
     import matplotlib
 
@@ -249,6 +285,8 @@ if __name__ == "__main__":
     metrics = dict(
         ensemble=timing(args.take), surfaces=surface_measurements(args.take), keyboard=keyboard_measurements(args.take)
     )
+    if support := stage_support(args.take):
+        metrics["grand_support"] = support
     if args.previous:
         metrics["previous_ensemble"] = timing(args.previous)
     (args.take / "performance-review.json").write_text(json.dumps(metrics, indent=2) + "\n")

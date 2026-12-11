@@ -6,6 +6,10 @@ Six fixture-mounted Unitree G1 humanoids fitted with first-generation Wuji hands
 
 The opening shot shows the whole sextet, then cuts to the front edge of the keyboard during the first phrase. A second full-stage angle shows the players together again during the repeat. Stills and movie frames evaluate the same body animations. The renderer checks the evaluated transforms against the Newton recording before photographing each take.
 
+The low side view at 9.25 s shows the three piano legs meeting the stage. The cabinet has a nominal mass of 300 kg and rests on three braked twin-wheel casters. Newton records the vertical floor reaction at each caster in `grand_caster_normal_N`. The keyboard action, string bearings and pedal hinges use independent stage mounts. The finish on the stage boards meets the contact plane at the same height.
+
+From the seated drummer’s perspective, the closed hi-hat is on the left, the snare is between the knees, the rack tom is mounted over the bass drum, and the floor tom and ride are on the right. The floor tom stands on three legs. The drummer plays open-handed with the left hand on the hi-hat and rack tom. The right hand plays the snare, floor tom and ride. The two paired fills use the left hand on the rack tom and the right on the floor tom. The overhead view at 14.8 s shows the kit from the drummer’s side.
+
 The studio version seats the pianist at a bench, the drummer on a throne, and the cellist on a chair. The upper strings sit at the left shoulder with the neck in the left hand. The cello sits between the knees with an endpin on the floor. The G1s pluck with their right hands. Both piano pedals remain playable from the bench.
 
 Each G1 carries two articulated five-finger hands. Wuji supplies the meshes, link inertias, joint limits, actuator models and G1 docking adapter. The concert uses four motors per digit, 240 finger motors in total. The pianist plays the melody with the right index. Quartet players curve all five left-hand digits around the neck and pluck with the right index. The mallets attach at the drummer’s wrists. Each hand receives a held position command in radians, and the arm and ankle controllers respond to touch at 200 Hz. The finger servos have the manufacturer's torque limits. The stage uses a nominal adapter registration and printed-adapter density. [Wuji first-generation model and G1 adapter](https://github.com/wuji-technology/wuji-description/tree/9d718e1f9cec3f2916094d2a53d4abc2240505d9/hand) · [Wuji hand and SDK specifications](https://docs.wuji.tech/docs/en/wuji-hand/v1/overview) · [Unitree wrist inertias](https://github.com/unitreerobotics/unitree_ros/blob/master/robots/g1_description/g1_29dof_rev_1_0.urdf)
@@ -13,12 +17,12 @@ Each G1 carries two articulated five-finger hands. Wuji supplies the meshes, lin
 Record Newton's visible geometry, rigid-body transforms and microphone signal, then render the performance with Blender 4.5 LTS.
 
 ```bash
-uv run --extra video python examples/demos/holiday_band/play.py --capture-stage --movie --viz newton --output logs/grand-piano-ensemble
-uv run --extra video python examples/demos/holiday_band/photograph.py logs/grand-piano-ensemble --proof 0.79 1.708 1.875 2.042 13.3 17.4 23.8
-uv run --extra video python examples/demos/holiday_band/photograph.py logs/grand-piano-ensemble --samples 20
-uv run --extra video python examples/demos/holiday_band/touch_film.py logs/grand-piano-ensemble
-uv run --extra video python examples/demos/holiday_band/photograph.py logs/grand-piano-ensemble --motion-study
-uv run --extra video python examples/demos/holiday_band/photograph.py logs/grand-piano-ensemble --piano-study --fps 48
+uv run --extra video python examples/demos/holiday_band/play.py --capture-stage --movie --viz newton --output logs/stage-layout
+uv run --extra video python examples/demos/holiday_band/photograph.py logs/stage-layout --proof 0.79 1.708 1.875 2.042 9.8 13.3 15.25 17.4 23.8
+uv run --extra video python examples/demos/holiday_band/photograph.py logs/stage-layout --samples 20
+uv run --extra video python examples/demos/holiday_band/touch_film.py logs/stage-layout
+uv run --extra video python examples/demos/holiday_band/photograph.py logs/stage-layout --motion-study
+uv run --extra video python examples/demos/holiday_band/photograph.py logs/stage-layout --piano-study --fps 48
 ```
 
 Set `BLENDER` or pass `--blender /path/to/blender` if Blender is outside your PATH. The proof command writes stills to `proofs/`. The movie command writes `jingle-bells-studio.mp4` and includes the recorded acoustic decay. Cycles samples the moving piano arm, Wuji fingers and key hinges from their 1,200 Hz recordings across each exposure. Other rigid bodies use the measured 30 Hz poses. Each concert cut has its own stationary camera. The camera adds lacquer, wood grain, cast plate trim, room furnishings and the printed melody. The companion `jingle-bells-touch.mp4` keeps the same camera edit and stereo audio. Its strip shows the strongest measured index, drum and quartet loads in the preceding 180 ms, their taxel maps, the 100 ms stereo RMS level, and the measured pedal state. The maps use the validity convention from Elle Miller’s draft Isaac Lab wrapper. Gray cells mark a missing reference, an unresolved pressure balance or a depth limit. Each map has a fixed micrometre scale across the take. A ≥ before a load means one or more taxels reached their depth limit. This main-based demo reads the underlying Newton sensor directly. Elle’s companion example demonstrates high-resolution Sharpa fingertip maps on a Flexiv Rizon 4s. [Isaac Lab tactile sensor PR #9502](https://github.com/isaac-sim/IsaacLab/pull/9502) · [Sharpa tactile applications PR #9505](https://github.com/isaac-sim/IsaacLab/pull/9505)
@@ -54,7 +58,7 @@ The live viewer reconstructs the speaking strings and bronze surfaces from these
 For the audio pass, Newton integrates the calibrated acoustic resonators’ independent displacement and velocity responses. Linear superposition gives the ring-down at 48 kHz. Measured hammer or mallet impulses and measured string excursion and release excite these responses. Sound reaches each microphone through the direct path and two first reflections. This is a reduced-order acoustic model. The hall has no volumetric air solver. Scenery, illumination and camera optics are visual assets.
 
 ```bash
-uv run python examples/demos/holiday_band/review_performance.py logs/grand-piano-ensemble --previous logs/conducted-ensemble
+uv run python examples/demos/holiday_band/review_performance.py logs/stage-layout --previous logs/grand-piano-ensemble
 ```
 
 `performance-review.json` measures the spread of microphone onsets on shared beats, individual score errors, extra contacts, local mesh displacement and cymbal tilt. String endpoints and post-release force are checked against the recorded geometry and contact data. The score times refer to audible attacks. The cello begins loading its string before the beat so that release can coincide with the piano and percussion.
@@ -103,7 +107,7 @@ The 124 arrays contain 3,570 taxels and run at 1,200 Hz. The robot controller us
 The renderer also writes an audience-microphone stem for the grand, each of the six kit pieces and each quartet seat. To generate level-matched solo excerpts, run the following command after recording the full take.
 
 ```bash
-uv run --extra video python examples/demos/holiday_band/sound_check.py logs/grand-piano-ensemble
+uv run --extra video python examples/demos/holiday_band/sound_check.py logs/stage-layout
 ```
 
 Open `sound-check/index.html` in the take directory. Each row pairs an isolated concert strike or pluck with a held-out acoustic recording of the same instrument and pitch or stroke. The comparison reports third-octave energy overlap, spectral centroid, high-frequency energy and measured fundamental for pitched voices. The comparison clips use equal RMS level. The concert mix preserves force differences. The physical performance uses only the fitted resonance frequencies, decay rates and gains. The reference audio is downloaded separately for comparison.

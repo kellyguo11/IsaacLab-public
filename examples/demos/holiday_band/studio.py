@@ -189,7 +189,12 @@ class Stage:
         self.drum_y = float(self.poses[0, drummer, 1])
         self.room()
         self.grand_harp()
+        before_score = set(self.scene.objects)
         self.music_pages()
+        if "grand_cabinet" in self.layout["bodies"]:
+            desk = self.parents[self.layout["bodies"].index("grand_cabinet")]
+            for obj in set(self.scene.objects) - before_score:
+                obj.parent = desk
         self.camera = bpy.data.objects.new("Concert camera", bpy.data.cameras.new("Concert lens"))
         self.scene.collection.objects.link(self.camera)
         self.scene.camera = self.camera
@@ -348,7 +353,7 @@ class Stage:
                 if abs(color[0] - color[1]) < 0.11
                 else "walnut"
             )
-        elif "cymbal_felt" in name:
+        elif "stand_foot" in name or "cymbal_felt" in name:
             mat = "rubber"
         elif "felt" in name:
             mat = "felt"
@@ -362,7 +367,7 @@ class Stage:
             mat = "walnut"
         elif name.endswith("_surface") and leaf in ("snare", "floor_tom", "rack_tom"):
             mat = "drumskin"
-        elif leaf in ("ride", "hi_hat"):
+        elif leaf in ("ride", "hi_hat") or "closed_bottom_hat" in name:
             mat = "bronze"
         elif body < 0 and kind == "BOX" and np.allclose(s["scale"][1:], (0.00075, 0.00075), atol=0.00002):
             mat = "brass" if y > 0.50 else "steel"
@@ -372,7 +377,7 @@ class Stage:
             mat = "brass" if "hinge" in name else "lacquer"
         elif color.min() > 0.57:
             mat = "ivory" if leaf.startswith("key_") else "drumskin"
-        elif color[0] > 0.73 and color[1] > 0.39:
+        elif "caster_wheel" in name or (color[0] > 0.73 and color[1] > 0.39):
             mat = "brass"
         elif color[0] > 0.45 and color[1] < 0.12:
             mat = "burgundy"
@@ -746,7 +751,7 @@ class Stage:
         links.new(normals.outputs[0], bump.inputs["Color"])
         links.new(bump.outputs[0], nodes.get("Principled BSDF").inputs["Normal"])
         self.materials["floor"] = floor
-        self.solid("Stage boards", (0, 0, -0.021), (8, 9, 0.02), "floor")
+        self.solid("Stage boards", (0, 0, -0.020), (8, 9, 0.02), "floor")
         self.solid("Rear wall", (-1.44, 0, 2.05), (0.12, 8, 2.06), "polymer")
         for j in range(-55, 56):
             self.solid("Acoustic oak fin", (-1.318, j * 0.105, 1.97), (0.027, 0.039, 1.98), "smoked oak")
@@ -926,15 +931,15 @@ class Stage:
         """Bind each cut to a stationary camera so the shutter stays within a shot."""
         y = self.drum_y
         shots = [
-            (0, (5.85, -0.38, 3.12), (0.19, -0.22, 0.69), 32),
+            (0, (5.40, -0.38, 2.14), (0.35, -0.22, 0.64), 29),
             (1.14, *KEY_FRONT_VIEW),
             (3.36, (-0.61, 0.02, 1.24), (0.20, 0.47, 0.69), 32),
             (4.85, *KEY_FRONT_VIEW),
             (7.25, (1.28, 0.67, 1.54), (0.15, 1.72, 1.08), 44),
-            (9.25, (-0.78, -0.92, 1.12), (0.21, 0.49, 0.56), 28),
+            (9.25, (2.45, -1.74, 0.46), (1.07, 0.32, 0.43), 32),
             (10.7, (0.305, 0.072, 0.815), (0.385, 0.275, 0.719), 44, 11),
             (12.1, (1.94, y - 0.55, 1.15), (0.19, y, 0.54), 29),
-            (14.8, (-0.72, y - 0.87, 0.99), (0.15, y, 0.54), 29),
+            (14.8, (-0.44, y + 0.02, 1.94), (0.36, y - 0.015, 0.54), 34),
             (16.4, (1.82, y - 2.28, 1.06), (0.14, y - 1.73, 0.59), 27),
             (19.0, (0.58, y - 2.42, 0.90), (0.25, y - 1.72, 0.636), 55),
             (20.8, (-0.81, 0.17, 5.35), (0.34, -0.13, 0.65), 24),

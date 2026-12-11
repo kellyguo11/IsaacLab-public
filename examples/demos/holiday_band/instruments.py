@@ -332,10 +332,24 @@ def cymbal_mount(builder, name, center):
     return parent, hinges
 
 
-def add_drum(builder, name, center, radius, tip, family="drum"):
+def stand_foot(builder, x, y):
+    builder.add_shape_ellipsoid(
+        -1,
+        xform=pose(x, y, 0.010),
+        rx=0.016,
+        ry=0.013,
+        rz=0.010,
+        color=(0.038, 0.035, 0.031),
+        cfg=passive(),
+        label="rubber_stand_foot",
+    )
+
+
+def add_drum(builder, name, center, radius, tip, family="drum", *, bass_mount=None):
     x, y, z = center
     body = builder.add_link(xform=pose(x, y, z), label=name)
     modes = Resonator(string=False, size=radius, family=family)
+    metal = (0.54, 0.55, 0.56)
     plate = family in ("hat", "ride")
     cfg = compliant(1.8e10)
     cfg.sdf_target_voxel_size = 0.003
@@ -393,26 +407,19 @@ def add_drum(builder, name, center, radius, tip, family="drum"):
             body, xform=pose(0, 0, 0.030), radius=0.003, half_height=0.004, color=(0.60, 0.60, 0.61), cfg=passive()
         )
         if family == "hat":
-            builder.add_shape_cylinder(
-                -1,
-                xform=pose(x, y, z - 0.027),
-                radius=radius,
-                half_height=0.003,
-                color=(0.65, 0.42, 0.10),
-                cfg=passive(),
-            )
-        beam(builder, (x, y, 0.02), (x, y, z - 0.012), 0.006, (0.55, 0.56, 0.57))
+            # Invert the bottom cymbal so its lip meets the upper cymbal at the edge.
+            turned(builder, [(r, -h - 0.009) for r, h in profile], GOLD, "closed_bottom_hat", transform=pose(x, y, z))
+            # Hinged tread and linkage of the hi-hat stand, held closed for this score.
+            box(builder, -1, (x - 0.065, y, 0.014), (0.073, 0.024, 0.006), metal, label="hat_tread")
+            beam(builder, (x - 0.023, y, 0.019), (x, y, 0.052), 0.004, metal)
+        beam(builder, (x, y, 0.024), (x, y, z - 0.012), 0.006, metal)
         for angle in np.linspace(0, 2 * np.pi, 3, endpoint=False):
-            beam(
-                builder,
-                (x, y, 0.17),
-                (x + 0.14 * np.cos(angle), y + 0.14 * np.sin(angle), 0.012),
-                0.005,
-                (0.50, 0.51, 0.52),
-            )
-        target = (x + 0.052, y + 0.009, z) if family == "hat" else (x - 0.066, y + 0.030, z)
+            foot = (x + 0.15 * np.cos(angle), y + 0.15 * np.sin(angle))
+            beam(builder, (x, y, 0.17), (*foot, 0.010), 0.006, metal)
+            stand_foot(builder, *foot)
+        target = (x + 0.052, y + 0.009, z) if family == "hat" else (x - 0.107, y + 0.030, z)
         return Voice(name, target, (x, y, z), head, tip, radius, modes, family)
-    shell_depth = 0.090 if family == "snare" else 0.138
+    shell_depth = {"snare": 0.103, "rack_tom": 0.137, "floor_tom": 0.258}[name]
     from lutherie import turned
 
     turned(
@@ -429,13 +436,13 @@ def add_drum(builder, name, center, radius, tip, family="drum"):
     )
     for angle in np.arange(32) * 2 * math.pi / 32:
         stave_radius = radius + 0.007
-        center = wp.vec3(
+        stave_center = wp.vec3(
             x + stave_radius * math.cos(angle), y + stave_radius * math.sin(angle), z - shell_depth / 2 - 0.006
         )
         rotation = wp.quat_from_axis_angle(wp.vec3(0, 0, 1), float(angle))
         builder.add_shape_box(
             -1,
-            xform=wp.transform(center, rotation),
+            xform=wp.transform(stave_center, rotation),
             hx=0.003,
             hy=stave_radius * math.tan(math.pi / 32),
             hz=shell_depth / 2,
@@ -464,13 +471,36 @@ def add_drum(builder, name, center, radius, tip, family="drum"):
         )
     from lutherie import beam
 
-    metal = (0.56, 0.59, 0.60)
-    mast = x + 0.15
-    beam(builder, (mast, y, 0.025), (mast, y, z - 0.08), 0.009, metal)
-    beam(builder, (mast, y, z - 0.11), (x, y, z - 0.065), 0.008, metal)
-    for angle in np.linspace(0, 2 * np.pi, 3, endpoint=False):
-        beam(builder, (mast, y, 0.16), (mast + 0.11 * np.cos(angle), y + 0.11 * np.sin(angle), 0.012), 0.0055, metal)
-    return Voice(name, (x, y, z), (x, y, z), head, tip, radius, modes, family)
+    if name == "rack_tom":
+        # The upright is socketed into the top of the bass shell.
+        mount_x, mount_y = bass_mount
+        box(builder, -1, (mount_x, mount_y, 0.53), (0.023, 0.023, 0.010), metal, label="tom_socket")
+        beam(builder, (mount_x, mount_y, 0.53), (mount_x, mount_y, z - 0.068), 0.012, metal)
+        beam(builder, (mount_x, mount_y, z - 0.068), (x + radius * 0.80, y - radius * 0.62, z - 0.068), 0.010, metal)
+    else:
+        for angle in np.arange(3) * 2 * np.pi / 3:
+            dx, dy = np.cos(angle), np.sin(angle)
+            if name == "floor_tom":
+                bracket = (x + (radius + 0.011) * dx, y + (radius + 0.011) * dy, z - 0.17)
+                foot = (x + (radius + 0.045) * dx, y + (radius + 0.045) * dy)
+                box(builder, -1, bracket, (0.010, 0.010, 0.017), metal, label="floor_tom_bracket")
+                beam(builder, bracket, (*foot, z - 0.28), 0.006, metal)
+                beam(builder, (*foot, z - 0.28), (*foot, 0.010), 0.006, metal)
+            else:
+                foot = (x + 0.13 * dx, y + 0.13 * dy)
+                beam(
+                    builder,
+                    (x, y, z - shell_depth - 0.075),
+                    (x + 0.96 * radius * dx, y + 0.96 * radius * dy, z - shell_depth),
+                    0.007,
+                    metal,
+                )
+                beam(builder, (x, y, 0.17), (*foot, 0.010), 0.006, metal)
+            stand_foot(builder, *foot)
+        if name == "snare":
+            beam(builder, (x, y, 0.048), (x, y, z - shell_depth - 0.072), 0.009, metal)
+    dx, dy = {"snare": (-0.020, -0.112), "rack_tom": (0, 0), "floor_tom": (-0.015, 0.143)}[name]
+    return Voice(name, (x + dx, y + dy, z), (x, y, z), head, tip, radius, modes, family)
 
 
 def dress_stage(builder, drum_y):
@@ -485,7 +515,9 @@ def dress_stage(builder, drum_y):
             half_height=depth,
             color=shade,
             cfg=fixture() if height == -0.020 else passive(),
+            label="stage_deck" if height == -0.020 else "stage_riser",
         )
+    deck = builder.shape_count - 1
     builder.add_ground_plane(height=-0.195)
     # Slatted acoustic shell and a string of warm bulbs. The microphone model includes this rear wall.
     rear = -1.34
@@ -562,7 +594,7 @@ def dress_stage(builder, drum_y):
     )
     # The G1 pivots its working feet at the ankles. Support its heels when the
     # toes are up and leave room for the heels to lift as the pedals go down.
-    return box(
+    heel_rail = box(
         builder,
         -1,
         (0.176, PIANO_Y, PIANO_FOOT_Z + 0.0115),
@@ -571,3 +603,4 @@ def dress_stage(builder, drum_y):
         compliant(6e7),
         "piano_heel_rail",
     )
+    return heel_rail, deck

@@ -135,9 +135,15 @@ def plot_contacts(take):
         if "sole_feedback_N" not in data:
             return
         voices = list(data["voices"])
+        hands = json.loads((take / "controller.json").read_text())["hands"]
+        snare_hand = next(
+            i
+            for i, side in enumerate(("left", "right"))
+            if any(stroke["voice"] == voices.index("snare") for stroke in hands["drums_" + side]["strokes"])
+        )
         rows = (
             ("Piano E4", "deformation_m", None, (3, 3), "key", voices.index("E4"), (5, 3)),
-            ("Snare", "mallet_deformation_m", 0, (5, 5), "kit", 0, (7, 7)),
+            ("Snare", "mallet_deformation_m", snare_hand, (5, 5), "kit", 0, (7, 7)),
             ("Kick", "beater_deformation_m", None, (5, 5), "kick_head", 0, (7, 7)),
             (
                 "Cello C2",

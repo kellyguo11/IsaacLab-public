@@ -30,11 +30,11 @@ from instruments import (
 from isaaclab_newton.physics import MJWarpSolverCfg, NewtonCfg
 from isaaclab_newton.physics.newton_collision_cfg import NewtonCollisionPipelineCfg
 from isaaclab_visualizers.newton import NewtonGLBackendCfg
-from lutherie import QUARTET, add_kick, add_strings, grand_case, quartet_stations
+from lutherie import QUARTET, add_kick, add_strings, grand_case, grand_pedals, quartet_stations
 from newton.examples import download_external_git_folder
 from newton.sensors import SensorContact, SensorTactile
 from players import MALLET_KH, PAD_KH, REVISION, TAXEL_WIDTH, add_robot, setup_holding_efforts
-from posture import SEAT_Z, registration
+from posture import FOOT_X, registration
 from resonance import PHYSICS_HZ as HZ
 from resonance import ModalContacts
 from score import KICK, SNARE, arrangement, pedal_phrases
@@ -77,7 +77,7 @@ def perform(args):
         render_interval=HZ // 30,
         physics=NewtonCfg(
             solver_cfg=MJWarpSolverCfg(
-                use_mujoco_contacts=False, iterations=20, ls_iterations=50, njmax=4096, nconmax=2048
+                use_mujoco_contacts=False, iterations=20, ls_iterations=50, njmax=8192, nconmax=2048
             ),
             collision_cfg=NewtonCollisionPipelineCfg(broad_phase="sap", rigid_contact_max=8192),
         ),
@@ -99,20 +99,33 @@ def perform(args):
         hands += [sostenuto_foot, sustain_foot]
         first_instrument_joint = builder.joint_count
         voices, keys = add_piano(builder)
-        piano_treads = grand_case(builder, PIANO_Y - 0.27 - 0.5 * KEY_PITCH)
+        mid = PIANO_Y - 0.27 - 0.5 * KEY_PITCH
+        piano_treads = grand_pedals(builder, mid)
         for name, x, dy, z, r, hand, family in (
-            ("snare", 0.337, 0.147, 0.872, 0.135, 1, "snare"),
-            ("rack_tom", 0.390, 0.415, 0.895, 0.108, 1, "drum"),
-            ("floor_tom", 0.475, -0.205, 0.854, 0.137, 2, "drum"),
-            ("hi_hat", 0.173, -0.357, 0.900, 0.135, 2, "hat"),
-            ("ride", 0.479, -0.445, 0.936, 0.148, 2, "ride"),
+            # Seated drummer frame. Forward is +x and the left hand is on +y.
+            ("snare", 0.357, -0.035, 0.6152, 0.150, 2, "snare"),
+            ("rack_tom", 0.517, 0.155, 0.759, 0.123, 1, "drum"),
+            ("floor_tom", 0.490, -0.348, 0.5972, 0.155, 2, "drum"),
+            ("hi_hat", 0.245, 0.365, 0.687, 0.150, 1, "hat"),
+            ("ride", 0.520, -0.445, 0.6792, 0.182, 2, "ride"),
         ):
-            voices.append(add_drum(builder, name, (x, drum_y + dy, z + SEAT_Z["drums"]), r, hands[hand].tip, family))
+            voices.append(
+                add_drum(
+                    builder,
+                    name,
+                    (x, drum_y + dy, z),
+                    r,
+                    hands[hand].tip,
+                    family,
+                    bass_mount=(FOOT_X + 0.57, drum_y - 0.197),
+                )
+            )
         kick, kick_tread = add_kick(builder, drum_y)
         voices.append(kick)
         for idx, station in enumerate(stations):
             voices += add_strings(builder, idx, station, hands[4 + idx].tip)
-        heel_rail = dress_stage(builder, drum_y)
+        heel_rail, deck = dress_stage(builder, drum_y)
+        casters = grand_case(builder, mid)
         filter_sole_contacts(builder, (sostenuto_foot, sustain_foot, hands[3]), (*piano_treads, kick_tread), heel_rail)
         phrases = pedal_phrases(args.bpm) if args.pedals == "score" else [[], []]
         for hand, part in zip(hands, [*parts, *phrases], strict=True):
@@ -195,6 +208,11 @@ def perform(args):
             measure_total=False,
         )
         heel_rows = [heel_sensor.sensing_indices.index(foot.tip) for foot in (sostenuto_foot, sustain_foot)]
+        support = SensorContact(
+            backend.model, sensing_shapes=np.ravel(casters).tolist(), counterpart_shapes=[deck], measure_total=False
+        )
+        support_rows = [[support.sensing_indices.index(wheel) for wheel in pair] for pair in casters]
+        support_load = np.zeros((ticks, len(casters)), dtype=np.float32)
         heel_load = np.zeros((ticks, 2), dtype=np.float32)
         forces = np.zeros((ticks, len(voices)))
         positions = np.zeros((ticks, len(voices), 3))
@@ -220,7 +238,9 @@ def perform(args):
         status = np.zeros(touch.shape, dtype=np.int32)
         commands, measured, action_state = [], [], []
         instrument_joints = [
-            j for j, label in enumerate(builder.joint_label) if j >= first_instrument_joint or label.endswith("_motion")
+            j
+            for j, label in enumerate(builder.joint_label)
+            if (j >= first_instrument_joint and sum(builder.joint_dof_dim[j]) == 1) or label.endswith("_motion")
         ]
         action_coords = np.asarray(builder.joint_q_start)[instrument_joints]
         digit = SensorContact(
@@ -336,6 +356,8 @@ def perform(args):
             impacts.update(backend.state_0, backend.contacts, observables=mgr.get_solver_observables())
             heel_sensor.update(backend.state_0, backend.contacts, observables=mgr.get_solver_observables())
             heel_load[step] = np.abs(heel_sensor.force_matrix.numpy()[heel_rows, 0, 2])
+            support.update(backend.state_0, backend.contacts, observables=mgr.get_solver_observables())
+            support_load[step] = np.abs(support.force_matrix.numpy()[support_rows, 0, 2].sum(axis=1))
             matrix = impacts.force_matrix.numpy()
             xyz = impacts.position_matrix.numpy()
             body_state = backend.state_0.body_q.numpy()
@@ -421,6 +443,7 @@ def perform(args):
                 positions,
                 touch,
                 normal_force,
+                support_load[:n],
                 action_state,
                 measured,
                 *(bank.force[:n] for bank in [*witnesses.values(), picks, soles]),
@@ -438,6 +461,8 @@ def perform(args):
             **picks.telemetry("pick", n),
             **soles.telemetry("sole", n),
             pedal_down=pedal_active[:n],
+            grand_caster_normal_N=support_load[:n],
+            grand_caster_names=["treble", "bass", "tail"],
             heel_rail_normal_N=heel_load[:n],
             key_damper_lift=key_open[:n],
             sostenuto_latched=sostenuto_latch[:n],
