@@ -32,6 +32,12 @@ from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
 
 ARM_JOINTS = ("shoulder_pitch", "shoulder_roll", "shoulder_yaw", "elbow", "wrist_roll", "wrist_pitch", "wrist_yaw")
+# Seated G1 joint-space seeds at the hi-hat and snare. They register the first
+# playing pose for a cross-kit path in the shoulder-through-wrist motor order.
+DRUM_HOME = {
+    "left": (0.292838, 2.230623, -0.615738, 0.684120, -1.398324, 0.642327, -1.614430),
+    "right": (-1.326701, -1.784904, 1.387454, -0.120987, 1.972220, 1.353337, 0.346940),
+}
 PAD_KH = 2.4e7
 MALLET_KH = 2.4e7
 TAXEL_WIDTH = 0.004
@@ -258,6 +264,7 @@ def add_robot(builder, directory, pianist, base_y, role=None, wuji_dir=None):
             hand.measured_offset = hand.offset.copy()
             hand.aim_correction = np.zeros(7)
             hand.withdrawal = None
+            hand.transfer_orientation = None
             hand.dofidx = [loaded_model.joint(n).dofadr[0] for n in hand.names]
         if pluck and not native_cap:
             hand.core = start_shape + core
@@ -469,7 +476,43 @@ class Hand:
         mujoco.mj_forward(model, data)
         return {j: float(data.qfrc_bias[k]) for j, k in axes.items()}
 
+    def head_kinematics(self, angles):
+        """Evaluate the nominal striking head and wrist orientation for an arm configuration."""
+        self.data.qpos[self.qidx] = angles
+        mujoco.mj_kinematics(self.model, self.data)
+        frame = self.data.xmat[self.body].reshape(3, 3)
+        return self.data.xpos[self.body] + frame @ self.offset, Rotation.from_matrix(frame)
+
+    def cross_kit_pose(self, xyz, seed):
+        """Follow nearby IK solutions between drums to limit abrupt shoulder and wrist reversals."""
+
+        def residual(angles, target, previous):
+            point, wrist = self.head_kinematics(angles)
+            rotation = (self.transfer_orientation.inv() * wrist).as_rotvec()
+            return np.r_[6 * (point - target), 0.028 * rotation, 0.025 * (angles - previous)]
+
+        start, _ = self.head_kinematics(seed)
+        intervals = max(1, int(np.linalg.norm(xyz - start) / 0.030))
+        angles = seed.copy()
+        for target in np.linspace(start, xyz, 1 + intervals)[1:]:
+            angles = least_squares(residual, angles, args=(target, angles), bounds=self.limits, max_nfev=100).x
+        if np.linalg.norm(self.head_kinematics(angles)[0] - xyz) > 0.0015:
+            # Relax wrist orientation at the edge of the workspace before changing the IK branch.
+            previous = angles.copy()
+            angles = least_squares(
+                lambda q: np.r_[8 * (self.head_kinematics(q)[0] - xyz), 0.001 * (q - previous)],
+                previous,
+                bounds=self.limits,
+                max_nfev=220,
+            ).x
+        return angles
+
     def inverse(self, xyz, seed):
+        if self.role == "drums" and self.transfer_orientation is not None:
+            angles = self.cross_kit_pose(xyz, seed)
+            if np.linalg.norm(self.head_kinematics(angles)[0] - xyz) <= 0.0015:
+                return angles
+
         def error(q):
             self.data.qpos[self.qidx] = q
             mujoco.mj_kinematics(self.model, self.data)
@@ -515,7 +558,13 @@ class Hand:
         seed = np.array([0.05, -0.1 if self.piano else 0.0, 0.0, 1.0, 0.0, 0.0, 0.0])
         if self.pluck:
             seed = self.pluck_seed
-        for voice in sorted({s.voice for s in part}):
+        playing_order = list(dict.fromkeys(s.voice for s in part))
+        if self.role == "drums" and len(playing_order) > 1:
+            seed = np.asarray(DRUM_HOME[self.side])
+            _, self.transfer_orientation = self.head_kinematics(seed)
+        else:
+            playing_order.sort()
+        for voice in playing_order:
             target = np.array(voices[voice].target) - [0, self.base_y, self.base_z] + self.normal * self.clearance
             if self.wuji and self.pluck and self.role != "cello":
                 treble = voice == max(s.voice for s in part)

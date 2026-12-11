@@ -5,7 +5,7 @@
 
 """The public-domain Jingle Bells refrain, in C major and 4/4."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 SNARE, RACK_TOM, FLOOR_TOM, HI_HAT, RIDE, KICK = range(88, 94)
 FIRST_STRING = KICK + 1
@@ -19,8 +19,10 @@ class Stroke:
     written_dynamic: float | None = None
 
 
-def arrangement(bpm: float) -> tuple[list[list[Stroke]], float]:
+def arrangement(bpm: float, *, drum_part: str = "fills") -> tuple[list[list[Stroke]], float]:
     """Return one ordered part per hand, with a lead-in for the first attack."""
+    if drum_part not in ("backbeat", "fills"):
+        raise ValueError("Choose the backbeat or fills drum part.")
     beat = 60.0 / bpm
     phrase = [
         ("E", 1),
@@ -103,6 +105,9 @@ def arrangement(bpm: float) -> tuple[list[list[Stroke]], float]:
             for b in beats:
                 lane = voicing[chord][desk]
                 strings[desk].append(hit(first + b, FIRST_STRING + 4 * desk + lane, 0.78 if desk != 3 else 0.90))
+    if drum_part == "backbeat":
+        left = [replace(stroke, voice=HI_HAT) for stroke in left]
+        right = [replace(stroke, voice=SNARE) for stroke in right]
     return [melody, left, right, kick, *strings], lead + count * beat + 1.4
 
 

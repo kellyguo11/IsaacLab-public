@@ -1,6 +1,6 @@
 # Jingle Bells for grand piano, drum kit and string quartet
 
-Six fixture-mounted Unitree G1 humanoids fitted with first-generation Wuji hands play the sixteen-bar Christmas refrain in C major at 112 BPM. The piano carries the melody. The drums play a backbeat, ride changes and tom fills. Two violins, a viola and a cello play open-string pizzicato. The bass shares the kick downbeat, the upper strings answer the piano on beat three, and all six players resolve together on the last downbeat. All six play in the same Newton scene. The original two-player performance is preserved on `demo/newton-holiday-band` at `5885f73a02`.
+Six fixture-mounted Unitree G1 humanoids fitted with first-generation Wuji hands play the sixteen-bar Christmas refrain in C major at 112 BPM. The piano carries the melody. The full-kit drum score adds ride changes and tom fills to the hi-hat, snare and kick backbeat. An alternate arrangement keeps both hands over the hi-hat and snare. Two violins, a viola and a cello play open-string pizzicato. The bass shares the kick downbeat, the upper strings answer the piano on beat three, and all six players resolve together on the last downbeat. All six play in the same Newton scene. The original two-player performance is preserved on `demo/newton-holiday-band` at `5885f73a02`.
 
 ## Fingering and bowing study
 
@@ -33,7 +33,9 @@ The plucked E4 fell 17.0 dB during the measurement interval and the bowed E4 fel
 
 Each 37 cm stick has six free degrees of freedom. Newton integrates the tapered maple shaft, rubber grip collars, wooden core and tactile felt head as one rigid body. Each hand starts with the handle placed across its palm. Its 20 finger motors curl against the handle under their torque limits. The grip is 21 mm in diameter. The simulated finger servos use six times the asset’s nominal stiffness and retain its torque saturation. Both hands can drop their sticks. The kick beater stays on the foot pedal linkage.
 
-At 200 Hz the drummer uses the measured position of each striking head relative to its wrist to correct the arm trajectory. The controller sends motor targets to the robot. The head and playing surface transmit the strike through Newton contact. The recording includes both stick and wrist poses at 30 Hz, the load between each stick and its own hand at 1,200 Hz, finger encoders and the 25 head taxels. The positions used for stick tracking come from the simulator. A hardware implementation would need a calibrated tool tracker.
+At 200 Hz the drummer uses the measured position of each striking head relative to its wrist to correct the arm trajectory. The controller sends motor targets to the robot. The head and playing surface transmit the strike through Newton contact. For tom and ride transfers, the planner follows nearby arm configurations through a sequence of Cartesian points. This limits shoulder and wrist reversals while the stick is free in the fingers. The recording includes both stick and wrist poses at 30 Hz, the load between each stick and its own hand at 1,200 Hz, finger encoders and the 25 head taxels. The positions used for stick tracking come from the simulator. A hardware implementation would need a calibrated tool tracker.
+
+Use `--drum-part fills` for the original tom and ride changes or `--drum-part backbeat` to keep the hands over the hi-hat and snare. Both parts retain the same written onsets and accents and use the same physical stick models.
 
 To compare a held take with a deliberate release, run the same arrangement twice. The release command opens the fingers over 200 ms and lifts the hands clear of the kit. The review reports wrist-relative handle travel, hand contact forces and the number of scored strikes that actually sounded.
 
@@ -45,7 +47,7 @@ uv run python examples/demos/holiday_band/review_sticks.py logs/sticks-release
 uv run --extra video python examples/demos/holiday_band/photograph.py logs/sticks-held --drum-grips
 ```
 
-The [playing close-up](media/drumstick-grasp.mp4) and [release close-up](media/drumstick-release.mp4) show the simulated grip load of each hand. In the 3.25 s full-stage take, both hands remained in contact with their sticks throughout. The left stick sounded all three scheduled hi-hat strikes and the right sounded both scheduled snare strikes. Median hand loads were 14.2 N and 16.6 N. The grip centers moved up to 12.3 mm and 7.5 mm relative to the wrists. In a separate 1.45 s take with the same starting pose and a release at 0.32 s, both hand loads ended at zero. After contact with the kit the left stick rebounded unusually high. A full-speed cross-kit transfer can still dislodge a stick.
+The [playing close-up](media/drumstick-grasp.mp4) and [release close-up](media/drumstick-release.mp4) show the simulated grip load of each hand. In the 3.25 s full-stage take at `b1560b5c4e`, both hands remained in contact with their sticks throughout. The left stick sounded all three scheduled hi-hat strikes and the right sounded both scheduled snare strikes. Median hand loads were 14.2 N and 16.6 N. The grip centers moved up to 12.3 mm and 7.5 mm relative to the wrists. In a separate 1.45 s take with the same starting pose and a release at 0.32 s, both hand loads ended at zero. After contact with the kit the left stick rebounded unusually high. A full-speed cross-kit transfer can still dislodge a stick.
 
 ## Concert film
 
@@ -53,7 +55,7 @@ The opening shot shows the whole sextet, then cuts to the front edge of the keyb
 
 The low side view at 9.25 s shows the three piano legs meeting the stage. The cabinet has a nominal mass of 300 kg and rests on three braked twin-wheel casters. Newton records the vertical floor reaction at each caster in `grand_caster_normal_N`. The keyboard action, string bearings and pedal hinges use independent stage mounts. The finish on the stage boards meets the contact plane at the same height.
 
-From the seated drummer’s perspective, the closed hi-hat is on the left, the snare is between the knees, the rack tom is mounted over the bass drum, and the floor tom and ride are on the right. The floor tom stands on three legs. The drummer plays open-handed with the left hand on the hi-hat and rack tom. The right hand plays the snare, floor tom and ride. The two paired fills use the left hand on the rack tom and the right on the floor tom. The overhead view at 14.8 s shows the kit from the drummer’s side.
+From the seated drummer’s perspective, the closed hi-hat is on the left, the snare is between the knees, the rack tom is mounted over the bass drum, and the floor tom and ride are on the right. The floor tom stands on three legs. In the full-kit arrangement the drummer plays open-handed with the left hand on the hi-hat and rack tom. The right hand plays the snare, floor tom and ride. The two paired fills use the left hand on the rack tom and the right on the floor tom. The overhead view at 14.8 s shows the kit from the drummer’s side.
 
 The studio version seats the pianist at a bench, the drummer on a throne, and the cellist on a chair. The upper strings sit at the left shoulder with the neck in the left hand. The cello sits between the knees with an endpin on the floor. The G1s pluck with their right hands. Both piano pedals remain playable from the bench.
 

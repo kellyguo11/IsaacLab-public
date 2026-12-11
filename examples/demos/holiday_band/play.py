@@ -103,7 +103,7 @@ def perform(args):
         "https://github.com/wuji-technology/wuji-description.git", "hand", ref=WUJI_REVISION
     )
     wuji_dir = drum_hand_dir if args.hand == "wuji" else None
-    parts, duration = arrangement(args.bpm)
+    parts, duration = arrangement(args.bpm, drum_part=args.drum_part)
     cfg = SimulationCfg(
         device=args.device,
         dt=1 / HZ,
@@ -586,6 +586,7 @@ def perform(args):
         )
         plan = dict(
             hand_model=args.hand,
+            drum_part=args.drum_part,
             drummer_hand_model="wuji",
             drummer_hand_asset_revision=WUJI_REVISION,
             wuji_position_targets_rad=finger_targets,
@@ -720,6 +721,7 @@ def perform(args):
             listener_xyz_m=list(args.listener),
             station_spacing_m=args.spacing,
             tempo_bpm=args.bpm,
+            drum_part=args.drum_part,
             max_taxel_depth_mm=1000 * touch.max(),
             peak_index_vertical_force_N=float(normal_force[:n].max()),
             depth_limited_taxel_samples=int(np.count_nonzero(status & int(SensorTactile.Status.DEPTH_LIMIT))),
@@ -746,6 +748,12 @@ if __name__ == "__main__":
         choices=("score", "up"),
         default="score",
         help="Play the scored piano pedals or keep both feet raised.",
+    )
+    parser.add_argument(
+        "--drum-part",
+        choices=("backbeat", "fills"),
+        default="fills",
+        help="Play hi-hat, snare and kick, or move across the kit for tom and ride fills.",
     )
     parser.add_argument("--release-sticks-at", type=float, help="Open both drum hands at this simulation time (s).")
     parser.add_argument("--bpm", type=float, default=112.0)
