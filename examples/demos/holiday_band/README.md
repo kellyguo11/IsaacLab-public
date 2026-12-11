@@ -2,6 +2,32 @@
 
 Six fixture-mounted Unitree G1 humanoids fitted with first-generation Wuji hands play the sixteen-bar Christmas refrain in C major at 112 BPM. The piano carries the melody. The drums play a backbeat, ride changes and tom fills. Two violins, a viola and a cello play open-string pizzicato. The bass shares the kick downbeat, the upper strings answer the piano on beat three, and all six players resolve together on the last downbeat. All six play in the same Newton scene. The original two-player performance is preserved on `demo/newton-holiday-band` at `5885f73a02`.
 
+## Fingering and bowing study
+
+[Watch the 7.2-second fingering and bowing study](media/violin-study.mp4).
+
+The separate violin bench plays open D4, stopped E4 and open D4 on one physical D string. One take uses three fingertip plucks. The other changes pitch in a single down-bow. Both use the manufacturer's Unitree G1 and five-finger Wuji assets in Isaac Lab's Newton MJWarp backend. The public tag `checkpoint/holiday-ensemble-open-pizzicato-v1` preserves the six-player concert.
+
+Run from the repository root in its Newton environment. The movie renderer on headless Linux uses EGL. The first run downloads the same pinned robot and hand descriptions as the concert.
+
+```bash
+MUJOCO_GL=egl uv run --extra video --with 'PyOpenGL==3.1.10' python examples/demos/holiday_band/violin_study.py --output logs/violin-study --movie
+uv run --extra video python examples/demos/holiday_band/violin_study.py --output logs/violin-control --offset-mm 5
+uv run --extra video python examples/demos/holiday_band/violin_review.py logs/violin-study --shifted logs/violin-control
+```
+
+Open `violin-study.mp4` for both articulations. Each clip shows the robot and a synchronized close-up at normal speed. The WAV files preserve their relative dynamics. The two `*-E4-reference-then-sim.wav` files play a level-matched real E4 first and the simulated E4 second. The review downloads pinned Versilian Community Edition recordings for comparison. [Reference performances](https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin)
+
+- The controller sends joint targets and gravity and contact compensation at 600 Hz. The shoulder fixture supports the violin independently of the left wrist. A fitted five-digit pose surrounds the frog, which is mechanically fixed to the palm in the arco study. The simulated bow contributes mass, rotational inertia and reaction loads. Autonomous gripping and shoulder or chin support require further work.
+- Two strips of Newton hydroelastic taxels read the solver-driven Wuji fingertip and hair geometry in instrument coordinates. After a loaded finger seats against the board, the measured pressure-weighted contact position shortens the vibrating length. Lifting the finger restores the nut as the endpoint. The score supplies hand targets. The string solver receives the measured contact state.
+- Two transverse travelling waves meet at the measured excitation position. The 48 kHz model reflects the waves at the bridge and active finger or nut. Fingertip friction or velocity-dependent rosin friction transfers energy according to measured speed and contact load. The block-averaged tangential force feeds back to the robot. Both techniques drive the same reduced violin-body filter. [Bowed-string scattering model](https://ccrma.stanford.edu/~jos/pasp/Bowed_Strings.html)
+- The recording contains Newton joint poses, string displacement in metres, both tactile arrays, contact loads and bridge force. The camera shows the measured pose and string amplitude. The review measures pitch from the audio, the decay or sustain of the middle note, spectral balance, clearance over adjacent strings and response to deliberately displaced fingering.
+- The bench models the transverse vibration of the D string. The three neighboring strings establish the crowned bridge and bow-clearance geometry. This first-position, single-stroke study is independent of the full quartet score.
+
+The isolated plucks measured 293.81, 329.37 and 293.82 Hz. The continuous bow stroke measured 293.53, 329.41 and 293.54 Hz. Moving the left target 5 mm toward the bridge raised the middle note by 35.0 cents plucked and 34.1 cents bowed. The measured contact moved about 5.7 mm in each control run. During the central 2.46 seconds of the draw, the hair loaded the D string throughout and had at least 0.27 mm clearance over the neighboring string centerlines after accounting for the wire radius and hair thickness. The excitation taxels registered measurable deformation on 92% of those steps.
+
+The simulated plucked E4 fell 17.0 dB over the measured interval, compared with 16.4 dB in the recorded performance. The bowed E4 changed by −0.1 dB, compared with −0.2 dB in the reference. The simulated spectral centroids were 350 Hz plucked and 756 Hz bowed, against 444 Hz and 1049 Hz respectively in the forte reference takes. The simulation captures the envelope contrast and has a darker tonal balance. The fixed frog and stationary support limit what the motion comparison establishes about a real robot holding the instrument.
+
 ## Concert film
 
 The opening shot shows the whole sextet, then cuts to the front edge of the keyboard during the first phrase. A second full-stage angle shows the players together again during the repeat. Stills and movie frames evaluate the same body animations. The renderer checks the evaluated transforms against the Newton recording before photographing each take.
