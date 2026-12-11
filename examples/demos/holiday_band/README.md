@@ -2,9 +2,19 @@
 
 Six fixture-mounted Unitree G1 humanoids fitted with first-generation Wuji hands play the sixteen-bar Christmas refrain in C major at 112 BPM. The piano carries the melody. The drummer moves between the hi-hat, snare, toms and ride while keeping time with the kick pedal. Two violins, a viola and a cello complete the quartet. The bass shares the kick downbeat, the upper strings answer the piano, and all six players resolve together on the last downbeat. The original full-kit take simulates all six in one Newton scene with the quartet playing pizzicato. The original two-player performance is preserved on `demo/newton-holiday-band` at `5885f73a02`.
 
-[Watch the full concert with two bowed violins and hand-held drumsticks](media/jingle-bells-bowed-concert.mp4) or [watch the earlier all-pizzicato quartet arrangement](media/jingle-bells-full-kit.mp4).
+[Watch the revised Jingle Bells recital](media/jingle-bells-recital.mp4) · [Compare frames from the two films](media/recital-comparison.jpg) · [Original bowed concert](media/jingle-bells-bowed-concert.mp4) · [All-pizzicato arrangement](media/jingle-bells-full-kit.mp4)
 
-## Bowed concert film
+## Recital staging and review
+
+- At 1.33 s the side view shows the Wuji index depressing E4. At 4.3 s the rear view shows both ends of the keyboard and the bench. The bench and pelvis share the A0–C8 midpoint. Moving the keyboard 282 mm required a new wrist approach and a fresh Newton accompaniment take. The pianist plays the melody with the right index. [Yamaha’s bench-position guide](https://au.yamaha.com/en/musical-instruments/pianos/explore/musical-instrument-guide/piano/play/play002.html)
+- At 9.35 s the stick strikes the hi-hat. The profile shows the hi-hat’s two opposing bronze plates, lower felt seat and clutch. The upper plate tilts on the mount and flexes under the stick. The lower plate sits on an inclined seat with contact around its rim. The score uses a closed hi-hat and a separate single ride. The tom, snare and kick hoops have open centers. [Yamaha’s kit guide](https://hub.yamaha.com/drums/d-how-to/buying-your-first-drum-set/)
+- At 24.8 s the overhead violin view shows the two f-holes on opposite sides of the fitted bridge. The 328 mm violin scale places the bridge 195 mm from the upper body edge. The apertures pass through 2.8 mm of arched spruce. The viola and cello use scaled plates. These carved shells are visual geometry. String contact, vibrating length and bridge-force audio use their existing physics models. [The Met’s front and side views of the Gould violin](https://www.metmuseum.org/art/collection/search/503045)
+- Blender Cycles photographs recorded Newton poses with shutter blur. The two bowed violin performances use the same measured takes as the original film. The accompaniment was recorded again with the revised piano and kit. The head guards contain visual sensor housings modeled from the G1 product reference. [Unitree G1](https://www.unitree.com/g1/)
+
+
+The final recording registered all 51 piano notes and 79 scored kit attacks. Front-edge key dips ranged from 10.20 to 10.44 mm, and the three grand casters carried load throughout the settled take. The mounted hi-hat rims stayed 0.27–9.63 mm apart across all 43,783 solver steps. Both sticks registered hand contact at every step. Twelve lighter, unscored G2 contacts from the cellist are audible in the recorded stem. The instrument-layout and key-travel measurements are in the review script’s `performance-review.json` output.
+
+## Original bowed concert film
 
 Both violins play all sixteen bars alongside grand piano, full kit, plucked viola and plucked cello. The two-violin camera starts at 1.55 s, the bow-hand close-up at 4.00 s and the drumstick close-up at 6.78 s. The 38.5-second film includes the acoustic decay.
 
@@ -15,14 +25,15 @@ This is a multitrack Newton recording. The piano, drummer, violist and cellist c
 - The stereo microphones receive the bowed violins’ recorded bridge forces through the same radiation model for both violins and the same direct and reflected paths as the rest of the band. Each dry source uses the same fixed recorder gain. The film replaces the old violin stems and retains the original drumstick contacts, all 79 percussion attacks and the lower strings’ additional unscored plucks. The raw violin recordings include both tactile strips, bow contact loads and 49 measured string positions per frame.
 - The first violin’s recorded E4 is darker than the solo-violin reference. Over a 380 ms sustained window the simulated microphone signal had a 513 Hz spectral centroid, compared with 789 Hz for the reference. The generated film uses the simulated instrument audio throughout. [VSCO reference recording](https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin)
 
-To reproduce the film, record the accompaniment and both violin parts, then assemble and photograph them. The assembly writes the pitch and contact measurements for each bowed note to `performance.json`.
+To reproduce the revised film, record the accompaniment and both violin parts, then assemble and photograph them. The assembly writes the pitch and contact measurements for each bowed note to `performance.json`.
 
 ```bash
 uv run --extra video python examples/demos/holiday_band/play.py --viz none --capture-stage --drum-part fills --output logs/kit
+uv run --extra video python examples/demos/holiday_band/review_performance.py logs/kit
 uv run --extra video python examples/demos/holiday_band/concert_bows.py violin_1 --output logs/bows
 uv run --extra video python examples/demos/holiday_band/concert_bows.py violin_2 --output logs/bows
 uv run --extra video python examples/demos/holiday_band/bowed_film.py logs/kit logs/bows logs/bowed-stage
-uv run --extra video python examples/demos/holiday_band/photograph.py logs/bowed-stage --engine eevee --width 960 --fps 20 --samples 16
+uv run --extra video python examples/demos/holiday_band/photograph.py logs/bowed-stage --engine cycles --width 1280 --fps 24 --samples 32
 ```
 
 ## Fingering and bowing study

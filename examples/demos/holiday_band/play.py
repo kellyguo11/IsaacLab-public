@@ -18,7 +18,6 @@ from capture import LiveSurfaces, prepare_surfaces
 from controller import drum_finger_command
 from film import ConcertFilm
 from instruments import (
-    KEY_PITCH,
     KICK_KH,
     KICK_RADIUS,
     MALLET_RADIUS,
@@ -141,8 +140,7 @@ def perform(args):
             add_drumstick(builder, hand)
         first_instrument_joint = builder.joint_count
         voices, keys = add_piano(builder)
-        mid = PIANO_Y - 0.27 - 0.5 * KEY_PITCH
-        piano_treads = grand_pedals(builder, mid)
+        piano_treads = grand_pedals(builder, PIANO_Y)
         for name, x, dy, z, r, hand, family in (
             # Seated drummer frame. Forward is +x and the left hand is on +y.
             ("snare", 0.357, -0.035, 0.6152, 0.150, 2, "snare"),
@@ -167,7 +165,7 @@ def perform(args):
         for idx, station in enumerate(stations):
             voices += add_strings(builder, idx, station, hands[4 + idx].tip)
         heel_rail, deck = dress_stage(builder, drum_y)
-        casters = grand_case(builder, mid)
+        casters = grand_case(builder, PIANO_Y)
         filter_sole_contacts(builder, (sostenuto_foot, sustain_foot, hands[3]), (*piano_treads, kick_tread), heel_rail)
         phrases = pedal_phrases(args.bpm) if args.pedals == "score" else [[], []]
         for hand, part in zip(hands, [*parts, *phrases], strict=True):

@@ -122,7 +122,8 @@ def add_piano(builder):
     for i, midi in enumerate(range(21, 109)):
         black = midi % 12 in (1, 3, 6, 8, 10)
         white_index += int(not black)
-        y = PIANO_Y - 0.27 + (25 - white_index - 0.5 * black) * KEY_PITCH
+        # A0 and C8 are white keys 0 and 51. Their midpoint faces the seated pelvis.
+        y = PIANO_Y + (25.5 - white_index - 0.5 * black) * KEY_PITCH
         hz = 440 * 2 ** ((midi - 69) / 12)
         length = min(1.53, np.sqrt(WIRE_TENSION / WIRE_DENSITY) / (2 * hz))
         density = WIRE_TENSION / (2 * hz * length) ** 2
@@ -313,14 +314,14 @@ def cymbal_mount(builder, name, center):
             inertia=wp.mat33(0.00001, 0, 0, 0, 0.00001, 0, 0, 0, 0.00001),
             label=f"{name}_mount_{i}",
         )
-        limit = 0.018 if closed else 0.12
+        limit = 0.008 if closed else 0.12
         hinges.append(
             builder.add_joint_revolute(
                 parent,
                 link,
                 parent_xform=pose(*center) if i == 0 else pose(0, 0, 0),
                 axis=axis,
-                stiffness=16.0 if closed else 1.45,
+                stiffness=26.0 if closed else 1.45,
                 damping=0.045 if closed else 0.011,
                 limit_lower=-limit,
                 limit_upper=limit,
@@ -381,19 +382,21 @@ def add_drum(builder, name, center, radius, tip, family="drum", *, bass_mount=No
         from lutherie import beam, turned
 
         builder.shape_flags[head] &= ~int(newton.ShapeFlags.VISIBLE)
-        profile = [
-            (0.006, -0.003),
-            (0.26 * radius, -0.002),
-            (radius, -0.0045),
+        # One continuous sheet of bronze follows the bell and bow down to the lip.
+        crown = [
+            (0.0055, 0.020),
+            (0.11 * radius, 0.0195),
+            (0.18 * radius, 0.016),
+            (0.24 * radius, 0.010),
+            (0.30 * radius, 0.004),
+            (0.39 * radius, 0.0017),
+            (0.58 * radius, -0.0005),
+            (0.80 * radius, -0.0022),
             (radius, -0.0033),
-            (0.73 * radius, -0.001),
-            (0.46 * radius, 0),
-            (0.30 * radius, 0.003),
-            (0.21 * radius, 0.014),
-            (0.11 * radius, 0.019),
-            (0.006, 0.020),
         ]
-        turned(builder, profile, GOLD, name + "_lathed_bronze", body)
+        thickness = 0.0012 if family == "hat" else 0.0016
+        profile = [(r, h - thickness) for r, h in crown] + list(reversed(crown))
+        turned(builder, profile, GOLD, name + "_lathed_bronze", body, hollow=True)
         builder.add_shape_cylinder(
             body,
             xform=pose(0, 0, 0.023),
@@ -407,8 +410,56 @@ def add_drum(builder, name, center, radius, tip, family="drum", *, bass_mount=No
             body, xform=pose(0, 0, 0.030), radius=0.003, half_height=0.004, color=(0.60, 0.60, 0.61), cfg=passive()
         )
         if family == "hat":
-            # Invert the bottom cymbal so its lip meets the upper cymbal at the edge.
-            turned(builder, [(r, -h - 0.009) for r, h in profile], GOLD, "closed_bottom_hat", transform=pose(x, y, z))
+            # The lower seat is slightly tilted. The far lips nearly meet and the
+            # audience-facing edges show the vent that prevents an air lock.
+            tilt = math.radians(1.25)
+            separation = 2 * (0.0033 + thickness) + radius * math.sin(tilt) + 0.0019
+            lower_pose = wp.transform(wp.vec3(x, y, z - separation), wp.quat_from_axis_angle(wp.vec3(0, 1, 0), tilt))
+            turned(
+                builder,
+                [(r, -h) for r, h in reversed(profile)],
+                GOLD,
+                "closed_bottom_hat",
+                transform=lower_pose,
+                hollow=True,
+            )
+            # Distributed rim contacts carry the transient strike into the lower stand.
+            # The wide upper striking-face proxy is reserved for stick contact.
+            stop_cfg = newton.ModelBuilder.ShapeConfig(density=0, ke=2.4e5, kd=28, gap=0)
+            for angle in np.arange(12) * math.pi / 6:
+                dx, dy = (radius - 0.001) * np.array([math.cos(angle), math.sin(angle)])
+                lip = -0.0033 - thickness
+                top_stop = builder.add_shape_sphere(
+                    body, xform=pose(dx, dy, lip + 0.0006), radius=0.001, cfg=stop_cfg, label="hi_hat_upper_rim_contact"
+                )
+                lower_z = z - separation - lip - dx * math.tan(tilt)
+                seat = builder.add_shape_box(
+                    -1,
+                    xform=pose(x + dx, y + dy, lower_z - 0.0015),
+                    hx=0.003,
+                    hy=0.003,
+                    hz=0.0015,
+                    cfg=stop_cfg,
+                    label="hi_hat_lower_rim_contact",
+                )
+                for shoe in (top_stop, seat):
+                    builder.shape_flags[shoe] &= ~int(newton.ShapeFlags.VISIBLE)
+                builder.add_shape_collision_filter_pair(head, seat)
+            for h, r, length, label in (
+                (-separation - 0.028, 0.020, 0.004, "hi_hat_lower_felt"),
+                (-separation - 0.034, 0.021, 0.002, "hi_hat_seat_cup"),
+                (0.030, 0.008, 0.005, "hi_hat_clutch"),
+                (0.052, 0.0025, 0.022, "hi_hat_pullrod"),
+            ):
+                builder.add_shape_cylinder(
+                    -1,
+                    xform=pose(x, y, z + h),
+                    radius=r,
+                    half_height=length,
+                    color=(0.04, 0.04, 0.04) if "felt" in label else metal,
+                    cfg=passive(),
+                    label=label,
+                )
             # Hinged tread and linkage of the hi-hat stand, held closed for this score.
             box(builder, -1, (x - 0.065, y, 0.014), (0.073, 0.024, 0.006), metal, label="hat_tread")
             beam(builder, (x - 0.023, y, 0.019), (x, y, 0.052), 0.004, metal)
@@ -433,6 +484,7 @@ def add_drum(builder, name, center, radius, tip, family="drum", *, bass_mount=No
         RED,
         "drum_shell",
         transform=pose(x, y, z),
+        hollow=True,
     )
     for angle in np.arange(32) * 2 * math.pi / 32:
         stave_radius = radius + 0.007
@@ -450,27 +502,43 @@ def add_drum(builder, name, center, radius, tip, family="drum", *, bass_mount=No
             cfg=fixture(),
         )
         builder.shape_flags[-1] &= ~int(newton.ShapeFlags.VISIBLE)
-    for dz in (-0.009, -shell_depth):
-        builder.add_shape_cylinder(
-            -1,
-            xform=pose(x, y, z + dz),
-            radius=radius + 0.012,
-            half_height=0.003,
-            color=(0.53, 0.56, 0.58),
-            cfg=passive(),
-            label="chrome_hoop",
-        )
-    for angle in np.arange(8) * math.pi / 4:
-        box(
+    # The top hoop stands just proud of the membrane. A metal disk would cover the head.
+    for dz in (-0.005, -shell_depth):
+        turned(
             builder,
-            -1,
-            (x + (radius + 0.011) * math.cos(angle), y + (radius + 0.011) * math.sin(angle), z - shell_depth / 2),
-            (0.0038, 0.0038, shell_depth * 0.41),
-            (0.53, 0.56, 0.58),
-            label="tension_lug",
+            [(radius - 0.0006, -0.002), (radius + 0.011, -0.004), (radius + 0.010, 0.004), (radius + 0.0015, 0.0055)],
+            metal,
+            "chrome_hoop",
+            transform=pose(x, y, z + dz),
+            hollow=True,
         )
+    builder.add_shape_cylinder(
+        -1,
+        xform=pose(x, y, z - shell_depth),
+        radius=radius,
+        half_height=0.0003,
+        cfg=passive(),
+        color=IVORY,
+        label="drum_bottom_head",
+    )
     from lutherie import beam
 
+    for angle in np.arange(8) * math.pi / 4:
+        lug_x = x + (radius + 0.010) * math.cos(angle)
+        lug_y = y + (radius + 0.010) * math.sin(angle)
+        builder.add_shape_ellipsoid(
+            -1,
+            xform=pose(lug_x, lug_y, z - shell_depth / 2),
+            rx=0.007,
+            ry=0.007,
+            rz=min(0.021, shell_depth / 5),
+            color=metal,
+            cfg=passive(),
+            label="tension_lug",
+        )
+        beam(builder, (lug_x, lug_y, z - shell_depth + 0.002), (lug_x, lug_y, z - 0.002), 0.0021, metal)
+        for dz in (-0.001, -shell_depth):
+            box(builder, -1, (lug_x, lug_y, z + dz), (0.0032, 0.0032, 0.0026), metal, label="chrome_lug_head")
     if name == "rack_tom":
         # The upright is socketed into the top of the bass shell.
         mount_x, mount_y = bass_mount

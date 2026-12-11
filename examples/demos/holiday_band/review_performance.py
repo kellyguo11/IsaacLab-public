@@ -222,6 +222,47 @@ def stage_support(take):
     )
 
 
+def instrument_layout(take):
+    """Measure seating and the separation of the mounted hi-hat lips on the solver clock."""
+    from scipy.spatial.transform import Rotation
+
+    stage = json.loads((take / "stage.json").read_text())
+    bodies = stage["bodies"]
+    shapes = {s["label"]: s for s in stage["shapes"]}
+    with np.load(take / "body-poses.npz") as data:
+        first = data["world_xyzw"][0]
+    hip = next(i for i, name in enumerate(bodies) if name.startswith("piano/") and name.endswith("/pelvis"))
+    mid = first[[bodies.index("key_21"), bodies.index("key_108")], 1].mean()
+    result = {"pianist_from_keyboard_midpoint_mm": float(1000 * (first[hip, 1] - mid))}
+    if bench := shapes.get("piano_cushion"):
+        result["bench_from_keyboard_midpoint_mm"] = float(1000 * (bench["pose"][1] - mid))
+
+    if not all(name in shapes for name in ("hi_hat_lathed_bronze", "closed_bottom_hat")):
+        return result
+    with np.load(take / "geometry.npz") as meshes:
+        rims = []
+        for name, upper in (("hi_hat_lathed_bronze", True), ("closed_bottom_hat", False)):
+            shape = shapes[name]
+            vertices = meshes[shape["mesh"] + "_v"]
+            radii = np.linalg.norm(vertices[:, :2], axis=1)
+            lip = vertices[np.isclose(radii, radii.max(), atol=1e-6)]
+            lip = lip[np.isclose(lip[:, 2], lip[:, 2].min() if upper else lip[:, 2].max())]
+            lip = lip[np.argsort(np.arctan2(lip[:, 1], lip[:, 0]))]
+            pose = shape["pose"]
+            rims.append(Rotation.from_quat(pose[3:]).apply(lip) + pose[:3])
+    with np.load(take / "telemetry.npz") as data:
+        joints = data["instrument_joints"].tolist()
+        axes = [joints.index("hi_hat" + suffix) for suffix in ("_tilt_0", "_tilt_1", "_displacement")]
+        q = data["instrument_q"][:, axes]
+    # X then local Y tilt, followed by displacement along the rotated local Z.
+    up_z = Rotation.from_euler("XY", q[:, :2]).as_matrix()[:, 2, :]
+    mount_z = first[shapes["hi_hat_lathed_bronze"]["body"], 2]
+    gap = (up_z @ rims[0].T + (mount_z + up_z[:, 2] * q[:, 2])[:, None] - rims[1][:, 2]) * 1000
+    result["hi_hat_mounted_rim_gap_mm"] = [float(gap.min()), float(gap.max())]
+    result["hi_hat_steps_with_overlapping_rims"] = int(np.count_nonzero(np.min(gap, axis=1) < 0))
+    return result
+
+
 def plot_motion(take, surfaces):
     import matplotlib
 
@@ -287,6 +328,8 @@ if __name__ == "__main__":
     )
     if support := stage_support(args.take):
         metrics["grand_support"] = support
+    if (args.take / "body-poses.npz").exists():
+        metrics["instrument_layout"] = instrument_layout(args.take)
     if args.previous:
         metrics["previous_ensemble"] = timing(args.previous)
     (args.take / "performance-review.json").write_text(json.dumps(metrics, indent=2) + "\n")

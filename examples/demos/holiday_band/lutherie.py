@@ -51,7 +51,7 @@ def ring(x, y0, y1, z0, z1, thick):
     return [(x, y0, z0), (x, y1, z1), (x, y1, z1 + thick), (x, y0, z0 + thick)]
 
 
-def turned(builder, profile, color, label, body=-1, transform=None):
+def turned(builder, profile, color, label, body=-1, transform=None, hollow=False):
     """Revolve a radial cross section around the local z axis for castings and turned wood."""
     n = 96
     angles = np.arange(n) * 2 * np.pi / n
@@ -63,8 +63,13 @@ def turned(builder, profile, color, label, body=-1, transform=None):
             b = j * n + (i + 1) % n
             faces.extend((a, b, b + n, a, b + n, a + n))
     last = n * (len(profile) - 1)
-    for i in range(1, n - 1):
-        faces.extend((0, i + 1, i, last, last + i, last + i + 1))
+    if hollow:
+        for i in range(n):
+            j = (i + 1) % n
+            faces.extend((last + i, last + j, j, last + i, j, i))
+    else:
+        for i in range(1, n - 1):
+            faces.extend((0, i + 1, i, last, last + i, last + i + 1))
     mesh = newton.Mesh(np.array(verts, dtype=np.float32), np.array(faces, dtype=np.int32), compute_inertia=False)
     return builder.add_shape_mesh(body, mesh=mesh, xform=transform, color=color, cfg=passive(), label=label)
 
@@ -222,7 +227,7 @@ def beam(builder, a, b, radius, color, body=-1):
     )
 
 
-def carved_bridge(builder, body, at, scale, name):
+def carved_bridge(builder, body, at, scale, name, top):
     """Maple bridge with feet, kidneys and heart cut through both faces."""
     from scipy.spatial import Delaunay
 
@@ -310,7 +315,11 @@ def carved_bridge(builder, body, at, scale, name):
     tri = tri[keep]
     n = len(points)
     vertices = [
-        (at + sign * (0.0023 - 0.0010 * z / 25) * scale, y * 0.001 * scale, (z - 25) * 0.001 * scale)
+        (
+            at + sign * (0.0023 - 0.0010 * z / 25) * scale,
+            y * 0.001 * scale,
+            (1 - z / 25) * top(at / scale, y * 0.001) * scale,
+        )
         for sign in (-1, 1)
         for y, z in points
     ]
@@ -346,6 +355,66 @@ def add_fingerboard(builder, body, scale, k, name):
         np.asarray(vertices, dtype=np.float32), np.asarray(faces, dtype=np.int32), compute_inertia=False
     )
     builder.add_shape_mesh(body, mesh=board, cfg=passive(), color=(0.031, 0.026, 0.022), label=name + "_fingerboard")
+
+
+def pierced_table(builder, body, name, stations, width, top, bridge, k):
+    """Carve both soundholes through a 2.8 mm arched plate, with the inner nicks at the bridge."""
+    import shapely
+    from shapely.geometry import LineString, Point, Polygon
+
+    # Cubic centerline in millimetres. Each wing curls back into its eye.
+    curves = [
+        [(-31.5, 21.5), (-41, 21), (-40, 32), (-29, 31)],
+        [(-29, 31), (-20, 31), (-10, 27.5), (0, 29)],
+        [(0, 29), (12, 30), (27, 31), (34, 36)],
+        [(34, 36), (41, 41), (35, 47), (31, 41.5)],
+    ]
+    t = np.linspace(0, 1, 25)[:, None]
+    path = np.concatenate(
+        [
+            (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t**2 * c + t**3 * d
+            for a, b, c, d in np.asarray(curves)
+        ]
+    )
+    cuts = []
+    for side in (-1, 1):
+
+        def xy(dx, y):
+            return (bridge + dx * 0.001, side * y * 0.001)
+
+        cuts.append(
+            shapely.union_all(
+                [
+                    LineString([xy(x, y) for x, y in path]).buffer(0.00145),
+                    Point(xy(*path[0])).buffer(0.00345),
+                    Point(xy(*path[-1])).buffer(0.0042),
+                    Polygon([xy(-2.1, 29), xy(0, 24.4), xy(1.2, 29)]),
+                    Polygon([xy(-0.5, 29.5), xy(1.2, 34.0), xy(3.4, 30)]),
+                ]
+            )
+        )
+    across = np.linspace(-1, 1, 19)
+    grid = np.stack(np.broadcast_arrays(stations[:, None], width(stations)[:, None] * across), axis=-1)
+    cells = shapely.polygons(
+        np.stack((grid[:-1, :-1], grid[1:, :-1], grid[1:, 1:], grid[:-1, 1:]), axis=-2).reshape(-1, 4, 2)
+    )
+    triangles = shapely.get_parts(
+        shapely.constrained_delaunay_triangles(shapely.difference(cells, shapely.union_all(cuts)))
+    )
+    coords = shapely.get_coordinates(triangles).reshape(-1, 4, 2)[:, :3]
+    xy_points, indices = np.unique(np.round(coords.reshape(-1, 2), 10), axis=0, return_inverse=True)
+    z = top(xy_points[:, 0], xy_points[:, 1])
+    vertices = np.vstack([np.column_stack((xy_points, z - depth)) for depth in (0.0, 0.0028)])
+    n = len(xy_points)
+    faces = indices.reshape(-1, 3)
+    # GEOS triangles are clockwise. Close both the outer edge and the aperture walls.
+    faces = faces[:, ::-1]
+    edges = np.concatenate((faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]))
+    _, first, counts = np.unique(np.sort(edges, axis=1), axis=0, return_index=True, return_counts=True)
+    a, b = edges[first[counts == 1]].T
+    indices = np.vstack((faces, faces[:, ::-1] + n, np.column_stack((b, a, a + n)), np.column_stack((b, a + n, b + n))))
+    mesh = newton.Mesh((vertices * k).astype(np.float32), indices.astype(np.int32).ravel(), compute_inertia=False)
+    builder.add_shape_mesh(body, mesh=mesh, cfg=passive(), color=(0.55, 0.22, 0.077), label=name + "_spruce_table")
 
 
 def add_strings(builder, idx, station, pick):
@@ -405,14 +474,17 @@ def add_strings(builder, idx, station, pick):
             0.010,
         ]
     )
+    bridge = 0.22 * scale
+    # A 195 mm body stop locates the bridge relative to the top edge on the violin.
+    size += bridge / k - 0.195 - size[0]
     width = PchipInterpolator(size, widths)
 
     def top(s, y):
-        w = float(width(np.clip(s, *size[[0, -1]])))
+        w = width(np.clip(s, *size[[0, -1]]))
         return (
             -0.035
             + 0.015
-            * max(0, 1 - (y / w) ** 2)
+            * np.maximum(0, 1 - (y / w) ** 2)
             * np.sin(np.pi * (np.clip(s, *size[[0, -1]]) - size[0]) / (size[-1] - size[0])) ** 0.65
         )
 
@@ -443,7 +515,7 @@ def add_strings(builder, idx, station, pick):
         vertices.extend(ring)
     n = 2 * len(lateral)
     for i in range(len(stations) - 1):
-        for j in range(n):
+        for j in range(len(lateral) - 1, n):
             a = i * n + j
             b = i * n + (j + 1) % n
             faces.extend((a, b + n, b, a, a + n, b + n))
@@ -461,7 +533,7 @@ def add_strings(builder, idx, station, pick):
             path = [(u, side * (width(u) - offset), top(u, side * (width(u) - offset)) + 0.00025) for u in stations]
             for a, b in zip(path, path[1:]):
                 wire(a, b, r, color)
-    bridge = 0.22 * scale
+    pierced_table(builder, body, name, stations, width, top, bridge / k, k)
     add_fingerboard(builder, body, scale, k, name)
     # Maple neck and heel below the ebony playing surface.
     for z, color, thickness, label in ((-0.015, (0.63, 0.37, 0.18), 0.009, "neck"),):
@@ -495,14 +567,14 @@ def add_strings(builder, idx, station, pick):
         p = (scroll_x + 0.014 + j * 0.009, side * 0.028, -0.012)
         wire((p[0], 0, p[2]), p, 0.0027, (0.062, 0.039, 0.021))
         oval(p, (0.0064, 0.004, 0.0085), (0.075, 0.042, 0.021), "peg")
-    carved_bridge(builder, body, bridge, k, name)
+    carved_bridge(builder, body, bridge, k, name, top)
     tail = []
     for x, w, z in (
-        (0.095, 0.0155, -0.008),
-        (0.098, 0.016, -0.008),
-        (0.115, 0.012, -0.011),
-        (0.147, 0.007, -0.021),
-        (0.158, 0.004, -0.026),
+        (0.123, 0.0155, -0.008),
+        (0.128, 0.016, -0.008),
+        (0.153, 0.012, -0.011),
+        (0.200, 0.007, -0.021),
+        (0.218, 0.004, -0.026),
     ):
         tail.append(
             [
@@ -513,40 +585,21 @@ def add_strings(builder, idx, station, pick):
             ]
         )
     boards(builder, tail, (0.035, 0.030, 0.024), name + "_tailpiece", body=body)
-    for j, dy in enumerate(string_offsets(idx)):
-        oval((0.102, (dy / k) * 0.66, -0.0064), (0.0017, 0.0017, 0.0011), (0.65, 0.66, 0.65), "fine_tuner")
     for side in (-1, 1):
-        path = np.array(
-            [
-                [-0.034, 0.044],
-                [-0.029, 0.048],
-                [-0.021, 0.048],
-                [-0.010, 0.044],
-                [0.001, 0.043],
-                [0.013, 0.046],
-                [0.021, 0.053],
-                [0.029, 0.057],
-                [0.033, 0.053],
-            ]
-        )
-        rows = []
-        for j, (s0, y) in enumerate(path):
-            y *= side
-            w = 0.0009 + 0.0013 * np.sin(j * np.pi / (len(path) - 1)) ** 2
-            z = top(s0, y) + 0.00055
-            rows.append([(s0, (y - w), z), (s0, (y + w), z), (s0, (y + w), z + 0.00025), (s0, (y - w), z + 0.00025)])
-        boards(builder, np.asarray(rows) * k, (0.018, 0.010, 0.006), name + "_soundhole", body=body)
-        for s0, y in path[[0, -1]]:
-            oval((s0, side * y, top(s0, y) + 0.0006), (0.0035, 0.0031, 0.0009), (0.022, 0.014, 0.008), "eye")
+        wire((0.215, side * 0.0035, -0.026), (size[-1], side * 0.002, -0.043), 0.0009, (0.08, 0.06, 0.04))
+    for dy in string_offsets(idx):
+        oval((0.128, (dy / k) * 0.66, -0.0064), (0.0017, 0.0017, 0.0011), (0.65, 0.66, 0.65), "fine_tuner")
     if idx != 3:
-        oval((0.147, 0.036, -0.026), (0.050, 0.034, 0.012), (0.052, 0.037, 0.028), "chinrest")
-        oval((0.112, 0, -0.073), (0.055, 0.029, 0.009), (0.055, 0.047, 0.039), "shoulder_pad")
+        oval((0.199, 0.036, -0.026), (0.050, 0.034, 0.012), (0.052, 0.037, 0.028), "chinrest")
+        oval((0.169, 0, -0.073), (0.055, 0.029, 0.009), (0.055, 0.047, 0.039), "shoulder_pad")
     else:
         # Register the rubber tip on the floor with the upper bout between the knees.
         local_y = 0.0
         pin_z = -0.050 * k
         length = (-origin[2] - axes[2, 2] * pin_z) / axes[2, 0]
-        beam(builder, (0.174 * k, local_y, pin_z), (length - 0.010, local_y, pin_z), 0.0038, (0.65, 0.66, 0.65), body)
+        beam(
+            builder, (size[-1] * k, local_y, pin_z), (length - 0.010, local_y, pin_z), 0.0038, (0.65, 0.66, 0.65), body
+        )
         builder.add_shape_sphere(
             body,
             xform=pose(length - 0.003, local_y, pin_z),
@@ -584,7 +637,7 @@ def add_strings(builder, idx, station, pick):
         builder.add_shape_mesh(
             body, mesh=mesh, cfg=passive(), color=(0.74, 0.73, 0.68), label=f"{name}_{midi}_speaking_string"
         )
-        beam(builder, (bridge, dy, 0), (0.14 * k, dy * 0.4, -0.009 * k), 0.00057, GOLD, body)
+        beam(builder, (bridge, dy, 0), (0.128 * k, dy * 0.66, -0.0064 * k), 0.00057, GOLD, body)
         voice = Voice(
             f"{name}_{midi}",
             tuple(at),
@@ -666,7 +719,7 @@ def add_kick(builder, station):
     forward = wp.quat_from_axis_angle(wp.vec3(0, 1, 0), math.pi / 2)
 
     def shell(profile, color, label):
-        turned(builder, profile, color, label, transform=wp.transform(wp.vec3(cx, y, cz), forward))
+        turned(builder, profile, color, label, transform=wp.transform(wp.vec3(cx, y, cz), forward), hollow=True)
 
     shell(
         [(r, 0.002), (r + 0.006, 0.003), (r + 0.009, 0.012), (r + 0.009, 0.322), (r + 0.006, 0.332), (r, 0.333)],
@@ -698,5 +751,6 @@ def add_kick(builder, station):
         half_height=0.003,
         cfg=fixture(),
         color=(0.085, 0.11, 0.12),
+        label="kick_resonant_head",
     )
     return Voice("kick", (cx, y, cz), (cx + 0.16, y, cz), skin, tip, r, modes, "kick", 0), tread

@@ -15,8 +15,6 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
-KEY_FRONT_VIEW = ((0.235, 0.254, 0.770), (0.385, 0.278, 0.717), 43, 11)
-
 
 def matrix(pose):
     x, y, z, qx, qy, qz, qw = pose
@@ -124,6 +122,7 @@ class Stage:
                 self.piano_bodies = {int(body): i for i, body in enumerate(recording["piano_bodies"])}
                 self.piano_motion = recording["piano_world_xyzw"]
                 self.piano_fps = float(recording["piano_fps"])
+        self.middle_e = float(self.poses[0, self.layout["bodies"].index("key_64"), 1])
         self.surfaces = {}
         recording = args.take / "surface-motion.npz"
         if recording.exists():
@@ -150,8 +149,9 @@ class Stage:
         self.materials = {}
         for key, color, r, metal, coat, grain in (
             ("lacquer", (0.008, 0.009, 0.010), 0.19, 0.08, 0.43, False),
-            ("ebony", (0.020, 0.014, 0.010), 0.27, 0, 0.32, False),
+            ("ebony", (0.015, 0.011, 0.008), 0.39, 0, 0.12, False),
             ("ivory", (0.83, 0.79, 0.65), 0.29, 0, 0.17, False),
+            ("varnished spruce", (0.27, 0.078, 0.019), 0.32, 0, 0.27, False),
             ("maple", (0.225, 0.055, 0.013), 0.27, 0, 0.43, True),
             ("walnut", (0.135, 0.064, 0.028), 0.34, 0, 0.21, True),
             ("spruce", (0.53, 0.31, 0.13), 0.37, 0, 0.14, True),
@@ -161,9 +161,10 @@ class Stage:
             ("steel", (0.34, 0.39, 0.41), 0.29, 0.82, 0, False),
             ("machined aluminum", (0.52, 0.55, 0.58), 0.31, 0.84, 0.10, False),
             ("link bearings", (0.12, 0.13, 0.14), 0.28, 0.72, 0.03, False),
-            ("ceramic", (0.42, 0.46, 0.48), 0.33, 0.29, 0.17, False),
+            ("ceramic", (0.40, 0.43, 0.45), 0.39, 0.20, 0.09, False),
             ("polymer", (0.025, 0.029, 0.031), 0.42, 0.08, 0.07, False),
-            ("visor", (0.012, 0.022, 0.030), 0.11, 0.39, 0.55, False),
+            ("graphite shell", (0.030, 0.037, 0.043), 0.35, 0.37, 0.12, False),
+            ("visor", (0.009, 0.021, 0.035), 0.19, 0.26, 0.31, False),
             ("leather", (0.021, 0.019, 0.017), 0.45, 0.02, 0.07, False),
             ("drumskin", (0.60, 0.59, 0.54), 0.63, 0.01, 0.05, False),
             ("burgundy", (0.205, 0.026, 0.019), 0.24, 0.05, 0.61, True),
@@ -233,6 +234,37 @@ class Stage:
             links.new(previous, mix.inputs[1])
             links.new(tone.outputs[0], mix.inputs[2])
             links.new(mix.outputs[0], socket)
+        # Bookmatch a straight-grained strip from the wood photograph across the center seam.
+        top = self.materials["varnished spruce"].node_tree
+        coords = top.nodes.new("ShaderNodeTexCoord")
+        xyz = top.nodes.new("ShaderNodeSeparateXYZ")
+        top.links.new(coords.outputs["Generated"], xyz.inputs[0])
+        mirror = top.nodes.new("ShaderNodeMath")
+        mirror.operation = "SUBTRACT"
+        top.links.new(xyz.outputs["Y"], mirror.inputs[0])
+        mirror.inputs[1].default_value = 0.5
+        absolute = top.nodes.new("ShaderNodeMath")
+        absolute.operation = "ABSOLUTE"
+        top.links.new(mirror.outputs[0], absolute.inputs[0])
+        across = top.nodes.new("ShaderNodeMath")
+        across.operation = "MULTIPLY_ADD"
+        across.inputs[1].default_value = 0.17
+        across.inputs[2].default_value = 0.715
+        top.links.new(absolute.outputs[0], across.inputs[0])
+        uv = top.nodes.new("ShaderNodeCombineXYZ")
+        top.links.new(across.outputs[0], uv.inputs["X"])
+        top.links.new(xyz.outputs["X"], uv.inputs["Y"])
+        spruce_photo = top.nodes.new("ShaderNodeTexImage")
+        spruce_photo.image = photograph
+        top.links.new(uv.outputs[0], spruce_photo.inputs["Vector"])
+        varnish = top.nodes.new("ShaderNodeValToRGB")
+        for element, position, shade in zip(
+            varnish.color_ramp.elements, (0.009, 0.095), ((0.20, 0.055, 0.013, 1), (0.36, 0.121, 0.031, 1))
+        ):
+            element.position = position
+            element.color = shade
+        top.links.new(spruce_photo.outputs["Color"], varnish.inputs[0])
+        top.links.new(varnish.outputs["Color"], top.nodes.get("Principled BSDF").inputs["Base Color"])
         for key, scale, depth in (
             ("leather", 1100, 0.00016),
             ("drumskin", 1800, 0.000065),
@@ -304,7 +336,11 @@ class Stage:
     @staticmethod
     def player_material(name, leaf, kind, color, scale):
         """Assign the robot and hand-tool finishes to the recorded collision and visual geometry."""
-        if "tactile_mallet" in name or "mallet_core" in name:
+        if "head_sensor_enclosure" in name:
+            mat = "polymer"
+        elif "head_optical_window" in name:
+            mat = "visor"
+        elif "tactile_mallet" in name or "mallet_core" in name:
             mat = "leather"
         elif "_grip_collar" in name:
             mat = "rubber"
@@ -325,7 +361,7 @@ class Stage:
             mat = "machined aluminum"
         elif kind in ("MESH", "CONVEX_MESH"):
             mat = (
-                "visor"
+                "graphite shell"
                 if "torso_link" in leaf and color.mean() < 0.24
                 else "ceramic"
                 if color.mean() > 0.38
@@ -348,14 +384,24 @@ class Stage:
         if body < 0 and ((z < 0 and kind != "MESH") or x < -0.88):
             return
         if leaf == "free_bow":
-            mat = "ivory" if color.min() > 0.55 else "ebony" if color.max() < 0.16 else "maple"
+            mat = (
+                "ivory"
+                if color.min() > 0.55
+                else "leather"
+                if kind == "CYLINDER"
+                else "ebony"
+                if color.max() < 0.16
+                else "maple"
+            )
         elif name.endswith("_bowed_D"):
             mat = "steel"
         elif parent and "/" in parent and "instrument_case" not in parent:
             mat = self.player_material(name, leaf, kind, color, s["scale"])
         elif "instrument_case" in parent:
             mat = (
-                "maple"
+                "varnished spruce"
+                if name.endswith("_spruce_table")
+                else "maple"
                 if "varnished" in name or np.allclose(color, (0.43, 0.147, 0.054), atol=0.015)
                 else "hole"
                 if "soundhole" in name or "eye" in name
@@ -367,13 +413,19 @@ class Stage:
                 if abs(color[0] - color[1]) < 0.11
                 else "walnut"
             )
-        elif "stand_foot" in name or "cymbal_felt" in name:
+        elif "stand_foot" in name or "cymbal_felt" in name or "hi_hat_lower_felt" in name:
             mat = "rubber"
         elif "felt" in name:
             mat = "felt"
+        elif "kick_resonant_head" in name:
+            mat = "rubber"
+        elif "drum_bottom_head" in name:
+            mat = "drumskin"
         elif "drum_shell" in name:
             mat = "burgundy"
-        elif "chrome" in name or "tension_lug" in name:
+        elif (
+            "chrome" in name or "tension_lug" in name or name in ("hi_hat_clutch", "hi_hat_pullrod", "hi_hat_seat_cup")
+        ):
             mat = "chrome"
         elif "cushion" in name:
             mat = "leather"
@@ -586,7 +638,7 @@ class Stage:
             return
         melody = arrangement(60)[0][0]
         beat0 = melody[0].time
-        origin = Vector((0.548, 0.430, 0.792))
+        origin = Vector((0.548, self.middle_e + 0.150, 0.792))
         right = Vector((0, -1, 0))
         up = Vector((0.402, 0, 0.916))
         front = right.cross(up)
@@ -629,7 +681,19 @@ class Stage:
             length = math.hypot(dx, dy)
             a = -dy * weight / (2 * length)
             b = dx * weight / (2 * length)
-            ink_polygon(((x + a, y + b), (x - a, y - b), (x1 - a, y1 - b), (x1 + a, y1 + b)))
+            # Long staff lines must bend with the sheet between their endpoints.
+            steps = max(1, math.ceil(abs(dx) / (width / 16)))
+            for i in range(steps):
+                start = (x + dx * i / steps, y + dy * i / steps)
+                end = (x + dx * (i + 1) / steps, y + dy * (i + 1) / steps)
+                ink_polygon(
+                    (
+                        (start[0] + a, start[1] + b),
+                        (start[0] - a, start[1] - b),
+                        (end[0] - a, end[1] - b),
+                        (end[0] + a, end[1] + b),
+                    )
+                )
 
         spacing = 0.0026
         for page in range(2):
@@ -638,7 +702,7 @@ class Stage:
             for row in range(4):
                 y = 0.162 - row * 0.0415
                 for k in range(5):
-                    line(x0, y + k * spacing, x1, y + k * spacing, 0.00020)
+                    line(x0, y + k * spacing, x1, y + k * spacing, 0.00026)
                 for x in (x0, x0 + 0.5 * (x1 - x0), x1):
                     line(x, y, x, y + 4 * spacing, 0.00027)
                 start = page * 32 + row * 8
@@ -946,34 +1010,36 @@ class Stage:
         y = self.drum_y
         return (0.98, y + 0.17, 1.54), (0.28, y + 0.08, 0.69), 42, 11
 
+    def keyboard_view(self):
+        y = self.middle_e
+        return (0.255, y + 0.165, 0.789), (0.393, y, 0.717), 44, 14
+
     def place_concert_cameras(self):
         """Bind each cut to a stationary camera so the shutter stays within a shot."""
         y = self.drum_y
         free_sticks = "drums/left_stick" in self.layout["bodies"]
+        wide = ((5.65, -1.05, 2.77), (0.32, -0.18, 0.70), 30)
         shots = [
-            (0, (5.40, -0.38, 2.14), (0.35, -0.22, 0.64), 29),
-            (1.14, *KEY_FRONT_VIEW),
-            (3.36, (-0.61, 0.02, 1.24), (0.20, 0.47, 0.69), 32),
-            (4.85, *KEY_FRONT_VIEW),
+            (0, *wide),
+            (32.70, *wide),
+            (0.98, *self.keyboard_view()),
+            (3.78, (-1.13, self.middle_e + 0.11, 1.54), (0.28, self.middle_e, 0.68), 31),
             (8.65 if free_sticks else 7.25, (1.28, 0.67, 1.54), (0.15, 1.72, 1.08), 44),
-            (9.25, (2.45, -1.74, 0.46), (1.07, 0.32, 0.43), 32),
-            (10.7, (0.305, 0.072, 0.815), (0.385, 0.275, 0.719), 44, 11),
-            (12.1, (1.94, y - 0.55, 1.15), (0.19, y, 0.54), 29),
+            (7.62 if free_sticks else 9.25, (2.45, -1.74, 0.46), (1.07, 0.32, 0.43), 32),
+            (10.7, (0.305, self.middle_e - 0.208, 0.815), (0.385, self.middle_e - 0.005, 0.719), 44, 11),
+            (13.30, (1.94, y - 0.55, 1.15), (0.19, y, 0.54), 29),
             (14.8, (-0.44, y + 0.02, 1.94), (0.36, y - 0.015, 0.54), 34),
             (16.4, (1.82, y - 2.28, 1.06), (0.14, y - 1.73, 0.59), 27),
             (19.0, (0.58, y - 2.42, 0.90), (0.25, y - 1.72, 0.636), 55),
             (20.8, (-0.81, 0.17, 5.35), (0.34, -0.13, 0.65), 24),
-            (24.4, (0.97, 3.47, 1.42), (0.15, 2.54, 1.08), 41),
             (26.25, (0.74, -0.05, 0.245), (0.31, 0.54, 0.17), 34),
             (27.6, (0.98, y - 1.71, 1.37), (0.18, y - 0.72, 1.07), 37),
-            (29.3, (-0.075, 1.19, 1.29), (0.45, 0.37, 0.70), 43),
-            (32.6, *KEY_FRONT_VIEW),
-            (35.1, (5.34, -0.28, 2.04), (0.17, -0.21, 0.67), 31),
+            (29.3, (-0.24, self.middle_e + 0.86, 1.37), (0.39, self.middle_e + 0.02, 0.68), 43),
         ]
         if free_sticks:
             # Let the first snare-to-ride transfer play through before cutting to the quartet.
-            shots.append((6.78, *self.drum_grip_view()))
-            shots.sort(key=lambda shot: shot[0])
+            shots.append((6.50, *self.drum_grip_view()))
+            shots.append((9.12, (0.37, y + 0.88, 0.703), (0.24, y + 0.365, 0.684), 47, 11))
         if "violin_1/free_bow" in self.layout["bodies"]:
 
             def violin_view(desk, eye, target, lens):
@@ -981,18 +1047,25 @@ class Stage:
                 station = self.poses[0, body, 1]
                 return (eye[0], station + eye[1], eye[2]), (target[0], station + target[1], target[2]), lens
 
+            case = next(
+                i
+                for i, n in enumerate(self.layout["bodies"])
+                if n.startswith("violin_2/") and n.endswith("/instrument_case")
+            )
+            violin = matrix(self.poses[0, case])
             shots.extend(
                 [
-                    (1.55, *violin_view("violin_1", (2.25, 0.30, 1.48), (0.11, 0.45, 1.21), 34)),
-                    (4.0, *violin_view("violin_2", (0.84, -0.47, 1.48), (0.15, 0.07, 1.15), 46)),
-                    (11.18, *violin_view("violin_1", (0.87, -0.24, 1.45), (0.14, 0.12, 1.15), 43)),
+                    (2.28, *violin_view("violin_1", (2.25, 0.30, 1.48), (0.11, 0.45, 1.21), 34)),
+                    (5.20, *violin_view("violin_2", (0.84, -0.47, 1.48), (0.15, 0.07, 1.15), 46)),
+                    (11.82, *violin_view("violin_1", (0.87, -0.24, 1.45), (0.14, 0.12, 1.15), 43)),
                     (21.9, *violin_view("violin_2", (1.65, -0.45, 1.37), (0.14, -0.27, 1.11), 37)),
+                    (24.4, violin @ Vector((-0.12, -0.13, 0.53)), violin @ Vector((0.046, 0, -0.02)), 45, 11),
                     (30.27, *violin_view("violin_1", (2.05, 0.20, 1.43), (0.14, 0.46, 1.18), 34)),
-                    (32.87, (5.40, -0.38, 2.14), (0.35, -0.22, 0.64), 29),
                 ]
             )
-            shots.sort(key=lambda shot: shot[0])
-        for i, (at, *view) in enumerate(shots):
+        else:
+            shots.append((24.4, (0.97, 3.47, 1.42), (0.15, 2.54, 1.08), 41))
+        for i, (at, *view) in enumerate(sorted(shots, key=lambda shot: shot[0])):
             cam = (
                 self.camera if i == 0 else bpy.data.objects.new(f"Camera {i + 1}", bpy.data.cameras.new("Concert lens"))
             )
@@ -1006,7 +1079,7 @@ class Stage:
         if not self.args.detail:
             return
         if self.args.detail == "keyboard":
-            self.aim(self.camera, *KEY_FRONT_VIEW)
+            self.aim(self.camera, *self.keyboard_view())
         elif self.args.detail == "drum_grips":
             self.aim(self.camera, *self.drum_grip_view())
         else:

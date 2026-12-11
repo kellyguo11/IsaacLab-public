@@ -25,6 +25,7 @@ from instruments import (
     WOOD,
     box,
     compliant,
+    passive,
     pose,
 )
 from posture import QUARTET, SEAT_Z, held_model, string_frame
@@ -65,7 +66,12 @@ def register_cap(hand, robot, shape):
         # The Wuji palm's local +X faces the keys and +Z points toward the fingers.
         palm = hand.model.body("right_palm_link").id
         tip_to_palm = wrist_axes.T @ hand.data.xmat[palm].reshape(3, 3)
-        hand.rotation = Rotation.from_euler("y", np.pi / 2 + 0.10) * Rotation.from_matrix(tip_to_palm).inv()
+        # Reach from the right shoulder toward the center octave with a neutral wrist.
+        hand.rotation = (
+            Rotation.from_euler("z", 0.52)
+            * Rotation.from_euler("y", np.pi / 2 + 0.10)
+            * Rotation.from_matrix(tip_to_palm).inv()
+        )
     finger_axes = hand.data.xmat[distal].reshape(3, 3)
     relative = wrist_axes.T @ finger_axes
     cap_axes = relative @ mesh_axes
@@ -150,6 +156,29 @@ def add_robot(builder, directory, pianist, base_y, role=None, wuji_dir=None):
             support.update(held_model(source, model_file, QUARTET.index(role)))
         loaded_model = mujoco.MjModel.from_xml_path(str(model_file))
         robot.add_mjcf(str(model_file), floating=False, parse_sites=False, enable_self_collisions=True)
+    # The Menagerie head STL includes the outer guard and omits the sensor enclosure inside it.
+    torso = next(i for i, label in enumerate(robot.body_label) if label.rsplit("/", 1)[-1] == "torso_link")
+    robot.add_shape_ellipsoid(
+        torso,
+        xform=pose(0.001, 0, 0.382),
+        rx=0.057,
+        ry=0.052,
+        rz=0.079,
+        cfg=passive(),
+        color=(0.07, 0.08, 0.09),
+        label="head_sensor_enclosure",
+    )
+    # The dark horizontal glazing follows the curvature of the housing beneath the brow.
+    glass = []
+    for angle in np.linspace(-0.94, 0.94, 33):
+        for z in (0.397, 0.409):
+            radius = np.sqrt(1 - ((z - 0.382) / 0.079) ** 2)
+            glass.append((0.001 + 0.0575 * radius * np.cos(angle), 0.0525 * radius * np.sin(angle), z))
+    faces = [(i, i + 2, i + 3, i, i + 3, i + 1) for i in range(0, len(glass) - 2, 2)]
+    window = newton.Mesh(
+        np.asarray(glass, dtype=np.float32), np.asarray(faces, dtype=np.int32).ravel(), compute_inertia=False
+    )
+    robot.add_shape_mesh(torso, mesh=window, cfg=passive(), color=(0.03, 0.035, 0.042), label="head_optical_window")
     if role == "drums":
         prepare_hand_colliders(robot)
     offsets = {}
@@ -253,6 +282,8 @@ def add_robot(builder, directory, pianist, base_y, role=None, wuji_dir=None):
             hand.clearance, hand.stroke_height, hand.lift = 0.0034, -0.007, 0.022
         if native_cap:
             register_cap(hand, robot, tip)
+        elif role == "piano":
+            hand.rotation = Rotation.from_euler("z", 0.52) * hand.rotation
         if role == "drums":
             hand.wrist_body = builder.body_count + body
             hand.rotation = Rotation.from_euler("x", 0.4 if side == "right" else -0.4) * Rotation.from_euler("y", 1.48)
@@ -599,10 +630,10 @@ class Hand:
             poses[voice] = (up, down)
             seed = up
         keybeds = {}
-        if self.wuji and self.role == "piano":
+        if self.role == "piano":
             for voice, (_, down) in poses.items():
                 target = np.asarray(voices[voice].target) - [0, self.base_y, self.base_z]
-                keybeds[voice] = self.inverse(target - [0, 0, 0.0066], down)
+                keybeds[voice] = self.inverse(target + self.normal * (self.clearance - 0.0066), down)
         transfers = {}
         for first, second in zip(part, part[1:]):
             key = (first.voice, second.voice)
@@ -625,7 +656,7 @@ class Hand:
                 "violin_2": 0.027,
                 "viola": 0.037,
                 "cello": 0.198,
-                "piano": 0.048 if self.wuji else 0.011,
+                "piano": 0.048 if self.wuji else -0.018,
             }.get(self.role, 0.011 if self.piano else 0.013 if self.side == "left" else 0.012),
             kind="pluck" if self.pluck else self.role,
             keybeds=keybeds,
