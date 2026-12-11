@@ -35,7 +35,7 @@ class StringTouch:
                 cfg = compliant(2.5e7)
                 cfg.sdf_target_voxel_size = 0.0004
                 shape = b.add_shape_box(body, xform=pose, hx=0.0035, hy=BOW_LENGTH / 2, hz=0.00035, cfg=cfg)
-                hand = player.palm
+                hand = player.bow
             else:
                 hand, points = player.caps[side]
                 model = player.model

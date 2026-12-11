@@ -176,7 +176,9 @@ class Player:
             projection = points @ direction
             self.poles[side] = points[projection > projection.max() - 0.0003].mean(axis=0)
         self.palm = model.body("right_palm_link").id
-        # Centre of the ebony frog in the palm's CAD frame for this fixture.
+        self.bow = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "study_bow")
+        self.grip_axes = [model.joint(n).qposadr[0] for n in motor_names("right")]
+        # Handover registration in the right palm CAD frame. IK uses this nominal grip.
         self.grip = np.array([0.07371316, -0.00232238, 0.10011807])
         self.angle = self.basis(self.palm).copy()
         self.slant = self.angle.T @ (AXES @ BOW_AXIS)
@@ -193,12 +195,12 @@ class Player:
 
     def grip_clearances(self):
         """Signed shortest cap-to-frog or cap-to-leather distance for the measured hand pose."""
-        grip_basis = self.basis(self.palm) @ np.column_stack(
+        grip_basis = self.basis(self.bow) @ np.column_stack(
             (np.cross(-self.slant, self.normal), -self.slant, self.normal)
         )
         distances = []
         for body, points in self.bow_fingers:
-            points = (points @ self.basis(body).T + self.data.xpos[body] - self.frog()) @ grip_basis
+            points = (points @ self.basis(body).T + self.data.xpos[body] - self.frog(self.bow)) @ grip_basis
             box = np.abs(points - [0, 0, -0.006]) - [0.006, 0.019, 0.010]
             frog = np.linalg.norm(np.maximum(box, 0), axis=1) + np.minimum(box.max(axis=1), 0)
             rod = points.copy()
@@ -218,8 +220,41 @@ class Player:
         body = self.caps[side][0]
         return self.data.xpos[body] + self.basis(body) @ self.poles[side]
 
-    def frog(self):
-        return self.data.xpos[self.palm] + self.basis(self.palm) @ self.grip
+    def frog(self, body=None):
+        body = self.palm if body is None else body
+        return self.data.xpos[body] + self.basis(body) @ self.grip
+
+    def squeeze(self, initial):
+        """Set bounded finger servo preload against the sides of the frog and leather."""
+        preload = np.array(
+            [
+                0.128183,
+                0.265982,
+                -0.355962,
+                -0.118331,
+                0.241392,
+                -0.126019,
+                0.512171,
+                -0.655674,
+                -0.083828,
+                -0.041277,
+                0.454008,
+                0.077037,
+                -0.409996,
+                0.165777,
+                0.051538,
+                -0.191472,
+                -0.092862,
+                0.017465,
+                -0.046656,
+                0.060881,
+            ]
+        )
+        limits = np.array([self.model.joint(n).range for n in motor_names("right")]).T
+        commands = np.zeros_like(initial)
+        fingers = initial[self.grip_axes]
+        commands[self.grip_axes] = np.clip(fingers + preload, *limits) - fingers
+        return commands
 
     def solve(self, side, xyz, seed):
         names = [f"{side}_{s}_joint" for s in ARM_JOINTS]
