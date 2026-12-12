@@ -8,6 +8,7 @@
 *.gif filter=lfs diff=lfs merge=lfs -text
 *.mp4 filter=lfs diff=lfs merge=lfs -text
 examples/demos/holiday_band/media/*.flac filter=lfs diff=lfs merge=lfs -text
+examples/demos/holiday_band/media/bowed-performance.zip filter=lfs diff=lfs merge=lfs -text
 *.webp filter=lfs diff=lfs merge=lfs -text
 *.pt filter=lfs diff=lfs merge=lfs -text
 *.jit filter=lfs diff=lfs merge=lfs -text

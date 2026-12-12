@@ -17,7 +17,7 @@ import warp as wp
 from isaaclab_newton.physics import MJWarpSolverCfg, NewtonCfg
 from newton.examples import download_external_git_folder
 from players import REVISION
-from score import CHORDS, arrangement
+from score import bowed_notes
 from violin_scene import BOW_AXIS, BRIDGE, HAIR_GAP, HZ, NORMAL, NUT, Player, Y, scene, text, world
 from violin_string import LENGTH
 from violin_study import add_bow, simulate
@@ -30,34 +30,48 @@ from isaaclab.sim import SimulationCfg, build_simulation_context
 class BowPart:
     """Two alternating strokes per bow cycle, independently fingered on the D string."""
 
-    def __init__(self, desk, bpm):
-        parts, self.duration = arrangement(bpm)
-        beat = 60 / bpm
-        section = parts[4 if desk == "violin_1" else 5]
-        pitches = {"C": 64, "F": 65, "G": 62} if desk == "violin_1" else {"C": 67, "F": 62, "G": 67}
-        self.home_pitch = pitches["C"]
-        self.notes = []
-        for bar, (chord, stroke) in enumerate(zip(CHORDS, section, strict=True)):
-            end = stroke.time + (3.55 if bar == len(CHORDS) - 1 else 1.45) * beat
-            if bar + 1 < len(section):
-                end = min(end, section[bar + 1].time - 0.44)
-            self.notes.append((stroke.time, end, pitches[chord], stroke.accent))
-        self.starts = np.array([n[0] for n in self.notes])
+    def __init__(self, desk, bpm, *, nominal_timing=False):
+        self.notes, self.duration = bowed_notes(desk, bpm)
+        self.home_pitch = self.notes[0][2]
+        self.motor_notes = self.notes
+        if not nominal_timing:
+            rehearsal = json.loads(Path(__file__).with_name("bow_rehearsal.json").read_text())
+            if desk == rehearsal["desk"] and bpm == rehearsal["tempo_bpm"]:
+                self.motor_notes = []
+                for note, correction in zip(self.notes, rehearsal["strokes"], strict=True):
+                    start, end, midi, accent = note
+                    beat = (start - self.notes[0][0]) * bpm / 60
+                    if not np.isclose(beat, correction["beat"]) or midi != correction["midi"]:
+                        raise ValueError("The bow rehearsal does not match the score.")
+                    delta = correction["motor_offset_ms"] / 1000
+                    self.motor_notes.append((start + delta, end + delta, midi, accent))
+        self.starts = np.array([n[0] for n in self.motor_notes])
+        # Keep the same finger seated through repeated bow strokes. Its next lift
+        # is dictated by a change of fingering or the end of a musical phrase.
+        self.fingering = []
+        for start, end, midi, _ in self.notes:
+            if self.fingering and self.fingering[-1][2] == midi and start - self.fingering[-1][1] < 1.5:
+                self.fingering[-1] = (self.fingering[-1][0], end, midi)
+            else:
+                self.fingering.append((start, end, midi))
+        self.finger_starts = np.array([n[0] for n in self.fingering])
 
     def loads(self, time):
-        index = min(np.searchsorted(self.starts - 0.285, time, side="right"), len(self.notes)) - 1
-        if index < 0:
-            return 0.0, 0.0
-        start, end, midi, accent = self.notes[index]
+        index = np.searchsorted(self.starts - 0.18, time, side="right") - 1
+        finger = np.searchsorted(self.finger_starts - 0.28, time, side="right") - 1
+        start, end, midi = self.fingering[max(0, finger)]
         stop = np.interp(time, [start - 0.28, start - 0.16, end + 0.035, end + 0.15], [0, 1.65, 1.65, 0])
+        if index < 0:
+            return stop if midi > 62 else 0.0, 0.0
+        start, end, _, accent = self.motor_notes[index]
         # Keep light contact in the rests. The stopped bow damps the wire and can
         # reverse direction without a second airborne approach.
-        load = 0.14 + 0.13 * accent
+        load = 0.17 + 0.12 * accent
         bow = np.interp(
             time, [start - 0.18, start - 0.10, start - 0.04, end, end + 0.015], [0.0, 0.12, load, load, 0.0]
         )
-        if self.notes[0][0] - 0.16 <= time <= self.notes[-1][1]:
-            bow = max(0.11, bow)
+        if self.notes[0][0] - 0.36 <= time <= self.notes[-1][1]:
+            bow = max(0.16, bow)
         else:
             bow = 0.0
         return stop if midi > 62 else 0.0, bow
@@ -81,7 +95,7 @@ class BowPart:
         left.append((0.0, finger(self.notes[0][2], False)))
         travel = 0.046
         cues = [(0.0, travel, 0.013)]
-        for i, (start, end, midi, accent) in enumerate(self.notes):
+        for start, end, midi in self.fingering:
             left.extend(
                 [
                     (start - 0.28, finger(midi, False)),
@@ -90,16 +104,26 @@ class BowPart:
                     (end + 0.15, finger(midi, False)),
                 ]
             )
-            finish = 0.046 if i % 2 else 0.115 + 0.047 * accent
-            # Lead the arm by its direction-dependent mechanical attack time.
-            lead = 0.167 if i % 2 else 0.085
+        for i, (start, end, _, accent) in enumerate(self.motor_notes):
+            # The return stroke takes longer to speak. Scale the lead for a
+            # sustained stroke and the excursion for the length of this note.
+            lead = 0.148 if i % 2 else 0.073
             draw = start - lead * min(1.0, (0.78 / (end - start)) ** 0.55)
             if i == 0:
-                cues.extend([(start - 0.29, travel, 0.013), (start - 0.155, travel, 0.00136)])
-            cues.append((draw, travel, 0.00136))
+                draw = start - 0.137
+            excursion = (end - draw) * (0.093 + 0.050 * accent)
+            finish = np.clip(travel + (-excursion if i % 2 else excursion), 0.044, 0.155)
+            if i:
+                draw = max(draw, cues[-1][0] + 0.006)
+            if i == 0:
+                cues.extend([(start - 0.52, travel, 0.013), (start - 0.4, travel, 0.00136)])
+            # Compensate the bow lifting as the sliding force reverses at the frog.
+            height = 0.00055 if i % 2 else 0.00136
+            cues.append((draw, travel, height))
             for u in np.linspace(0, 1, 9)[1:]:
                 y = travel + (finish - travel) * u
-                cues.append((draw + (end - draw) * u, y, 0.00136))
+                h = np.interp(u, [0.0, 0.35, 0.65, 1.0], [height, height, 0.00136, 0.00136])
+                cues.append((draw + (end - draw) * u, y, h))
             travel = finish
         left.append((self.duration, left[-1][1]))
         cues.extend([(self.notes[-1][1] + 0.14, travel, 0.015), (self.duration, travel, 0.015)])
@@ -110,8 +134,8 @@ class BowPart:
         return left, right
 
 
-def record(desk, bpm, destination, device, release_at=None):
-    part = BowPart(desk, bpm)
+def record(desk, bpm, destination, device, release_at=None, *, nominal_timing=False):
+    part = BowPart(desk, bpm, nominal_timing=nominal_timing)
     if release_at is not None and not 0 <= release_at < part.duration:
         raise ValueError("The release must fall inside the performance.")
     destination.mkdir(exist_ok=True, parents=True)
@@ -198,5 +222,8 @@ if __name__ == "__main__":
     parser.add_argument("--bpm", type=float, default=112.0)
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--release-at", type=float, help="Open the right hand at this score time in seconds.")
+    parser.add_argument(
+        "--nominal-timing", action="store_true", help="Run the bow controller before rehearsal corrections."
+    )
     args = parser.parse_args()
-    record(args.desk, args.bpm, args.output, args.device, args.release_at)
+    record(args.desk, args.bpm, args.output, args.device, args.release_at, nominal_timing=args.nominal_timing)

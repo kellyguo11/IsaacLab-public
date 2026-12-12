@@ -37,7 +37,6 @@ def excerpt(stage):
 
 def compare(previous, revised, output):
     takes = [excerpt(previous), excerpt(revised)]
-    score = json.loads((revised / "performance.json").read_text())["bowed_parts"]
     mixes = [stems.sum(axis=0) for stems in takes]
     pause = 0.75
     audio = np.concatenate([mixes[0], np.zeros((round(RATE * pause), 2)), mixes[1]])
@@ -49,7 +48,8 @@ def compare(previous, revised, output):
     headings = ("Previous recital", "Revised recital")
     font = ImageFont.load_default(size=19)
     cards = []
-    for label, tracks in zip(headings, takes, strict=True):
+    for label, tracks, stage in zip(headings, takes, (previous, revised), strict=True):
+        score = json.loads((stage / "performance.json").read_text())["bowed_parts"]
         card = Image.new("RGB", (WIDTH, HEIGHT), "#192025")
         pen = ImageDraw.Draw(card)
         pen.text((30, 20), label, font=ImageFont.load_default(size=32), fill="white")
@@ -60,10 +60,17 @@ def compare(previous, revised, output):
             pen.line((left, y + 52, right, y + 52), fill="#516166")
             for n in score[desk]["notes"]:
                 if START <= n["start_s"] < END:
-                    x1, x2 = position(n["start_s"]), position(min(n["end_s"], END))
+                    x1 = position(n["start_s"])
+                    # Older stage reports contain only the attack time.
+                    x2 = position(min(n["end_s"], END)) if "end_s" in n else x1 + 2
                     pen.rectangle((x1, y, x2, y + 24), fill=color)
                     name = ("C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B♭", "B")[n["midi"] % 12]
-                    pen.text((x1 + 3, y + 1), f"{name}{n['midi'] // 12 - 1}", font=font, fill="#182126")
+                    pen.text(
+                        (x1 + 3, y + 1),
+                        f"{name}{n['midi'] // 12 - 1}",
+                        font=font,
+                        fill="#182126" if "end_s" in n else color,
+                    )
             # Linear RMS over the same time bins as the horizontal score axis.
             for j, block in enumerate(np.array_split(tracks[i], right - left)):
                 height = min(27, round(9 * np.sqrt(np.mean(block * block))))

@@ -2,9 +2,32 @@
 
 Six fixture-mounted Unitree G1 humanoids fitted with first-generation Wuji hands play the sixteen-bar Christmas refrain in C major at 112 BPM. The piano carries the melody. The drummer moves between the hi-hat, snare, toms and ride while keeping time with the kick pedal. Two violins, a viola and a cello complete the quartet. The bass shares the kick downbeat, the upper strings answer the piano, and all six players resolve together on the last downbeat. The original full-kit take simulates all six in one Newton scene with the quartet playing pizzicato. The original two-player performance is preserved on `demo/newton-holiday-band` at `5885f73a02`.
 
-[Watch the revised Jingle Bells recital](media/jingle-bells-recital.mp4) · [Compare frames from the two films](media/recital-comparison.jpg) · [Original bowed concert](media/jingle-bells-bowed-concert.mp4) · [All-pizzicato arrangement](media/jingle-bells-full-kit.mp4)
+[Earlier recital staging](media/jingle-bells-recital.mp4) · [Compare frames from the two films](media/recital-comparison.jpg) · [Original bowed concert](media/jingle-bells-bowed-concert.mp4) · [All-pizzicato arrangement](media/jingle-bells-full-kit.mp4)
 
-## Bowed violin attacks and pitch
+## Playing with the ensemble
+
+[Compare the first eight bars with the full band](media/opening-ensemble-comparison.flac) · [Inspect the microphone timing of each entrance](media/ensemble-timing.json)
+
+The opening comparison plays the previous eight bars first. After one second of silence, the new performance begins at 18.94 s. The same playback gain applies to both excerpts. The piano, drum kit, viola and cello use the same recorded samples in both mixes.
+
+The first two bars of each refrain now give the violins the piano’s three repeated attacks, including a lighter middle stroke. Both left fingers stay seated through the repeated notes while the bows change direction. In the remainder of the piece both violinists support actual piano entrances on beats one and three. They leave space when the pianist holds a note. The opening eight bars have 17 shared bow attacks and the second half has 16. A fixed 9 dB trim for both violin tracks places their combined opening RMS level 2.5 dB below the piano. In the previous mix the pair was 5.5 dB above it.
+
+| Audience measurement | Previous bars 1–8 | Revised bars 1–8 | Previous bars 9–16 | Revised bars 9–16 |
+| --- | ---: | ---: | ---: | ---: |
+| Median absolute violin-to-piano gap | 20 ms | 8 ms | 22 ms | 10 ms |
+| Median absolute violin-to-ensemble gap | 26 ms | 14 ms | 26 ms | 11 ms |
+| 90th percentile violin-to-ensemble gap | 93 ms | 29 ms | 124 ms | 28 ms |
+| Median gap between the two bows on shared entrances | 25 ms | 10 ms | 15 ms | 15 ms |
+
+The violin attack time is the first sustained crossing of half its individual stroke level. For the other players, the review measures the strongest spectral rise in the actual microphone stem near each physical strike or pluck. The ensemble reference takes the median across participating players, with one vote for the kit even on a simultaneous cymbal and kick. Each comparison uses the same written beat. The largest first-half difference from the piano is violin II arriving 67 ms early in bar three. Its largest second-half difference is 127 ms late in bar twelve. Both free bows maintained hand contact on all 21,891 physics steps. All 66 notes have a median sounding pitch within four cents of the score.
+
+At 112 BPM the first violin uses motor timing adjustments from a Newton rehearsal. They shift the right arm’s physical start and release commands by −69 to +51 ms. The written cue times and microphone sample clocks stay fixed. The second violin uses the nominal controller. Use `--nominal-timing` when recording an unrehearsed take. Fresh GPU runs can speak differently on the same commands. One repeat produced an octave overtone on violin II’s second stroke. To replay the exact violin takes used in the film, extract the [recorded bridge forces, contact loads, string motion and player poses](media/bowed-performance.zip) to `logs/bows` and start at the assembly command below. To reproduce the comparison, use the recording and assembly commands below for the current version and the previous checkpoint at `2bb314cf4a`. Then run the audit against the same accompaniment.
+
+```bash
+uv run --extra video python examples/demos/holiday_band/ensemble_review.py logs/kit logs/previous-bows logs/previous-stage logs/bows logs/bowed-stage ensemble-timing.json --opening-comparison opening-ensemble-comparison.flac
+```
+
+## Previous checkpoint for bowed violin attacks and pitch
 
 [Watch the complete revised recital](media/jingle-bells-bow-acoustics.mp4) · [Hear the complete isolated violin duet](media/violin-duet.flac) · [Compare the entrances against the score](media/violin-entrances.mp4) · [Inspect all 32 entries in both takes](media/bowed-note-audit.json)
 
@@ -22,7 +45,7 @@ The audit uses the isolated audience recordings. It detects an attack when three
 - **Bowing.** The free bow and hand run in Newton at 600 Hz. The controller maintains light pressure through rests and starts accelerating the arm before the cue. A finite hair line crossing the wire from above generates normal load from a 480 N/m contact spring. A 48 kHz transverse waveguide computes the traction needed to carry the string at the measured bow speed. Its sticking limit is 0.28 times the normal load, followed by a velocity-weakening slip curve. The mean tangential reaction and the normal reaction act back on the bow at the contact point. This coefficient is a model parameter. Individual hairs, rosin heating, torsion and sympathetic vibration of adjacent strings are outside the model. The neighbouring strings cleared the hair during the written strokes. During releases, the geometric overlap reached 0.25 mm on violin II. The model only sounds the D string. [Bow–string scattering](https://www.dsprelated.com/freebooks/pasp/Bow_String_Scattering_Junction.html)
 - **Radiation and tone.** Measured bridge force drives fixed resonances for body and air radiation. Direct, floor and rear-wall paths carry the result to the two audience microphones. An 800 Hz body resonance and a broader high-frequency path bring upper partials back into the sound. The median spectral centroid of sustained E4s rose from 405 to 711 Hz, compared with 813 Hz for a recorded forte E4. The corresponding G4 rose from 488 to 899 Hz, while the reference measured 1,684 Hz. The upper violin still sounds darker by this measure. The transfer function is shared across notes and desks. The recorded violins are calibration and listening references only. [Reference performances](https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib)
 
-Use the recording and assembly commands below to reproduce the performance. With an older assembled stage available, run `uv run --extra video python examples/demos/holiday_band/bowed_compare.py logs/previous-stage logs/bowed-stage violin-entrances.mp4` to recreate the level-matched comparison.
+The preceding bowed recital is preserved at `2bb314cf4a`. With its original assembled stages available, run `uv run --extra video python examples/demos/holiday_band/bowed_compare.py logs/previous-stage logs/bowed-stage violin-entrances.mp4` to recreate the level-matched comparison.
 
 ## Recital staging and review
 

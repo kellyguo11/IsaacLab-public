@@ -19,6 +19,9 @@ from violin_scene import AXES, CROWN, ORIGIN, Y, dress_fingerboard
 from violin_string import RATE, radiate
 
 DESKS = ("violin_1", "violin_2")
+# One static balance for the harmony section in the audience mix. The room
+# paths, dynamic range, bow sound and sample times are preserved.
+VIOLIN_SECTION_TRIM_DB = -9.0
 
 
 def fundamental(frame):
@@ -216,6 +219,7 @@ def mix_ensemble(accompaniment, section, output, report, sources):
             dry = radiate(recording["bridge_N"], chamber_body=True)
         stereo = np.zeros_like(mix)
         receive(stereo, 0.32 * dry, sources[desk], report["listener_xyz_m"])
+        stereo *= 10 ** (VIOLIN_SECTION_TRIM_DB / 20)
         mix += stereo
         wavfile.write(output / f"{desk}-stereo.wav", RATE, stereo)
     wavfile.write(output / "jingle-bells.wav", RATE, mix)
@@ -250,6 +254,7 @@ def assemble(accompaniment, section, output):
                 tempo_bpm=report["tempo_bpm"],
                 listener_xyz_m=report["listener_xyz_m"],
                 recording="Newton section takes",
+                violin_section_trim_db=VIOLIN_SECTION_TRIM_DB,
                 percussion=percussion,
                 bowed_parts=reviews,
             ),

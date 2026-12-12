@@ -1,0 +1,1717 @@
+{
+  "measurement": "The violin threshold is 50% of the stroke level for 15 ms. For piano, kit and cello, the strongest spectral rise within 45 ms of the contact-derived microphone arrival marks the attack. Comparisons use shared written beats. The ensemble reference is the median of piano, cello and kit arrivals, with one vote per player present. Summary errors are absolute. Per-note errors are signed.",
+  "previous": {
+    "summary": {
+      "bars_1_8": {
+        "violin_pair_to_piano_rms_db": 5.52,
+        "written": 16,
+        "detected": 16,
+        "distinct_cues": 12,
+        "cues_shared_by_bows": 4,
+        "measured_bow_pairs": 4,
+        "median_abs_bow_pair_ms": 25.0,
+        "with_piano": 14,
+        "median_abs_piano_ms": 20.1,
+        "p90_abs_piano_ms": 59.4,
+        "median_abs_ensemble_ms": 25.8,
+        "p90_abs_ensemble_ms": 93.3
+      },
+      "bars_9_16": {
+        "violin_pair_to_piano_rms_db": 5.87,
+        "written": 16,
+        "detected": 16,
+        "distinct_cues": 12,
+        "cues_shared_by_bows": 4,
+        "measured_bow_pairs": 4,
+        "median_abs_bow_pair_ms": 15.0,
+        "with_piano": 14,
+        "median_abs_piano_ms": 22.1,
+        "p90_abs_piano_ms": 123.6,
+        "median_abs_ensemble_ms": 26.2,
+        "p90_abs_ensemble_ms": 124.0
+      }
+    },
+    "notes": [
+      {
+        "desk": "violin_1",
+        "bar": 1,
+        "cue_s": 1.871429,
+        "midi": 64,
+        "half_level_s": 2.007529,
+        "accompaniment_s": {
+          "hi_hat": 1.846938,
+          "grand": 1.881729
+        },
+        "violin_minus_ms": {
+          "hi_hat": 160.6,
+          "grand": 125.8
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 2,
+        "cue_s": 4.014286,
+        "midi": 64,
+        "half_level_s": 4.057486,
+        "accompaniment_s": {
+          "hi_hat": 3.990271,
+          "grand": 4.026229
+        },
+        "violin_minus_ms": {
+          "hi_hat": 67.2,
+          "grand": 31.3
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 3,
+        "cue_s": 6.157143,
+        "midi": 64,
+        "half_level_s": 6.162543,
+        "accompaniment_s": {
+          "hi_hat": 6.136104,
+          "grand": 6.169438
+        },
+        "violin_minus_ms": {
+          "hi_hat": 26.4,
+          "grand": -6.9
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 4,
+        "cue_s": 8.3,
+        "midi": 64,
+        "half_level_s": 8.3475,
+        "accompaniment_s": {
+          "cello": 8.346562,
+          "ride": 8.267604
+        },
+        "violin_minus_ms": {
+          "cello": 0.9,
+          "ride": 79.9
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 5,
+        "cue_s": 10.442857,
+        "midi": 65,
+        "half_level_s": 10.442457,
+        "accompaniment_s": {
+          "hi_hat": 10.432771,
+          "grand": 10.46175
+        },
+        "violin_minus_ms": {
+          "hi_hat": 9.7,
+          "grand": -19.3
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 6,
+        "cue_s": 12.585714,
+        "midi": 64,
+        "half_level_s": 12.627514,
+        "accompaniment_s": {
+          "hi_hat": 12.575271,
+          "grand": 12.605062
+        },
+        "violin_minus_ms": {
+          "hi_hat": 52.2,
+          "grand": 22.5
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 7,
+        "cue_s": 14.728571,
+        "midi": 62,
+        "half_level_s": 14.762471,
+        "accompaniment_s": {
+          "hi_hat": 14.719438,
+          "grand": 14.750854
+        },
+        "violin_minus_ms": {
+          "hi_hat": 43.0,
+          "grand": 11.6
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 8,
+        "cue_s": 16.871429,
+        "midi": 62,
+        "half_level_s": 16.952529,
+        "accompaniment_s": {
+          "cello": 16.830542,
+          "grand": 16.885625,
+          "ride": 16.846771
+        },
+        "violin_minus_ms": {
+          "cello": 122.0,
+          "grand": 66.9,
+          "ride": 105.8
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 9,
+        "cue_s": 19.014286,
+        "midi": 64,
+        "half_level_s": 19.172486,
+        "accompaniment_s": {
+          "hi_hat": 18.991938,
+          "grand": 19.024229
+        },
+        "violin_minus_ms": {
+          "hi_hat": 180.5,
+          "grand": 148.3
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 10,
+        "cue_s": 21.157143,
+        "midi": 64,
+        "half_level_s": 21.192543,
+        "accompaniment_s": {
+          "hi_hat": 21.135271,
+          "grand": 21.167562
+        },
+        "violin_minus_ms": {
+          "hi_hat": 57.3,
+          "grand": 25.0
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 11,
+        "cue_s": 23.3,
+        "midi": 64,
+        "half_level_s": 23.4575,
+        "accompaniment_s": {
+          "hi_hat": 23.279438,
+          "grand": 23.311938
+        },
+        "violin_minus_ms": {
+          "hi_hat": 178.1,
+          "grand": 145.6
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 12,
+        "cue_s": 25.442857,
+        "midi": 64,
+        "half_level_s": 25.472457,
+        "accompaniment_s": {
+          "cello": 25.484896,
+          "ride": 25.407604
+        },
+        "violin_minus_ms": {
+          "cello": -12.4,
+          "ride": 64.9
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 13,
+        "cue_s": 27.585714,
+        "midi": 65,
+        "half_level_s": 27.582514,
+        "accompaniment_s": {
+          "hi_hat": 27.572771,
+          "grand": 27.600083
+        },
+        "violin_minus_ms": {
+          "hi_hat": 9.7,
+          "grand": -17.6
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 14,
+        "cue_s": 29.728571,
+        "midi": 64,
+        "half_level_s": 29.817471,
+        "accompaniment_s": {
+          "hi_hat": 29.717771,
+          "grand": 29.745062
+        },
+        "violin_minus_ms": {
+          "hi_hat": 99.7,
+          "grand": 72.4
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 15,
+        "cue_s": 31.871429,
+        "midi": 62,
+        "half_level_s": 31.892529,
+        "accompaniment_s": {
+          "grand": 31.89625,
+          "ride": 31.850104
+        },
+        "violin_minus_ms": {
+          "grand": -3.7,
+          "ride": 42.4
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 16,
+        "cue_s": 32.942857,
+        "midi": 64,
+        "half_level_s": 32.992457,
+        "accompaniment_s": {
+          "cello": 33.031562,
+          "grand": 32.964937,
+          "kick": 33.0085,
+          "ride": 32.924271
+        },
+        "violin_minus_ms": {
+          "cello": -39.1,
+          "grand": 27.5,
+          "kick": -16.0,
+          "ride": 68.2
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 1,
+        "cue_s": 0.8,
+        "midi": 67,
+        "half_level_s": 0.8325,
+        "accompaniment_s": {
+          "cello": 0.831562,
+          "hi_hat": 0.776104,
+          "grand": 0.809229,
+          "kick": 0.809333
+        },
+        "violin_minus_ms": {
+          "cello": 0.9,
+          "hi_hat": 56.4,
+          "grand": 23.3,
+          "kick": 23.2
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 2,
+        "cue_s": 4.014286,
+        "midi": 67,
+        "half_level_s": 4.032486,
+        "accompaniment_s": {
+          "hi_hat": 3.990271,
+          "grand": 4.026229
+        },
+        "violin_minus_ms": {
+          "hi_hat": 42.2,
+          "grand": 6.3
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 3,
+        "cue_s": 5.085714,
+        "midi": 67,
+        "half_level_s": 5.082514,
+        "accompaniment_s": {
+          "cello": 5.124896,
+          "hi_hat": 5.065271,
+          "grand": 5.096729,
+          "kick": 5.110167
+        },
+        "violin_minus_ms": {
+          "cello": -42.4,
+          "hi_hat": 17.2,
+          "grand": -14.2,
+          "kick": -27.7
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 4,
+        "cue_s": 8.3,
+        "midi": 67,
+        "half_level_s": 8.3025,
+        "accompaniment_s": {
+          "cello": 8.346562,
+          "ride": 8.267604
+        },
+        "violin_minus_ms": {
+          "cello": -44.1,
+          "ride": 34.9
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 5,
+        "cue_s": 9.371429,
+        "midi": 62,
+        "half_level_s": 9.397529,
+        "accompaniment_s": {
+          "cello": 9.442396,
+          "hi_hat": 9.361104,
+          "grand": 9.390083,
+          "kick": 9.426
+        },
+        "violin_minus_ms": {
+          "cello": -44.9,
+          "hi_hat": 36.4,
+          "grand": 7.4,
+          "kick": -28.5
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 6,
+        "cue_s": 12.585714,
+        "midi": 67,
+        "half_level_s": 12.617514,
+        "accompaniment_s": {
+          "hi_hat": 12.575271,
+          "grand": 12.605062
+        },
+        "violin_minus_ms": {
+          "hi_hat": 42.2,
+          "grand": 12.5
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 7,
+        "cue_s": 13.657143,
+        "midi": 67,
+        "half_level_s": 13.657543,
+        "accompaniment_s": {
+          "cello": 13.626375,
+          "hi_hat": 13.647771,
+          "grand": 13.678396,
+          "kick": 13.717667
+        },
+        "violin_minus_ms": {
+          "cello": 31.2,
+          "hi_hat": 9.8,
+          "grand": -20.9,
+          "kick": -60.1
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 8,
+        "cue_s": 16.871429,
+        "midi": 67,
+        "half_level_s": 16.927529,
+        "accompaniment_s": {
+          "cello": 16.830542,
+          "grand": 16.885625,
+          "ride": 16.846771
+        },
+        "violin_minus_ms": {
+          "cello": 97.0,
+          "grand": 41.9,
+          "ride": 80.8
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 9,
+        "cue_s": 17.942857,
+        "midi": 67,
+        "half_level_s": 17.947457,
+        "accompaniment_s": {
+          "cello": 17.971562,
+          "hi_hat": 17.911938,
+          "grand": 17.952562,
+          "kick": 17.956833
+        },
+        "violin_minus_ms": {
+          "cello": -24.1,
+          "hi_hat": 35.5,
+          "grand": -5.1,
+          "kick": -9.4
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 10,
+        "cue_s": 21.157143,
+        "midi": 67,
+        "half_level_s": 21.192543,
+        "accompaniment_s": {
+          "hi_hat": 21.135271,
+          "grand": 21.167562
+        },
+        "violin_minus_ms": {
+          "hi_hat": 57.3,
+          "grand": 25.0
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 11,
+        "cue_s": 22.228571,
+        "midi": 67,
+        "half_level_s": 22.232471,
+        "accompaniment_s": {
+          "cello": 22.264896,
+          "hi_hat": 22.208604,
+          "grand": 22.240062,
+          "kick": 22.251
+        },
+        "violin_minus_ms": {
+          "cello": -32.4,
+          "hi_hat": 23.9,
+          "grand": -7.6,
+          "kick": -18.5
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 12,
+        "cue_s": 25.442857,
+        "midi": 67,
+        "half_level_s": 25.477457,
+        "accompaniment_s": {
+          "cello": 25.484896,
+          "ride": 25.407604
+        },
+        "violin_minus_ms": {
+          "cello": -7.4,
+          "ride": 69.9
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 13,
+        "cue_s": 26.514286,
+        "midi": 62,
+        "half_level_s": 26.527486,
+        "accompaniment_s": {
+          "cello": 26.571562,
+          "hi_hat": 26.497771,
+          "grand": 26.528417,
+          "kick": 26.555167
+        },
+        "violin_minus_ms": {
+          "cello": -44.1,
+          "hi_hat": 29.7,
+          "grand": -0.9,
+          "kick": -27.7
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 14,
+        "cue_s": 29.728571,
+        "midi": 67,
+        "half_level_s": 29.772471,
+        "accompaniment_s": {
+          "hi_hat": 29.717771,
+          "grand": 29.745062
+        },
+        "violin_minus_ms": {
+          "hi_hat": 54.7,
+          "grand": 27.4
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 15,
+        "cue_s": 30.8,
+        "midi": 67,
+        "half_level_s": 30.7975,
+        "accompaniment_s": {
+          "cello": 30.772208,
+          "grand": 30.816792,
+          "kick": 30.860167,
+          "ride": 30.790104
+        },
+        "violin_minus_ms": {
+          "cello": 25.3,
+          "grand": -19.3,
+          "kick": -62.7,
+          "ride": 7.4
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 16,
+        "cue_s": 32.942857,
+        "midi": 67,
+        "half_level_s": 32.967457,
+        "accompaniment_s": {
+          "cello": 33.031562,
+          "grand": 32.964937,
+          "kick": 33.0085,
+          "ride": 32.924271
+        },
+        "violin_minus_ms": {
+          "cello": -64.1,
+          "grand": 2.5,
+          "kick": -41.0,
+          "ride": 43.2
+        }
+      }
+    ]
+  },
+  "revised": {
+    "summary": {
+      "bars_1_8": {
+        "violin_pair_to_piano_rms_db": -2.48,
+        "written": 34,
+        "detected": 34,
+        "distinct_cues": 17,
+        "cues_shared_by_bows": 17,
+        "measured_bow_pairs": 17,
+        "median_abs_bow_pair_ms": 10.0,
+        "with_piano": 34,
+        "median_abs_piano_ms": 8.2,
+        "p90_abs_piano_ms": 25.6,
+        "median_abs_ensemble_ms": 13.7,
+        "p90_abs_ensemble_ms": 28.5
+      },
+      "bars_9_16": {
+        "violin_pair_to_piano_rms_db": -3.02,
+        "written": 32,
+        "detected": 32,
+        "distinct_cues": 16,
+        "cues_shared_by_bows": 16,
+        "measured_bow_pairs": 16,
+        "median_abs_bow_pair_ms": 15.0,
+        "with_piano": 32,
+        "median_abs_piano_ms": 9.7,
+        "p90_abs_piano_ms": 27.6,
+        "median_abs_ensemble_ms": 10.6,
+        "p90_abs_ensemble_ms": 28.4
+      }
+    },
+    "notes": [
+      {
+        "desk": "violin_1",
+        "bar": 1,
+        "cue_s": 0.8,
+        "midi": 64,
+        "half_level_s": 0.8175,
+        "accompaniment_s": {
+          "cello": 0.831562,
+          "hi_hat": 0.776104,
+          "grand": 0.809229,
+          "kick": 0.809333
+        },
+        "violin_minus_ms": {
+          "cello": -14.1,
+          "hi_hat": 41.4,
+          "grand": 8.3,
+          "kick": 8.2
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 1,
+        "cue_s": 1.335714,
+        "midi": 64,
+        "half_level_s": 1.332514,
+        "accompaniment_s": {
+          "grand": 1.345062,
+          "snare": 1.319688
+        },
+        "violin_minus_ms": {
+          "grand": -12.5,
+          "snare": 12.8
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 1,
+        "cue_s": 1.871429,
+        "midi": 64,
+        "half_level_s": 1.877529,
+        "accompaniment_s": {
+          "hi_hat": 1.846938,
+          "grand": 1.881729
+        },
+        "violin_minus_ms": {
+          "hi_hat": 30.6,
+          "grand": -4.2
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 2,
+        "cue_s": 2.942857,
+        "midi": 64,
+        "half_level_s": 2.957457,
+        "accompaniment_s": {
+          "cello": 2.969062,
+          "hi_hat": 2.919438,
+          "grand": 2.953396,
+          "kick": 2.961
+        },
+        "violin_minus_ms": {
+          "cello": -11.6,
+          "hi_hat": 38.0,
+          "grand": 4.1,
+          "kick": -3.5
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 2,
+        "cue_s": 3.478571,
+        "midi": 64,
+        "half_level_s": 3.477471,
+        "accompaniment_s": {
+          "grand": 3.490396,
+          "snare": 3.462188
+        },
+        "violin_minus_ms": {
+          "grand": -12.9,
+          "snare": 15.3
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 2,
+        "cue_s": 4.014286,
+        "midi": 64,
+        "half_level_s": 4.032486,
+        "accompaniment_s": {
+          "hi_hat": 3.990271,
+          "grand": 4.026229
+        },
+        "violin_minus_ms": {
+          "hi_hat": 42.2,
+          "grand": 6.3
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 3,
+        "cue_s": 5.085714,
+        "midi": 64,
+        "half_level_s": 5.077514,
+        "accompaniment_s": {
+          "cello": 5.124896,
+          "hi_hat": 5.065271,
+          "grand": 5.096729,
+          "kick": 5.110167
+        },
+        "violin_minus_ms": {
+          "cello": -47.4,
+          "hi_hat": 12.2,
+          "grand": -19.2,
+          "kick": -32.7
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 3,
+        "cue_s": 6.157143,
+        "midi": 64,
+        "half_level_s": 6.172543,
+        "accompaniment_s": {
+          "hi_hat": 6.136104,
+          "grand": 6.169438
+        },
+        "violin_minus_ms": {
+          "hi_hat": 36.4,
+          "grand": 3.1
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 4,
+        "cue_s": 7.228571,
+        "midi": 64,
+        "half_level_s": 7.237471,
+        "accompaniment_s": {
+          "cello": 7.274896,
+          "grand": 7.239229,
+          "kick": 7.259333,
+          "ride": 7.209271
+        },
+        "violin_minus_ms": {
+          "cello": -37.4,
+          "grand": -1.8,
+          "kick": -21.9,
+          "ride": 28.2
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 5,
+        "cue_s": 9.371429,
+        "midi": 65,
+        "half_level_s": 9.392529,
+        "accompaniment_s": {
+          "cello": 9.442396,
+          "hi_hat": 9.361104,
+          "grand": 9.390083,
+          "kick": 9.426
+        },
+        "violin_minus_ms": {
+          "cello": -49.9,
+          "hi_hat": 31.4,
+          "grand": 2.4,
+          "kick": -33.5
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 5,
+        "cue_s": 10.442857,
+        "midi": 65,
+        "half_level_s": 10.457457,
+        "accompaniment_s": {
+          "hi_hat": 10.432771,
+          "grand": 10.46175
+        },
+        "violin_minus_ms": {
+          "hi_hat": 24.7,
+          "grand": -4.3
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 6,
+        "cue_s": 11.514286,
+        "midi": 65,
+        "half_level_s": 11.532486,
+        "accompaniment_s": {
+          "cello": 11.584896,
+          "hi_hat": 11.504438,
+          "grand": 11.533417,
+          "kick": 11.570167
+        },
+        "violin_minus_ms": {
+          "cello": -52.4,
+          "hi_hat": 28.0,
+          "grand": -0.9,
+          "kick": -37.7
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 6,
+        "cue_s": 12.585714,
+        "midi": 64,
+        "half_level_s": 12.617514,
+        "accompaniment_s": {
+          "hi_hat": 12.575271,
+          "grand": 12.605062
+        },
+        "violin_minus_ms": {
+          "hi_hat": 42.2,
+          "grand": 12.5
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 7,
+        "cue_s": 13.657143,
+        "midi": 64,
+        "half_level_s": 13.677543,
+        "accompaniment_s": {
+          "cello": 13.626375,
+          "hi_hat": 13.647771,
+          "grand": 13.678396,
+          "kick": 13.717667
+        },
+        "violin_minus_ms": {
+          "cello": 51.2,
+          "hi_hat": 29.8,
+          "grand": -0.9,
+          "kick": -40.1
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 7,
+        "cue_s": 14.728571,
+        "midi": 62,
+        "half_level_s": 14.737471,
+        "accompaniment_s": {
+          "hi_hat": 14.719438,
+          "grand": 14.750854
+        },
+        "violin_minus_ms": {
+          "hi_hat": 18.0,
+          "grand": -13.4
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 8,
+        "cue_s": 15.8,
+        "midi": 62,
+        "half_level_s": 15.8425,
+        "accompaniment_s": {
+          "cello": 15.753875,
+          "grand": 15.815854,
+          "kick": 15.851,
+          "ride": 15.787604
+        },
+        "violin_minus_ms": {
+          "cello": 88.6,
+          "grand": 26.6,
+          "kick": -8.5,
+          "ride": 54.9
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 8,
+        "cue_s": 16.871429,
+        "midi": 62,
+        "half_level_s": 16.877529,
+        "accompaniment_s": {
+          "cello": 16.830542,
+          "grand": 16.885625,
+          "ride": 16.846771
+        },
+        "violin_minus_ms": {
+          "cello": 47.0,
+          "grand": -8.1,
+          "ride": 30.8
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 9,
+        "cue_s": 17.942857,
+        "midi": 64,
+        "half_level_s": 17.942457,
+        "accompaniment_s": {
+          "cello": 17.971562,
+          "hi_hat": 17.911938,
+          "grand": 17.952562,
+          "kick": 17.956833
+        },
+        "violin_minus_ms": {
+          "cello": -29.1,
+          "hi_hat": 30.5,
+          "grand": -10.1,
+          "kick": -14.4
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 9,
+        "cue_s": 18.478571,
+        "midi": 64,
+        "half_level_s": 18.482471,
+        "accompaniment_s": {
+          "grand": 18.488396,
+          "snare": 18.459688
+        },
+        "violin_minus_ms": {
+          "grand": -5.9,
+          "snare": 22.8
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 9,
+        "cue_s": 19.014286,
+        "midi": 64,
+        "half_level_s": 19.022486,
+        "accompaniment_s": {
+          "hi_hat": 18.991938,
+          "grand": 19.024229
+        },
+        "violin_minus_ms": {
+          "hi_hat": 30.5,
+          "grand": -1.7
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 10,
+        "cue_s": 20.085714,
+        "midi": 64,
+        "half_level_s": 20.092514,
+        "accompaniment_s": {
+          "cello": 20.111562,
+          "hi_hat": 20.063604,
+          "grand": 20.095896,
+          "kick": 20.105167
+        },
+        "violin_minus_ms": {
+          "cello": -19.0,
+          "hi_hat": 28.9,
+          "grand": -3.4,
+          "kick": -12.7
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 10,
+        "cue_s": 20.621429,
+        "midi": 64,
+        "half_level_s": 20.617529,
+        "accompaniment_s": {
+          "grand": 20.631729,
+          "snare": 20.603854
+        },
+        "violin_minus_ms": {
+          "grand": -14.2,
+          "snare": 13.7
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 10,
+        "cue_s": 21.157143,
+        "midi": 64,
+        "half_level_s": 21.147543,
+        "accompaniment_s": {
+          "hi_hat": 21.135271,
+          "grand": 21.167562
+        },
+        "violin_minus_ms": {
+          "hi_hat": 12.3,
+          "grand": -20.0
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 11,
+        "cue_s": 22.228571,
+        "midi": 64,
+        "half_level_s": 22.232471,
+        "accompaniment_s": {
+          "cello": 22.264896,
+          "hi_hat": 22.208604,
+          "grand": 22.240062,
+          "kick": 22.251
+        },
+        "violin_minus_ms": {
+          "cello": -32.4,
+          "hi_hat": 23.9,
+          "grand": -7.6,
+          "kick": -18.5
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 11,
+        "cue_s": 23.3,
+        "midi": 64,
+        "half_level_s": 23.3575,
+        "accompaniment_s": {
+          "hi_hat": 23.279438,
+          "grand": 23.311938
+        },
+        "violin_minus_ms": {
+          "hi_hat": 78.1,
+          "grand": 45.6
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 12,
+        "cue_s": 24.371429,
+        "midi": 64,
+        "half_level_s": 24.392529,
+        "accompaniment_s": {
+          "cello": 24.414062,
+          "grand": 24.380896,
+          "kick": 24.399333,
+          "ride": 24.352604
+        },
+        "violin_minus_ms": {
+          "cello": -21.5,
+          "grand": 11.6,
+          "kick": -6.8,
+          "ride": 39.9
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 13,
+        "cue_s": 26.514286,
+        "midi": 65,
+        "half_level_s": 26.527486,
+        "accompaniment_s": {
+          "cello": 26.571562,
+          "hi_hat": 26.497771,
+          "grand": 26.528417,
+          "kick": 26.555167
+        },
+        "violin_minus_ms": {
+          "cello": -44.1,
+          "hi_hat": 29.7,
+          "grand": -0.9,
+          "kick": -27.7
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 13,
+        "cue_s": 27.585714,
+        "midi": 65,
+        "half_level_s": 27.572514,
+        "accompaniment_s": {
+          "hi_hat": 27.572771,
+          "grand": 27.600083
+        },
+        "violin_minus_ms": {
+          "hi_hat": -0.3,
+          "grand": -27.6
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 14,
+        "cue_s": 28.657143,
+        "midi": 65,
+        "half_level_s": 28.672543,
+        "accompaniment_s": {
+          "cello": 28.717396,
+          "hi_hat": 28.646104,
+          "grand": 28.67425,
+          "kick": 28.707667
+        },
+        "violin_minus_ms": {
+          "cello": -44.9,
+          "hi_hat": 26.4,
+          "grand": -1.7,
+          "kick": -35.1
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 14,
+        "cue_s": 29.728571,
+        "midi": 64,
+        "half_level_s": 29.742471,
+        "accompaniment_s": {
+          "hi_hat": 29.717771,
+          "grand": 29.745062
+        },
+        "violin_minus_ms": {
+          "hi_hat": 24.7,
+          "grand": -2.6
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 15,
+        "cue_s": 30.8,
+        "midi": 62,
+        "half_level_s": 30.8075,
+        "accompaniment_s": {
+          "cello": 30.772208,
+          "grand": 30.816792,
+          "kick": 30.860167,
+          "ride": 30.790104
+        },
+        "violin_minus_ms": {
+          "cello": 35.3,
+          "grand": -9.3,
+          "kick": -52.7,
+          "ride": 17.4
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 15,
+        "cue_s": 31.871429,
+        "midi": 65,
+        "half_level_s": 31.882529,
+        "accompaniment_s": {
+          "grand": 31.89625,
+          "ride": 31.850104
+        },
+        "violin_minus_ms": {
+          "grand": -13.7,
+          "ride": 32.4
+        }
+      },
+      {
+        "desk": "violin_1",
+        "bar": 16,
+        "cue_s": 32.942857,
+        "midi": 64,
+        "half_level_s": 32.937457,
+        "accompaniment_s": {
+          "cello": 33.031562,
+          "grand": 32.964937,
+          "kick": 33.0085,
+          "ride": 32.924271
+        },
+        "violin_minus_ms": {
+          "cello": -94.1,
+          "grand": -27.5,
+          "kick": -71.0,
+          "ride": 13.2
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 1,
+        "cue_s": 0.8,
+        "midi": 67,
+        "half_level_s": 0.7825,
+        "accompaniment_s": {
+          "cello": 0.831562,
+          "hi_hat": 0.776104,
+          "grand": 0.809229,
+          "kick": 0.809333
+        },
+        "violin_minus_ms": {
+          "cello": -49.1,
+          "hi_hat": 6.4,
+          "grand": -26.7,
+          "kick": -26.8
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 1,
+        "cue_s": 1.335714,
+        "midi": 67,
+        "half_level_s": 1.337514,
+        "accompaniment_s": {
+          "grand": 1.345062,
+          "snare": 1.319688
+        },
+        "violin_minus_ms": {
+          "grand": -7.5,
+          "snare": 17.8
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 1,
+        "cue_s": 1.871429,
+        "midi": 67,
+        "half_level_s": 1.877529,
+        "accompaniment_s": {
+          "hi_hat": 1.846938,
+          "grand": 1.881729
+        },
+        "violin_minus_ms": {
+          "hi_hat": 30.6,
+          "grand": -4.2
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 2,
+        "cue_s": 2.942857,
+        "midi": 67,
+        "half_level_s": 2.967457,
+        "accompaniment_s": {
+          "cello": 2.969062,
+          "hi_hat": 2.919438,
+          "grand": 2.953396,
+          "kick": 2.961
+        },
+        "violin_minus_ms": {
+          "cello": -1.6,
+          "hi_hat": 48.0,
+          "grand": 14.1,
+          "kick": 6.5
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 2,
+        "cue_s": 3.478571,
+        "midi": 67,
+        "half_level_s": 3.482471,
+        "accompaniment_s": {
+          "grand": 3.490396,
+          "snare": 3.462188
+        },
+        "violin_minus_ms": {
+          "grand": -7.9,
+          "snare": 20.3
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 2,
+        "cue_s": 4.014286,
+        "midi": 67,
+        "half_level_s": 4.022486,
+        "accompaniment_s": {
+          "hi_hat": 3.990271,
+          "grand": 4.026229
+        },
+        "violin_minus_ms": {
+          "hi_hat": 32.2,
+          "grand": -3.7
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 3,
+        "cue_s": 5.085714,
+        "midi": 67,
+        "half_level_s": 5.082514,
+        "accompaniment_s": {
+          "cello": 5.124896,
+          "hi_hat": 5.065271,
+          "grand": 5.096729,
+          "kick": 5.110167
+        },
+        "violin_minus_ms": {
+          "cello": -42.4,
+          "hi_hat": 17.2,
+          "grand": -14.2,
+          "kick": -27.7
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 3,
+        "cue_s": 6.157143,
+        "midi": 67,
+        "half_level_s": 6.102543,
+        "accompaniment_s": {
+          "hi_hat": 6.136104,
+          "grand": 6.169438
+        },
+        "violin_minus_ms": {
+          "hi_hat": -33.6,
+          "grand": -66.9
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 4,
+        "cue_s": 7.228571,
+        "midi": 67,
+        "half_level_s": 7.257471,
+        "accompaniment_s": {
+          "cello": 7.274896,
+          "grand": 7.239229,
+          "kick": 7.259333,
+          "ride": 7.209271
+        },
+        "violin_minus_ms": {
+          "cello": -17.4,
+          "grand": 18.2,
+          "kick": -1.9,
+          "ride": 48.2
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 5,
+        "cue_s": 9.371429,
+        "midi": 62,
+        "half_level_s": 9.422529,
+        "accompaniment_s": {
+          "cello": 9.442396,
+          "hi_hat": 9.361104,
+          "grand": 9.390083,
+          "kick": 9.426
+        },
+        "violin_minus_ms": {
+          "cello": -19.9,
+          "hi_hat": 61.4,
+          "grand": 32.4,
+          "kick": -3.5
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 5,
+        "cue_s": 10.442857,
+        "midi": 62,
+        "half_level_s": 10.467457,
+        "accompaniment_s": {
+          "hi_hat": 10.432771,
+          "grand": 10.46175
+        },
+        "violin_minus_ms": {
+          "hi_hat": 34.7,
+          "grand": 5.7
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 6,
+        "cue_s": 11.514286,
+        "midi": 62,
+        "half_level_s": 11.527486,
+        "accompaniment_s": {
+          "cello": 11.584896,
+          "hi_hat": 11.504438,
+          "grand": 11.533417,
+          "kick": 11.570167
+        },
+        "violin_minus_ms": {
+          "cello": -57.4,
+          "hi_hat": 23.0,
+          "grand": -5.9,
+          "kick": -42.7
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 6,
+        "cue_s": 12.585714,
+        "midi": 67,
+        "half_level_s": 12.587514,
+        "accompaniment_s": {
+          "hi_hat": 12.575271,
+          "grand": 12.605062
+        },
+        "violin_minus_ms": {
+          "hi_hat": 12.2,
+          "grand": -17.5
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 7,
+        "cue_s": 13.657143,
+        "midi": 67,
+        "half_level_s": 13.692543,
+        "accompaniment_s": {
+          "cello": 13.626375,
+          "hi_hat": 13.647771,
+          "grand": 13.678396,
+          "kick": 13.717667
+        },
+        "violin_minus_ms": {
+          "cello": 66.2,
+          "hi_hat": 44.8,
+          "grand": 14.1,
+          "kick": -25.1
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 7,
+        "cue_s": 14.728571,
+        "midi": 67,
+        "half_level_s": 14.727471,
+        "accompaniment_s": {
+          "hi_hat": 14.719438,
+          "grand": 14.750854
+        },
+        "violin_minus_ms": {
+          "hi_hat": 8.0,
+          "grand": -23.4
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 8,
+        "cue_s": 15.8,
+        "midi": 67,
+        "half_level_s": 15.8375,
+        "accompaniment_s": {
+          "cello": 15.753875,
+          "grand": 15.815854,
+          "kick": 15.851,
+          "ride": 15.787604
+        },
+        "violin_minus_ms": {
+          "cello": 83.6,
+          "grand": 21.6,
+          "kick": -13.5,
+          "ride": 49.9
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 8,
+        "cue_s": 16.871429,
+        "midi": 67,
+        "half_level_s": 16.877529,
+        "accompaniment_s": {
+          "cello": 16.830542,
+          "grand": 16.885625,
+          "ride": 16.846771
+        },
+        "violin_minus_ms": {
+          "cello": 47.0,
+          "grand": -8.1,
+          "ride": 30.8
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 9,
+        "cue_s": 17.942857,
+        "midi": 67,
+        "half_level_s": 17.957457,
+        "accompaniment_s": {
+          "cello": 17.971562,
+          "hi_hat": 17.911938,
+          "grand": 17.952562,
+          "kick": 17.956833
+        },
+        "violin_minus_ms": {
+          "cello": -14.1,
+          "hi_hat": 45.5,
+          "grand": 4.9,
+          "kick": 0.6
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 9,
+        "cue_s": 18.478571,
+        "midi": 67,
+        "half_level_s": 18.497471,
+        "accompaniment_s": {
+          "grand": 18.488396,
+          "snare": 18.459688
+        },
+        "violin_minus_ms": {
+          "grand": 9.1,
+          "snare": 37.8
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 9,
+        "cue_s": 19.014286,
+        "midi": 67,
+        "half_level_s": 19.037486,
+        "accompaniment_s": {
+          "hi_hat": 18.991938,
+          "grand": 19.024229
+        },
+        "violin_minus_ms": {
+          "hi_hat": 45.5,
+          "grand": 13.3
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 10,
+        "cue_s": 20.085714,
+        "midi": 67,
+        "half_level_s": 20.082514,
+        "accompaniment_s": {
+          "cello": 20.111562,
+          "hi_hat": 20.063604,
+          "grand": 20.095896,
+          "kick": 20.105167
+        },
+        "violin_minus_ms": {
+          "cello": -29.0,
+          "hi_hat": 18.9,
+          "grand": -13.4,
+          "kick": -22.7
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 10,
+        "cue_s": 20.621429,
+        "midi": 67,
+        "half_level_s": 20.622529,
+        "accompaniment_s": {
+          "grand": 20.631729,
+          "snare": 20.603854
+        },
+        "violin_minus_ms": {
+          "grand": -9.2,
+          "snare": 18.7
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 10,
+        "cue_s": 21.157143,
+        "midi": 67,
+        "half_level_s": 21.172543,
+        "accompaniment_s": {
+          "hi_hat": 21.135271,
+          "grand": 21.167562
+        },
+        "violin_minus_ms": {
+          "hi_hat": 37.3,
+          "grand": 5.0
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 11,
+        "cue_s": 22.228571,
+        "midi": 67,
+        "half_level_s": 22.252471,
+        "accompaniment_s": {
+          "cello": 22.264896,
+          "hi_hat": 22.208604,
+          "grand": 22.240062,
+          "kick": 22.251
+        },
+        "violin_minus_ms": {
+          "cello": -12.4,
+          "hi_hat": 43.9,
+          "grand": 12.4,
+          "kick": 1.5
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 11,
+        "cue_s": 23.3,
+        "midi": 67,
+        "half_level_s": 23.3075,
+        "accompaniment_s": {
+          "hi_hat": 23.279438,
+          "grand": 23.311938
+        },
+        "violin_minus_ms": {
+          "hi_hat": 28.1,
+          "grand": -4.4
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 12,
+        "cue_s": 24.371429,
+        "midi": 67,
+        "half_level_s": 24.507529,
+        "accompaniment_s": {
+          "cello": 24.414062,
+          "grand": 24.380896,
+          "kick": 24.399333,
+          "ride": 24.352604
+        },
+        "violin_minus_ms": {
+          "cello": 93.5,
+          "grand": 126.6,
+          "kick": 108.2,
+          "ride": 154.9
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 13,
+        "cue_s": 26.514286,
+        "midi": 62,
+        "half_level_s": 26.522486,
+        "accompaniment_s": {
+          "cello": 26.571562,
+          "hi_hat": 26.497771,
+          "grand": 26.528417,
+          "kick": 26.555167
+        },
+        "violin_minus_ms": {
+          "cello": -49.1,
+          "hi_hat": 24.7,
+          "grand": -5.9,
+          "kick": -32.7
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 13,
+        "cue_s": 27.585714,
+        "midi": 62,
+        "half_level_s": 27.572514,
+        "accompaniment_s": {
+          "hi_hat": 27.572771,
+          "grand": 27.600083
+        },
+        "violin_minus_ms": {
+          "hi_hat": -0.3,
+          "grand": -27.6
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 14,
+        "cue_s": 28.657143,
+        "midi": 62,
+        "half_level_s": 28.667543,
+        "accompaniment_s": {
+          "cello": 28.717396,
+          "hi_hat": 28.646104,
+          "grand": 28.67425,
+          "kick": 28.707667
+        },
+        "violin_minus_ms": {
+          "cello": -49.9,
+          "hi_hat": 21.4,
+          "grand": -6.7,
+          "kick": -40.1
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 14,
+        "cue_s": 29.728571,
+        "midi": 67,
+        "half_level_s": 29.707471,
+        "accompaniment_s": {
+          "hi_hat": 29.717771,
+          "grand": 29.745062
+        },
+        "violin_minus_ms": {
+          "hi_hat": -10.3,
+          "grand": -37.6
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 15,
+        "cue_s": 30.8,
+        "midi": 67,
+        "half_level_s": 30.7925,
+        "accompaniment_s": {
+          "cello": 30.772208,
+          "grand": 30.816792,
+          "kick": 30.860167,
+          "ride": 30.790104
+        },
+        "violin_minus_ms": {
+          "cello": 20.3,
+          "grand": -24.3,
+          "kick": -67.7,
+          "ride": 2.4
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 15,
+        "cue_s": 31.871429,
+        "midi": 62,
+        "half_level_s": 31.882529,
+        "accompaniment_s": {
+          "grand": 31.89625,
+          "ride": 31.850104
+        },
+        "violin_minus_ms": {
+          "grand": -13.7,
+          "ride": 32.4
+        }
+      },
+      {
+        "desk": "violin_2",
+        "bar": 16,
+        "cue_s": 32.942857,
+        "midi": 67,
+        "half_level_s": 32.972457,
+        "accompaniment_s": {
+          "cello": 33.031562,
+          "grand": 32.964937,
+          "kick": 33.0085,
+          "ride": 32.924271
+        },
+        "violin_minus_ms": {
+          "cello": -59.1,
+          "grand": 7.5,
+          "kick": -36.0,
+          "ride": 48.2
+        }
+      }
+    ]
+  }
+}

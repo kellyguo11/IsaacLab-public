@@ -111,6 +111,33 @@ def arrangement(bpm: float, *, drum_part: str = "fills") -> tuple[list[list[Stro
     return [melody, left, right, kick, *strings], lead + count * beat + 1.4
 
 
+def bowed_notes(desk, bpm):
+    """Support the pianist's refrain with paired bow attacks and a lighter middle beat on repeated bells."""
+    parts, duration = arrangement(bpm)
+    melody = parts[0]
+    beat = 60.0 / bpm
+    # Double E and F in the first desk, and G in the second. On the low piano C,
+    # complete the C-major triad. Open D supplies the lower voice under F or G.
+    harmony = {60: (64, 67), 62: (62, 67), 64: (64, 67), 65: (65, 62), 67: (62, 67)}
+    voice = ("violin_1", "violin_2").index(desk)
+    notes = []
+    for i, key in enumerate(melody):
+        half_beats = round(2 * (key.time - melody[0].time) / beat)
+        bar, subdivision = divmod(half_beats, 8)
+        if subdivision not in (0, 4) and not (bar % 8 in (0, 1) and subdivision == 2):
+            continue
+        written = (melody[i + 1].time - key.time) / beat if i + 1 < len(melody) else 4.0
+        length = min(2.0, written * (0.48 if written <= 1.01 else 0.76))
+        weight = 0.55 if subdivision == 2 else 0.72
+        notes.append((key.time, key.time + length * beat, harmony[key.voice + 21][voice], key.accent * weight))
+    for i, following in enumerate(notes[1:]):
+        start, end, midi, level = notes[i]
+        spacing = following[0] - start
+        rest = 0.45 if spacing >= 1.8 * beat else 0.18
+        notes[i] = (start, min(end, following[0] - rest), midi, level)
+    return notes, duration
+
+
 def accent(beat):
     """Four-bar echo, return and crescendo over the full sixteen bars."""
     bar = int(beat // 4)

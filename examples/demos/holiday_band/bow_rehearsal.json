@@ -1,0 +1,171 @@
+{
+  "tempo_bpm": 112.0,
+  "desk": "violin_1",
+  "strokes": [
+    {
+      "beat": 0.0,
+      "midi": 64,
+      "motor_offset_ms": -3
+    },
+    {
+      "beat": 1.0,
+      "midi": 64,
+      "motor_offset_ms": -11
+    },
+    {
+      "beat": 2.0,
+      "midi": 64,
+      "motor_offset_ms": -27
+    },
+    {
+      "beat": 4.0,
+      "midi": 64,
+      "motor_offset_ms": -3
+    },
+    {
+      "beat": 5.0,
+      "midi": 64,
+      "motor_offset_ms": -30
+    },
+    {
+      "beat": 6.0,
+      "midi": 64,
+      "motor_offset_ms": 4
+    },
+    {
+      "beat": 8.0,
+      "midi": 64,
+      "motor_offset_ms": -16
+    },
+    {
+      "beat": 10.0,
+      "midi": 64,
+      "motor_offset_ms": 37
+    },
+    {
+      "beat": 12.0,
+      "midi": 64,
+      "motor_offset_ms": -29
+    },
+    {
+      "beat": 16.0,
+      "midi": 65,
+      "motor_offset_ms": -20
+    },
+    {
+      "beat": 18.0,
+      "midi": 65,
+      "motor_offset_ms": 2
+    },
+    {
+      "beat": 20.0,
+      "midi": 65,
+      "motor_offset_ms": -5
+    },
+    {
+      "beat": 22.0,
+      "midi": 64,
+      "motor_offset_ms": 4
+    },
+    {
+      "beat": 24.0,
+      "midi": 64,
+      "motor_offset_ms": -15
+    },
+    {
+      "beat": 26.0,
+      "midi": 62,
+      "motor_offset_ms": -7
+    },
+    {
+      "beat": 28.0,
+      "midi": 62,
+      "motor_offset_ms": -17
+    },
+    {
+      "beat": 30.0,
+      "midi": 62,
+      "motor_offset_ms": -24
+    },
+    {
+      "beat": 32.0,
+      "midi": 64,
+      "motor_offset_ms": -11
+    },
+    {
+      "beat": 33.0,
+      "midi": 64,
+      "motor_offset_ms": -24
+    },
+    {
+      "beat": 34.0,
+      "midi": 64,
+      "motor_offset_ms": -24
+    },
+    {
+      "beat": 36.0,
+      "midi": 64,
+      "motor_offset_ms": 3
+    },
+    {
+      "beat": 37.0,
+      "midi": 64,
+      "motor_offset_ms": 33
+    },
+    {
+      "beat": 38.0,
+      "midi": 64,
+      "motor_offset_ms": -22
+    },
+    {
+      "beat": 40.0,
+      "midi": 64,
+      "motor_offset_ms": -13
+    },
+    {
+      "beat": 42.0,
+      "midi": 64,
+      "motor_offset_ms": -18
+    },
+    {
+      "beat": 44.0,
+      "midi": 64,
+      "motor_offset_ms": -69
+    },
+    {
+      "beat": 48.0,
+      "midi": 65,
+      "motor_offset_ms": 12
+    },
+    {
+      "beat": 50.0,
+      "midi": 65,
+      "motor_offset_ms": 51
+    },
+    {
+      "beat": 52.0,
+      "midi": 65,
+      "motor_offset_ms": 14
+    },
+    {
+      "beat": 54.0,
+      "midi": 64,
+      "motor_offset_ms": 12
+    },
+    {
+      "beat": 56.0,
+      "midi": 62,
+      "motor_offset_ms": -1
+    },
+    {
+      "beat": 58.0,
+      "midi": 65,
+      "motor_offset_ms": 9
+    },
+    {
+      "beat": 60.0,
+      "midi": 64,
+      "motor_offset_ms": -69
+    }
+  ]
+}
