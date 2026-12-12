@@ -6,9 +6,9 @@ Six fixture-mounted Unitree G1 humanoids fitted with first-generation Wuji hands
 
 ## Bowed violin attacks and pitch
 
-[Hear the previous and revised duets against the score](media/violin-entrances.mp4) · [Inspect all 32 entries in both takes](media/bowed-note-audit.json)
+[Watch the complete revised recital](media/jingle-bells-bow-acoustics.mp4) · [Hear the complete isolated violin duet](media/violin-duet.flac) · [Compare the entrances against the score](media/violin-entrances.mp4) · [Inspect all 32 entries in both takes](media/bowed-note-audit.json)
 
-The clip plays the same 4.5 seconds twice, with the revised take starting at 5.25 s. Both excerpts use one gain for the pair to match their overall levels. The bars show the written notes. The traces below them show measured microphone levels. The piano has the melody. The violinists have sixteen harmony entrances each and share eight attack times.
+The entrance comparison plays the same 4.5 seconds twice, with the revised take starting at 5.25 s. Both excerpts use one gain for the pair to match their overall levels. The bars show the written notes. The traces below them show measured microphone levels. The piano has the melody. The violinists have sixteen harmony entrances each and share eight attack times.
 
 | Recorded measurement | Previous violin I | Revised violin I | Previous violin II | Revised violin II |
 | --- | ---: | ---: | ---: | ---: |
