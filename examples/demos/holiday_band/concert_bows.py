@@ -45,12 +45,22 @@ class BowPart:
         self.starts = np.array([n[0] for n in self.notes])
 
     def loads(self, time):
-        index = min(np.searchsorted(self.starts - 0.25, time, side="right"), len(self.notes)) - 1
+        index = min(np.searchsorted(self.starts - 0.285, time, side="right"), len(self.notes)) - 1
         if index < 0:
             return 0.0, 0.0
         start, end, midi, accent = self.notes[index]
-        stop = np.interp(time, [start - 0.23, start - 0.09, end + 0.035, end + 0.15], [0, 1.65, 1.65, 0])
-        return stop if midi > 62 else 0.0, (0.16 + 0.15 * accent if start - 0.018 <= time <= end else 0.0)
+        stop = np.interp(time, [start - 0.28, start - 0.16, end + 0.035, end + 0.15], [0, 1.65, 1.65, 0])
+        # Keep light contact in the rests. The stopped bow damps the wire and can
+        # reverse direction without a second airborne approach.
+        load = 0.14 + 0.13 * accent
+        bow = np.interp(
+            time, [start - 0.18, start - 0.10, start - 0.04, end, end + 0.015], [0.0, 0.12, load, load, 0.0]
+        )
+        if self.notes[0][0] - 0.16 <= time <= self.notes[-1][1]:
+            bow = max(0.11, bow)
+        else:
+            bow = 0.0
+        return stop if midi > 62 else 0.0, bow
 
     def paths(self, player):
         left, right = [], []
@@ -74,20 +84,25 @@ class BowPart:
         for i, (start, end, midi, accent) in enumerate(self.notes):
             left.extend(
                 [
-                    (start - 0.24, finger(midi, False)),
-                    (start - 0.10, finger(midi, True)),
+                    (start - 0.28, finger(midi, False)),
+                    (start - 0.16, finger(midi, True)),
                     (end + 0.035, finger(midi, True)),
                     (end + 0.15, finger(midi, False)),
                 ]
             )
             finish = 0.046 if i % 2 else 0.115 + 0.047 * accent
-            cues.extend([(start - 0.20, travel, 0.013), (start - 0.015, travel, 0.00136)])
+            # Lead the arm by its direction-dependent mechanical attack time.
+            lead = 0.167 if i % 2 else 0.085
+            draw = start - lead * min(1.0, (0.78 / (end - start)) ** 0.55)
+            if i == 0:
+                cues.extend([(start - 0.29, travel, 0.013), (start - 0.155, travel, 0.00136)])
+            cues.append((draw, travel, 0.00136))
             for u in np.linspace(0, 1, 9)[1:]:
-                cues.append((start + (end - start) * u, travel + (finish - travel) * u, 0.00136))
-            cues.append((end + 0.12, finish, 0.013))
+                y = travel + (finish - travel) * u
+                cues.append((draw + (end - draw) * u, y, 0.00136))
             travel = finish
         left.append((self.duration, left[-1][1]))
-        cues.append((self.duration, travel, 0.015))
+        cues.extend([(self.notes[-1][1] + 0.14, travel, 0.015), (self.duration, travel, 0.015)])
         for t, y, h in cues:
             target = np.array([BRIDGE - 0.044, Y, 0]) + y * BOW_AXIS + (h + HAIR_GAP) * NORMAL
             q = player.solve("right", world(target), q)

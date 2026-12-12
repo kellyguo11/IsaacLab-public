@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 from acoustics import receive
 from scipy.io import wavfile
-from scipy.signal import find_peaks
+from scipy.signal import butter, correlate, find_peaks, sosfilt, windows
 from scipy.spatial.transform import Rotation
 from violin_scene import AXES, CROWN, ORIGIN, Y, dress_fingerboard
 from violin_string import RATE, radiate
@@ -21,41 +21,89 @@ from violin_string import RATE, radiate
 DESKS = ("violin_1", "violin_2")
 
 
-def measure(take, desk):
+def fundamental(frame):
+    """Estimate periodicity independently of the written pitch, from 80 Hz to 1.1 kHz."""
+    x = frame.astype(float) - frame.mean()
+    x *= windows.tukey(len(x), 0.12)
+    energy = np.r_[0.0, np.cumsum(x * x)]
+    if energy[-1] < 1e-18:
+        return None
+    lags = np.arange(RATE // 1100 - 1, RATE // 80 + 2)
+    covariance = correlate(x, x, mode="full", method="fft")[len(x) - 1 + lags]
+    norm = np.sqrt(energy[len(x) - lags] * (energy[-1] - energy[lags]))
+    similarity = covariance / np.maximum(norm, 1e-18)
+    peaks = find_peaks(similarity)[0]
+    if not len(peaks):
+        return None
+    # Prefer the first strong repeat. Counting periods twice would report an octave low.
+    strong = peaks[similarity[peaks] >= max(0.70, 0.92 * similarity[peaks].max())]
+    if not len(strong):
+        return None
+    k = strong[0]
+    a, b, c = similarity[k - 1 : k + 2]
+    return RATE / (lags[k] + 0.5 * (a - c) / (a - 2 * b + c))
+
+
+def attack_error(times, rms, start, threshold):
+    """Locate a rise from the preceding rest that lasts at least three 5 ms bins."""
+    active = rms >= threshold
+    crossings = np.flatnonzero(~active[:-3] & active[1:-2] & active[2:-1] & active[3:]) + 1
+    if len(crossings):
+        return round(1000 * (times[crossings[0]] - start), 1)
+    return None
+
+
+def measure(take, desk, microphone):
+    """Measure attacks and periodic pitch in the isolated audience recording of each stroke."""
     score = json.loads((take / f"{desk}-score.json").read_text())
     with np.load(take / f"{desk}.npz") as data:
-        audio = radiate(data["bridge_N"], chamber_body=True)
         obs = data["telemetry"]
         hand = data["bow_and_hand"]
         contacts = data["hand_contact_N"]
+    rate, audio = wavfile.read(microphone)
+    if rate != RATE:
+        raise ValueError(f"Unexpected microphone rate {rate}")
+    audio = sosfilt(butter(3, [120, 5500], fs=RATE, btype="bandpass", output="sos"), audio.mean(axis=1))
+    hop = RATE // 200
+    rms = np.sqrt(np.mean(audio[: len(audio) // hop * hop].reshape(-1, hop) ** 2, axis=1))
+    times = (np.arange(len(rms)) + 0.5) * hop / RATE
+
     notes = []
+    previous_end = 0.0
     for start, end, midi, _ in score["notes"]:
         core = obs[(obs[:, 0] >= start + 0.10) & (obs[:, 0] < end - 0.04)]
+        stroke = obs[(obs[:, 0] >= start) & (obs[:, 0] < end)]
+        level = np.percentile(rms[(times > start + 0.10) & (times < end - 0.10)], 90)
+        gate = max(1e-8, 0.15 * level)
+        # Search from the intervening rest. A decaying previous note must fall below
+        # threshold before its successor can register a fresh attack.
+        span = np.flatnonzero((times >= max(start - 0.30, (previous_end + start) / 2)) & (times < end))
+        previous_end = end
+
         frequencies = []
-        for center in np.linspace(start + 0.15, end - 0.12, 5):
-            i = round(center * RATE)
-            x = audio[i - 1920 : i + 1920].astype(float)
-            x -= x.mean()
-            spectrum = np.abs(np.fft.rfft(x * np.hanning(len(x)), n=16384))
-            freqs = np.fft.rfftfreq(16384, 1 / RATE)
-            peaks = find_peaks(spectrum, height=max(1e-8, 0.012 * spectrum.max()))[0]
-            # A violin's third harmonic can be stronger than its fundamental. Require a
-            # low-frequency spectral line and corroboration from its upper partials.
-            candidates = peaks[(freqs[peaks] >= 255) & (freqs[peaks] <= 465)]
-            if len(candidates):
-                evidence = [
-                    sum(np.max(spectrum[abs(freqs - h * freqs[k]) < 12]) for h in (1, 2, 3, 4)) for k in candidates
-                ]
-                k = candidates[np.argmax(evidence)]
-                a, b, c = np.log(np.maximum(spectrum[k - 1 : k + 2], 1e-15))
-                frequencies.append((k + 0.5 * (a - c) / (a - 2 * b + c)) * RATE / 16384)
-        hz = float(np.median(frequencies)) if frequencies else None
+        centers = np.arange(start + 0.03, end - 0.03, 0.02)
+        for center in centers:
+            if rms[int(center * RATE / hop)] >= gate:
+                i = round(center * RATE)
+                hz = fundamental(audio[i - 1440 : i + 1440])
+                if hz is not None:
+                    frequencies.append(hz)
+        target = 440 * 2 ** ((midi - 69) / 12)
+        cents = 1200 * np.log2(np.asarray(frequencies) / target)
         notes.append(
             dict(
                 start_s=start,
+                end_s=end,
                 midi=midi,
-                measured_hz=hz,
-                pitch_error_cents=(round(1200 * np.log2(hz / (440 * 2 ** ((midi - 69) / 12))), 1) if hz else None),
+                onset_error_ms=attack_error(times[span], rms[span], start, gate),
+                half_level_error_ms=attack_error(times[span], rms[span], start, max(1e-8, 0.5 * level)),
+                measured_hz=float(np.median(frequencies)) if frequencies else None,
+                pitch_error_cents=round(float(np.median(cents)), 1) if frequencies else None,
+                frames=len(centers),
+                voiced_frames=len(frequencies),
+                in_tune_frames=int((abs(cents) <= 50).sum()),
+                median_stop_mm=round(1000 * float(np.median(stroke[:, 5])), 2),
+                min_adjacent_clearance_mm=round(1000 * float(np.min(stroke[:, 13])), 3),
                 hair_contact=float(np.mean(core[:, 9] > 0.01)),
                 median_speed_m_s=float(np.median(core[:, 11])),
             )
@@ -181,7 +229,6 @@ def assemble(accompaniment, section, output):
     report = json.loads((accompaniment / "performance.json").read_text())
     if not report["completed_score"]:
         raise ValueError("The accompaniment ended before the last bar.")
-    reviews = {desk: measure(section, desk) for desk in DESKS}
     stage = json.loads((accompaniment / "stage.json").read_text())
     with np.load(accompaniment / "body-poses.npz") as recording, np.load(accompaniment / "geometry.npz") as assets:
         poses = dict(recording)
@@ -193,6 +240,7 @@ def assemble(accompaniment, section, output):
     for name in ("surface-motion.npz", "telemetry.npz"):
         shutil.copyfile(accompaniment / name, output / name)
     peak = mix_ensemble(accompaniment, section, output, report, sources)
+    reviews = {desk: measure(section, desk, output / f"{desk}-stereo.wav") for desk in DESKS}
     percussion = {p: report["score"][p] for p in ("drums_left", "drums_right", "kick")}
     (output / "performance.json").write_text(
         json.dumps(

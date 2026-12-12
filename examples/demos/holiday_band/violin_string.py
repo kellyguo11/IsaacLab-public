@@ -63,8 +63,10 @@ class ViolinString:
             if bowed and load > 0:
                 # Velocity-weakening bow/string scattering curve (Smith). At low relative
                 # speed the hair carries the wire; at larger slip the force falls.
-                ratio = abs(needed) / (0.5 * load)
-                force = needed * min(1.0, (0.75 + 1.8 * ratio) ** -4)
+                # The curve reaches peak sticking traction at 0.28 N per newton of
+                # normal load. Beyond breakaway the sliding traction decreases.
+                breakaway = 0.28 * load
+                force = needed * min(1.0, (0.75 + 0.25 * abs(needed) / breakaway) ** -4)
             elif not bowed:
                 force = min(load, max(-load, needed))
             else:
@@ -114,20 +116,23 @@ def radiate(bridge, *, chamber_body=False):
         (460, 7, 1.0),
         (540, 8, 0.9),
         (1050, 3, 0.56),
-        (2450, 1.8, 1.05),
+        (2450, 1.8, 0.62 if chamber_body else 1.05),
         (3600, 2.7, 0.24),
     ):
         b, a = iirpeak(frequency, quality, fs=RATE)
         signal += gain * lfilter(b, a, bridge)
-    signal = sosfilt(butter(2, [90, 1420], fs=RATE, btype="bandpass", output="sos"), signal)
-    if chamber_body:
-        # Low body modes also radiate the bridge displacement. Keep their phase relative
-        # to the bridge-hill component and the same transfer function for every note.
-        from scipy.signal import bilinear
+    if not chamber_body:
+        return sosfilt(butter(2, [90, 1420], fs=RATE, btype="bandpass", output="sos"), signal)
 
-        signal *= 1.3
-        for frequency, quality, coupling in ((295, 5, 0.45), (354, 4, 1.0), (425, 4.2, 0.65), (505, 4.5, 0.15)):
-            omega = 2 * np.pi * frequency
-            b, a = bilinear([2.2 * coupling * omega**2], [1, omega / quality, omega**2], fs=RATE)
-            signal += lfilter(b, a, bridge)
+    # Preserve the broad bridge hill as well as the low body modes. Each desk
+    # uses the same transfer function throughout the take, including attacks.
+    from scipy.signal import bilinear
+
+    signal = 1.6 * sosfilt(butter(2, [90, 6500], fs=RATE, btype="bandpass", output="sos"), signal)
+    b, a = iirpeak(800, 5, fs=RATE)
+    signal += 8.0 * lfilter(b, a, bridge)
+    for frequency, quality, coupling in ((295, 5, 0.45), (354, 4, 1.0), (425, 4.2, 0.65), (505, 4.5, 0.15)):
+        omega = 2 * np.pi * frequency
+        b, a = bilinear([coupling * omega**2], [1, omega / quality, omega**2], fs=RATE)
+        signal += lfilter(b, a, bridge)
     return signal
