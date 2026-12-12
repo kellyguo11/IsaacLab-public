@@ -2,7 +2,7 @@
 
 Six fixture-mounted Unitree G1 humanoids fitted with first-generation Wuji hands play the sixteen-bar Christmas refrain in C major at 112 BPM. The piano carries the melody. The drummer moves between the hi-hat, snare, toms and ride while keeping time with the kick pedal. Two violins, a viola and a cello complete the quartet. The bass shares the kick downbeat, the upper strings answer the piano, and all six players resolve together on the last downbeat. The original full-kit take simulates all six in one Newton scene with the quartet playing pizzicato. The original two-player performance is preserved on `demo/newton-holiday-band` at `5885f73a02`.
 
-[Earlier recital staging](media/jingle-bells-recital.mp4) · [Compare frames from the two films](media/recital-comparison.jpg) · [Original bowed concert](media/jingle-bells-bowed-concert.mp4) · [All-pizzicato arrangement](media/jingle-bells-full-kit.mp4)
+[Watch the full 38.5-second performance](media/jingle-bells-ensemble-phrasing.mp4) · [Earlier recital staging](media/jingle-bells-recital.mp4) · [Compare frames from the two films](media/recital-comparison.jpg) · [Original bowed concert](media/jingle-bells-bowed-concert.mp4) · [All-pizzicato arrangement](media/jingle-bells-full-kit.mp4)
 
 ## Playing with the ensemble
 
