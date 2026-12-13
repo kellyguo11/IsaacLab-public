@@ -167,6 +167,11 @@ class BowServo:
             gaps = np.diff(motor_notes[:, 0])
             limit = 0.4 * np.minimum(np.r_[np.inf, gaps], np.r_[gaps, np.inf])
             motor_notes[:, :2] += np.clip(offsets, -limit, limit)[:, None]
+        self.motor_notes = motor_notes
+        if "force_tree" in self.params:
+            from bow_phrase_policy import bow_pressure
+
+            self.pressures = bow_pressure(motor_notes, times, self.params["force_tree"])
         self.obs = features(motor_notes, times)
         starts, _, pitch, _ = motor_notes.T
         self.pitch_slot = np.searchsorted(
@@ -174,6 +179,8 @@ class BowServo:
         )
         self.calibration = self.params.get("calibration", np.zeros((4, 3)))
         self.position = 0.046
+        self.stop_trim = 0.0
+        self.previous_pitch = -1
 
     def home(self, names):
         if names != list(self.params["names"]):
@@ -205,6 +212,10 @@ class BowServo:
             self.map.append(RegularGridInterpolator((h, grid), np.array(values), bounds_error=True))
         self.rest = player.rest
         self.digits = np.array(["right_finger" in n for n in self.params["names"]])
+        if "phrase_range" in self.params:
+            from bow_phrase_policy import plan
+
+            self.right_arm = plan(player, self.motor_notes, self.duration, self.params)
         if "grip_servo" in self.params:
             names = [str(n).rsplit("/", 1)[-1] for n in self.params["names"]]
             self.arm = np.array([n.startswith(("right_shoulder", "right_elbow", "right_wrist")) for n in names])
@@ -228,14 +239,28 @@ class BowServo:
         stop, height, travel, speed, bow_height, lf, rf = target
         lateral, depth, load = self.calibration[self.pitch_slot[tick]]
         pressed = np.clip(lf, 0, 1)
+        if "finger_targets" in p:
+            slot = self.pitch_slot[tick]
+            if self.previous_pitch != slot or pressed < 0.1:
+                self.stop_trim = 0.0
+            if slot > 0 and state[-2] > 0.002 and state[0] > 0.72:
+                error = p["finger_targets"][slot] - state[-2]
+                self.stop_trim = np.clip(
+                    self.stop_trim + np.clip(p["finger_gain"] * error, -0.00045, 0.00045), -0.020, 0.020
+                )
+            self.previous_pitch = slot
+            lateral += self.stop_trim
         stop += pressed * lateral
         height += pressed * depth
-        rf = max(0.0, rf * (1 + load))
+        rf = self.pressures[tick] if "force_tree" in p else max(0.0, rf * (1 + load))
         self.position = np.clip(
             self.position + np.clip(speed / 200 + 0.015 * (travel - self.position), -0.0012, 0.0012), 0.039, 0.16
         )
         left = self.map[0]([[np.clip(height, -0.010, 0.012), np.clip(stop, -0.004, 0.10)]])[0]
-        right = self.map[1]([[np.clip(bow_height, -0.002, 0.018), self.position]])[0]
+        if "phrase_range" in p:
+            right = self.right_arm(tick / 200)
+        else:
+            right = self.map[1]([[np.clip(bow_height, -0.002, 0.018), self.position]])[0]
         q = (left + right - self.rest)[self.source]
         q[self.digits] = p["grip"][self.digits]
         if "grip_servo" in p:

@@ -29,7 +29,7 @@ done
 "${run[@]}" "$band/photograph.py" logs/policy-stage --fps 24 --width 960 --samples 12
 ```
 
-The same entry point accepts MusicXML and compressed MXL parts named Piano, Violin I, Violin II, Viola, Cello and Drum Kit. The notation reader expands written repeats and ties, applies tempo and dynamics, and keeps each violin on its own staff. Kit noteheads use their MusicXML `midi-unpitched` sound assignments. Pedal parts currently require MIDI CC64/CC66. The take stores the original notation, its normalized MIDI and hashes for both. For a two-bar *Au clair de la lune* arrangement with all six robots, run:
+The same entry point accepts MusicXML and compressed MXL parts named Piano, Violin I, Violin II, Viola, Cello and Drum Kit. The notation reader expands written repeats and ties, applies tempo and dynamics, and keeps each violin on its own staff. Kit noteheads use their MusicXML `midi-unpitched` sound assignments. Pedal parts currently require MIDI CC64/CC66. The take stores the original notation, its normalized MIDI and hashes for both. This command performs a two-bar *Au clair de la lune* arrangement with all six robots.
 
 ```bash
 uv run --extra video --with 'mido==1.3.3' --with 'music21==9.7.1' python "$band/perform_score.py" "$band/scores/au-clair-de-la-lune.musicxml" --strings pizzicato --policies "$band/policies/acoustic-timing"
@@ -75,6 +75,19 @@ Pass `--policies examples/demos/holiday_band/policies/acoustic-timing` to use th
 On the separate two-bar `strike-validation.mid` exercise, all six players reduced median onset error. The drum figure fell from 20.5 ms to 4.5 ms and the cello from 42.8 ms to 13.8 ms. On the four-bar *Frère Jacques* pedal score, the spread between players on shared beats fell from 56.0 ms to 34.9 ms. The drummer's median error went from 19.5 to 5.7 ms and the cello's from 66.1 to 20.3 ms. The number of matched notes and extra attacks was unchanged on that piece. On *Ode*, the cello dropped three extra plucks and still missed one of eight written notes. The [comparison](media/policy-timing-comparison.json) includes the outcome for each instrument.
 
 Across the four excerpts, the shared-beat spread fell from 100 to 79 ms for *Ode*, 83 to 64 ms for *Mary*, 56 to 35 ms for *Frère Jacques* and 21 to 16 ms for *Hot Cross Buns*. Correct note counts stayed the same. *Hot Cross Buns* gained two unintended attacks. On the randomized exercise the shared-beat spread increased from 16.7 to 19.9 ms even as individual timing errors decreased.
+
+### Full-length bow policies
+
+Pass `--policies examples/demos/holiday_band/policies/concert` for the full-length bow performers. These combine the first six strike/pluck actors with two new bow actors. The right hand learns how far to draw and where to reverse, keeping the previous stroke's endpoint as state. Training fits it to score-conditioned teaching strokes and searches finger closure in actual Newton episodes. At performance time it derives new wrist targets from the supplied notes. Pressure comes from a learned score-dependent model and measured hair/string load. Violin II additionally steers its left finger from tactile contact position. The three learned stopping lengths for E4, F4 and G4 were 35.9, 52.3 and 82.4 mm from the nut.
+
+The first long rollout lost the bows after approximately 12 and 31 seconds. On the final 16-bar *Jingle Bells* run, each of the 66 bowed notes had a median measured pitch within 50 cents of its written pitch. Both hands maintained contact for all 21,892 physics steps per violin. Maximum bow-to-hand displacement was 11.5 mm for Violin I and 11.4 mm for Violin II. At the audience microphones, 31 of 33 and 33 of 33 respectively met both pitch and timing tolerances. The training used this refrain. The score reader, alternating bow direction, inverse kinematics and force servo are supplied components. The earlier demonstration controller is used to generate teaching data.
+
+To reproduce this training, use the recorded bow recital and practice takes from the next section. The optional training dependency is scikit-learn. The additional 36-generation grasp search supplied a finger configuration that failed every fully open handover on its own. A 13% blend with the demonstrated finger pose retained both free tools during the concert. The complete [grasp search](policies/grasps/bow-long-search.json) distinguishes that result from the partially open handover benchmark.
+
+```bash
+uv run --extra video --with mido --with 'scikit-learn==1.9.0' python "$band/bow_phrase_policy.py" "$band/policies" logs/bow-recital logs/bow-practice --output logs/phrase-initial
+"${run[@]}" "$band/train_bow_retention.py" logs/phrase-initial logs/bow-recital "$band/scores/jingle-bells.mid" logs/phrase-search logs/phrase-selected --phrase-grip "$band/policies/grasps/bow-long-search.json" --finger-takes logs/bow-recital logs/bow-practice
+```
 
 ### Training and evaluation
 
