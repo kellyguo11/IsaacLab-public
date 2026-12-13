@@ -1,0 +1,81 @@
+{
+  "description": "Six frozen controllers in one Newton world, acoustic-timing weights.",
+  "attack_tolerance_ms": 120,
+  "scores": {
+    "au-clair-de-la-lune": {
+      "score_sha256": "0e683dd274afc720eb6a032ad41b2f9e4aed0eff76b3b87fb5ecf846fcd276fa",
+      "duration_s": 6.678333333333334,
+      "physics_dt": 0.0008333333333333334,
+      "stick_contact_fraction": [
+        1.0,
+        1.0
+      ],
+      "stick_max_grip_drift_mm": [
+        6.89,
+        10.57
+      ],
+      "instruments": {
+        "piano": {
+          "expected": 6,
+          "matched": 6,
+          "missed": 0,
+          "extra": 1,
+          "median_abs_onset_ms": 11.9
+        },
+        "drums": {
+          "expected": 8,
+          "matched": 8,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 7.0
+        },
+        "violin_1": {
+          "expected": 4,
+          "matched": 4,
+          "missed": 0,
+          "extra": 2,
+          "median_abs_onset_ms": 4.0
+        },
+        "violin_2": {
+          "expected": 4,
+          "matched": 4,
+          "missed": 0,
+          "extra": 1,
+          "median_abs_onset_ms": 8.3
+        },
+        "viola": {
+          "expected": 4,
+          "matched": 4,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 3.7
+        },
+        "cello": {
+          "expected": 4,
+          "matched": 4,
+          "missed": 0,
+          "extra": 2,
+          "median_abs_onset_ms": 15.6
+        }
+      },
+      "piano_pedals": {},
+      "shared_attacks": {
+        "detected_groups": 6,
+        "median_spread_ms": 30.5,
+        "p90_spread_ms": 79.3
+      },
+      "source_score_sha256": "cd4bb27928ee6d7a9901378440b0c8c4af0e0700e2609612ca304480f238c1b2",
+      "actor_sha256": {
+        "cello.npz": "3a9ad0a900bfc26c0841fdef412888d1532906f51230e112111b18222ecc531b",
+        "drums.npz": "f61e004d80cabeb94e1c1a717dd10bdb41e45ba034ab89ac0a3f636f4c2d74ed",
+        "piano.npz": "f01f83844ccb6a83fab2eb1f9adb3daa044a8da31666a7a4f0ee2406209fa981",
+        "viola.npz": "8810da4418617e1ea05f9c12304ce0a11ab266871dd77aa26c1e3d0d88058947",
+        "violin_1.npz": "cd88d7d3c172dc05d38cc8282549045c6da854dfd4633d387bacb7ecf448f2ff",
+        "violin_2.npz": "37551fee79901847f406748769248d8d017114de9bfc2d8b999a58e26bdad49b"
+      },
+      "matched": 30,
+      "written": 30,
+      "measured_extras": 6
+    }
+  }
+}

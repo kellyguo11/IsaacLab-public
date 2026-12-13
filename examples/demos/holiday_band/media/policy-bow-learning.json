@@ -1,0 +1,290 @@
+{
+  "score_sha256": "6296b066f0591aab8a81eaf9720835b6353fe83113b0837cf5e39ac081b4747e",
+  "selection": "Reinforcement from full Newton rollouts on the training refrain; distinct frozen selections for the two violins.",
+  "tactile_target_m": [
+    0.0,
+    0.03592363,
+    0.05231866,
+    0.08240853
+  ],
+  "dynamic_grip_reward": {
+    "violin_1": {
+      "selected": 1,
+      "episodes": [
+        {
+          "complete": true,
+          "retained": false,
+          "contact_fraction": 0.32637493148181984,
+          "max_drift_mm": 286360.41938730306,
+          "reward": -0.9450076287473405
+        },
+        {
+          "complete": true,
+          "retained": false,
+          "contact_fraction": 0.9274620866069797,
+          "max_drift_mm": 10939.792984257996,
+          "reward": -0.44193503495883213
+        },
+        {
+          "complete": true,
+          "retained": false,
+          "contact_fraction": 0.7923442353371094,
+          "max_drift_mm": 1222.004513773071,
+          "reward": -0.567409593095457
+        },
+        {
+          "complete": true,
+          "retained": false,
+          "contact_fraction": 0.8115293257811073,
+          "max_drift_mm": 1580.7154946711648,
+          "reward": -0.6167144394471156
+        },
+        {
+          "complete": true,
+          "retained": false,
+          "contact_fraction": 0.8574821852731591,
+          "max_drift_mm": 1250.0997655612116,
+          "reward": -0.5165937627290185
+        }
+      ]
+    },
+    "violin_2": {
+      "selected": 1,
+      "episodes": [
+        {
+          "complete": true,
+          "retained": false,
+          "contact_fraction": 0.8393933857116755,
+          "max_drift_mm": 89400.84561778438,
+          "reward": -0.8163076748214546
+        },
+        {
+          "complete": true,
+          "retained": false,
+          "contact_fraction": 0.8977708752055545,
+          "max_drift_mm": 1311.0775276728707,
+          "reward": -0.7884576721741953
+        },
+        {
+          "complete": true,
+          "retained": false,
+          "contact_fraction": 0.7744381509227115,
+          "max_drift_mm": 1910.7168868117785,
+          "reward": -0.8725170622599359
+        },
+        {
+          "complete": true,
+          "retained": false,
+          "contact_fraction": 0.27224556915768316,
+          "max_drift_mm": 1223.3504985149104,
+          "reward": -0.9896461728152249
+        },
+        {
+          "complete": true,
+          "retained": false,
+          "contact_fraction": 0.9151288141786954,
+          "max_drift_mm": 1222.0110085706392,
+          "reward": -0.8057333974415957
+        }
+      ]
+    }
+  },
+  "marker_tracking_rejected": {
+    "violin_1": {
+      "selected": 0,
+      "episodes": [
+        {
+          "complete": true,
+          "retained": false,
+          "contact_fraction": 0.26849990864242645,
+          "max_drift_mm": 2226.7025834132287,
+          "reward": -0.9622263507691373
+        },
+        {
+          "complete": true,
+          "retained": false,
+          "contact_fraction": 0.10136122784578841,
+          "max_drift_mm": 1611.8234117423128,
+          "reward": -0.9937587125694938
+        },
+        {
+          "complete": true,
+          "retained": false,
+          "contact_fraction": 0.12497716060661429,
+          "max_drift_mm": 1607.6938963295165,
+          "reward": -0.9917921702610658
+        },
+        {
+          "complete": true,
+          "retained": false,
+          "contact_fraction": 0.09647359766124612,
+          "max_drift_mm": 1275.7111663920796,
+          "reward": -0.9933802309696467
+        }
+      ]
+    },
+    "violin_2": {
+      "selected": 0,
+      "episodes": [
+        {
+          "complete": true,
+          "retained": false,
+          "contact_fraction": 0.2669011511054266,
+          "max_drift_mm": 1704.6435425489158,
+          "reward": -0.9907070941274398
+        },
+        {
+          "complete": true,
+          "retained": false,
+          "contact_fraction": 0.13703636031427005,
+          "max_drift_mm": 2540.1403480436106,
+          "reward": -0.9979171195692166
+        },
+        {
+          "complete": true,
+          "retained": false,
+          "contact_fraction": 0.25968390279554177,
+          "max_drift_mm": 1587.6546600660072,
+          "reward": -0.9919979207488226
+        },
+        {
+          "complete": true,
+          "retained": false,
+          "contact_fraction": 0.16005846884706743,
+          "max_drift_mm": 1245.1847461610398,
+          "reward": -0.998253769347397
+        }
+      ]
+    }
+  },
+  "phrase_trials": {
+    "violin_2": [
+      {
+        "hand_contact": 1.0,
+        "peak_shift_mm": 10.671697604834407,
+        "reward": 0.7020328583478532,
+        "pitched": 33,
+        "actor_sha256": "d7f99dc5e80d5d741d3bce609b53e2de47d0b8202fa54f48b1da6817de360c1e",
+        "grip_blend": 0.13,
+        "kept_onset_calibration": false,
+        "finger_feedback_gain": 0.05
+      },
+      {
+        "hand_contact": 1.0,
+        "peak_shift_mm": 11.441309063089134,
+        "reward": 0.7131190004143988,
+        "pitched": 33,
+        "actor_sha256": "dff633105b08c9852e04141a3418256b9324f91371970fcafee66a1a703bbdfc",
+        "grip_blend": 0.13,
+        "kept_onset_calibration": false,
+        "finger_feedback_gain": 0.13
+      },
+      {
+        "hand_contact": 0.5418874474693952,
+        "peak_shift_mm": 1179.6524392558238,
+        "reward": -0.9033723551621272,
+        "pitched": 12,
+        "actor_sha256": "832f16ec670b5a7e04ec25c9e2f9499227654c3c45dba506587d3499bbe76227",
+        "grip_blend": 0.35,
+        "kept_onset_calibration": false,
+        "finger_feedback_gain": 0.06
+      },
+      {
+        "hand_contact": 0.4254522199890371,
+        "peak_shift_mm": 1276.5434656662603,
+        "reward": -0.9593958417290368,
+        "pitched": 3,
+        "actor_sha256": "ccf8db52047c164ce1bddb73846ceb2c97cce6ecafa950d155677addfcb53fce",
+        "grip_blend": 0,
+        "kept_onset_calibration": true,
+        "finger_feedback_gain": 0
+      },
+      {
+        "hand_contact": 0.4277818381143797,
+        "peak_shift_mm": 1269.7985610359704,
+        "reward": -0.9679776789890803,
+        "pitched": 2,
+        "actor_sha256": "0926317983e17eb98d53c8b810028806151b919b6d18b566857b1d3f0e36d373",
+        "grip_blend": 0,
+        "kept_onset_calibration": false,
+        "finger_feedback_gain": 0
+      },
+      {
+        "hand_contact": 1.0,
+        "peak_shift_mm": 11.461325855798046,
+        "reward": 0.20455020712734043,
+        "pitched": 7,
+        "actor_sha256": "cae8cee4e1c0aa506755f91a2372fb826a0d09c7342dce99fbd64fef493b4326",
+        "grip_blend": 0.13,
+        "kept_onset_calibration": false,
+        "finger_feedback_gain": 0
+      },
+      {
+        "hand_contact": 0.5418417686826238,
+        "peak_shift_mm": 1196.9552080075068,
+        "reward": -0.9852483925111127,
+        "pitched": 2,
+        "actor_sha256": "cb94712d790369789603da0f312408174802343702799ca06ea1973890e5f3be",
+        "grip_blend": 0.35,
+        "kept_onset_calibration": false,
+        "finger_feedback_gain": 0
+      },
+      {
+        "hand_contact": 0.13210305134295633,
+        "peak_shift_mm": 59271.43643176919,
+        "reward": -0.9977399507350139,
+        "pitched": 0,
+        "actor_sha256": "3339b7a6d5aeb07f643f0ccc13f550c5b06a87fc91a33ca869aad362147fa860",
+        "grip_blend": -0.13,
+        "kept_onset_calibration": false,
+        "finger_feedback_gain": 0
+      }
+    ],
+    "violin_1": [
+      {
+        "hand_contact": 0.7131828978622328,
+        "peak_shift_mm": 1517.6009818572395,
+        "reward": -0.6328818627883191,
+        "pitched": 27,
+        "actor_sha256": "bb7dc3d71a3631e037fd117d7888c4b80a2db78a7af4639154c4a530d3eacd45",
+        "grip_blend": 0,
+        "kept_onset_calibration": false,
+        "finger_feedback_gain": 0
+      },
+      {
+        "hand_contact": 1.0,
+        "peak_shift_mm": 11.461086408383322,
+        "reward": 0.6504891936029975,
+        "pitched": 33,
+        "actor_sha256": "253bb75488045b64309ef7510d6249ca9adadd77f7f317d846df468a064f21b2",
+        "grip_blend": 0.13,
+        "kept_onset_calibration": false,
+        "finger_feedback_gain": 0
+      },
+      {
+        "hand_contact": 0.5102320482367988,
+        "peak_shift_mm": 1260.8055618216254,
+        "reward": -0.9327923514209312,
+        "pitched": 11,
+        "actor_sha256": "b9562d0c03da4f08eeef623da7fc07dbd7c09951561206193fac8b1fa89786e8",
+        "grip_blend": 0.35,
+        "kept_onset_calibration": false,
+        "finger_feedback_gain": 0
+      },
+      {
+        "hand_contact": 0.3296181253425909,
+        "peak_shift_mm": 1246.200736809276,
+        "reward": -0.922188960943697,
+        "pitched": 14,
+        "actor_sha256": "782fe15fbf6b26b7e9f426d7e74a2a43244eff697fd769b29b7927267a5a0f0f",
+        "grip_blend": -0.13,
+        "kept_onset_calibration": false,
+        "finger_feedback_gain": 0
+      }
+    ]
+  },
+  "selected": {
+    "violin_2": "dff633105b08c9852e04141a3418256b9324f91371970fcafee66a1a703bbdfc",
+    "violin_1": "253bb75488045b64309ef7510d6249ca9adadd77f7f317d846df468a064f21b2"
+  }
+}
