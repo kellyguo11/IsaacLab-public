@@ -62,6 +62,12 @@ These four-bar arrangements were excluded from parameter fitting. *Ode*, *Mary* 
 
 Both drumsticks maintained contact through these performances. The greatest distance between a bow frog and its palm registration was 9.1 mm. On *Ode*, the pianist struck all 15 notes, the drummer struck all 24 written notes and added five strikes, and the cello plucked seven of eight and added nine. In *Frère Jacques* both ankle controllers depressed their treads through approximately 95% of the written pedal windows. Both treads were up throughout the unmarked time. The FLAC recordings retain the relative instrument dynamics. *Frère Jacques* uses one fixed 0.854 recorder gain to fit in the playback range. Per-instrument results, pedal measurements and exact policy and score hashes are in the [evaluation](media/policy-evaluation.json).
 
+### Calibrating the time from motor action to sound
+
+Pass `--policies examples/demos/holiday_band/policies/acoustic-timing` to use the second set of weights. The trainer learns one timing residual per physical voice from the same training takes and penalizes unintended contact with other keys and strings. It applies the learned correction to motor preparation. The conductor, microphone sample clock and scored note times stay fixed. Add `--acoustic-feedback` to the strike training command to fit this version. Both sets use the same bowed actors.
+
+On the separate two-bar `strike-validation.mid` exercise, all six players reduced median onset error. The drum figure fell from 20.5 ms to 4.5 ms and the cello from 42.8 ms to 13.8 ms. On the four-bar *Frère Jacques* pedal score, the spread between players on shared beats fell from 56.0 ms to 34.9 ms. The drummer's median error went from 19.5 to 5.7 ms and the cello's from 66.1 to 20.3 ms. The number of matched notes and extra attacks was unchanged on that piece. On *Ode*, the cello dropped three extra plucks and still missed one of eight written notes. The [comparison](media/policy-timing-comparison.json) includes the outcome for each instrument.
+
 ### Training and evaluation
 
 The strike actors are fitted with offline advantage-weighted regression over recorded Newton actions. A value baseline estimates return from score and tactile features. A correct instrument attack earns more return when it arrives nearer the written onset. Extra attacks and lost drumstick contact reduce return. The compact archive contains the physical training observations, demonstrated actions, previous-policy actions and contact-derived attacks needed to refit the released strike actors.

@@ -1,0 +1,424 @@
+{
+  "actor_sha256": {
+    "cello.npz": "3a9ad0a900bfc26c0841fdef412888d1532906f51230e112111b18222ecc531b",
+    "drums.npz": "f61e004d80cabeb94e1c1a717dd10bdb41e45ba034ab89ac0a3f636f4c2d74ed",
+    "piano.npz": "f01f83844ccb6a83fab2eb1f9adb3daa044a8da31666a7a4f0ee2406209fa981",
+    "viola.npz": "8810da4418617e1ea05f9c12304ce0a11ab266871dd77aa26c1e3d0d88058947",
+    "violin_1-bow.npz": "a27443068c822bdfea191fd43c4f55cf04e84f7858203f3121afad884a438320",
+    "violin_1.npz": "cd88d7d3c172dc05d38cc8282549045c6da854dfd4633d387bacb7ecf448f2ff",
+    "violin_2-bow.npz": "43699c4dcfc84d16a1f041d6fa1f434689f71645682d057de59c0f2584c62cf5",
+    "violin_2.npz": "37551fee79901847f406748769248d8d017114de9bfc2d8b999a58e26bdad49b"
+  },
+  "exercises": {
+    "strike-validation": {
+      "previous": {
+        "instruments": {
+          "piano": {
+            "expected": 8,
+            "matched": 8,
+            "missed": 0,
+            "extra": 1,
+            "median_abs_onset_ms": 7.1
+          },
+          "drums": {
+            "expected": 12,
+            "matched": 11,
+            "missed": 1,
+            "extra": 0,
+            "median_abs_onset_ms": 20.5
+          },
+          "violin_1": {
+            "expected": 4,
+            "matched": 4,
+            "missed": 0,
+            "extra": 3,
+            "median_abs_onset_ms": 9.8
+          },
+          "violin_2": {
+            "expected": 4,
+            "matched": 4,
+            "missed": 0,
+            "extra": 1,
+            "median_abs_onset_ms": 13.8
+          },
+          "viola": {
+            "expected": 4,
+            "matched": 4,
+            "missed": 0,
+            "extra": 0,
+            "median_abs_onset_ms": 11.0
+          },
+          "cello": {
+            "expected": 4,
+            "matched": 4,
+            "missed": 0,
+            "extra": 2,
+            "median_abs_onset_ms": 42.8
+          }
+        },
+        "shared_attacks": {
+          "detected_groups": 8,
+          "median_spread_ms": 16.7,
+          "p90_spread_ms": 94.5
+        }
+      },
+      "calibrated": {
+        "score_sha256": "b59b39b173c0cf1baa4c01f3bc1394948933f385cae84933399d9966ce29597e",
+        "take": "validation-acoustic-actors",
+        "duration_s": 5.986666666666666,
+        "physics_dt": 0.0008333333333333334,
+        "stick_contact_fraction": [
+          1.0,
+          1.0
+        ],
+        "stick_max_grip_drift_mm": [
+          6.81,
+          10.42
+        ],
+        "instruments": {
+          "piano": {
+            "expected": 8,
+            "matched": 8,
+            "missed": 0,
+            "extra": 1,
+            "median_abs_onset_ms": 4.8
+          },
+          "drums": {
+            "expected": 12,
+            "matched": 11,
+            "missed": 1,
+            "extra": 0,
+            "median_abs_onset_ms": 4.5
+          },
+          "violin_1": {
+            "expected": 4,
+            "matched": 4,
+            "missed": 0,
+            "extra": 2,
+            "median_abs_onset_ms": 3.1
+          },
+          "violin_2": {
+            "expected": 4,
+            "matched": 4,
+            "missed": 0,
+            "extra": 1,
+            "median_abs_onset_ms": 4.2
+          },
+          "viola": {
+            "expected": 4,
+            "matched": 4,
+            "missed": 0,
+            "extra": 0,
+            "median_abs_onset_ms": 3.1
+          },
+          "cello": {
+            "expected": 4,
+            "matched": 4,
+            "missed": 0,
+            "extra": 2,
+            "median_abs_onset_ms": 13.8
+          }
+        },
+        "piano_pedals": {},
+        "shared_attacks": {
+          "detected_groups": 8,
+          "median_spread_ms": 19.9,
+          "p90_spread_ms": 47.2
+        }
+      }
+    },
+    "ode": {
+      "previous": {
+        "instruments": {
+          "piano": {
+            "expected": 15,
+            "matched": 15,
+            "missed": 0,
+            "extra": 0,
+            "median_abs_onset_ms": 6.8
+          },
+          "drums": {
+            "expected": 24,
+            "matched": 24,
+            "missed": 0,
+            "extra": 5,
+            "median_abs_onset_ms": 24.0
+          },
+          "viola": {
+            "expected": 8,
+            "matched": 8,
+            "missed": 0,
+            "extra": 0,
+            "median_abs_onset_ms": 6.2
+          },
+          "cello": {
+            "expected": 8,
+            "matched": 7,
+            "missed": 1,
+            "extra": 9,
+            "median_abs_onset_ms": 33.4
+          },
+          "violin_1": {
+            "expected": 8,
+            "matched": 6,
+            "missed": 2,
+            "extra": null,
+            "voiced_majority": 8,
+            "in_tune_majority": 7,
+            "half_level_detected": 8,
+            "correct_pitch": 7,
+            "hand_contact_fraction": 1.0,
+            "max_frog_slip_mm": 9.082093183813297,
+            "median_abs_onset_ms": 82.8
+          },
+          "violin_2": {
+            "expected": 8,
+            "matched": 6,
+            "missed": 2,
+            "extra": null,
+            "voiced_majority": 8,
+            "in_tune_majority": 8,
+            "half_level_detected": 8,
+            "correct_pitch": 8,
+            "hand_contact_fraction": 1.0,
+            "max_frog_slip_mm": 8.837320357058623,
+            "median_abs_onset_ms": 54.5
+          }
+        },
+        "shared_attacks": {
+          "detected_groups": 16,
+          "median_spread_ms": 100.1,
+          "p90_spread_ms": 159.7
+        }
+      },
+      "calibrated": {
+        "score_sha256": "e606fada6fc5efb95d81850c1f52375c7fb47c3444ea01796990e78607a1459a",
+        "take": "timed-ode",
+        "duration_s": 10.7175,
+        "physics_dt": 0.0008333333333333334,
+        "stick_contact_fraction": [
+          1.0,
+          1.0
+        ],
+        "stick_max_grip_drift_mm": [
+          9.55,
+          11.85
+        ],
+        "instruments": {
+          "piano": {
+            "expected": 15,
+            "matched": 15,
+            "missed": 0,
+            "extra": 0,
+            "median_abs_onset_ms": 5.9
+          },
+          "drums": {
+            "expected": 24,
+            "matched": 24,
+            "missed": 0,
+            "extra": 5,
+            "median_abs_onset_ms": 6.3
+          },
+          "viola": {
+            "expected": 8,
+            "matched": 8,
+            "missed": 0,
+            "extra": 0,
+            "median_abs_onset_ms": 2.2
+          },
+          "cello": {
+            "expected": 8,
+            "matched": 7,
+            "missed": 1,
+            "extra": 6,
+            "median_abs_onset_ms": 31.9
+          },
+          "violin_1": {
+            "expected": 8,
+            "matched": 6,
+            "missed": 2,
+            "extra": null,
+            "voiced_majority": 8,
+            "in_tune_majority": 7,
+            "half_level_detected": 8,
+            "correct_pitch": 7,
+            "hand_contact_fraction": 1.0,
+            "max_frog_slip_mm": 9.082093183813297,
+            "median_abs_onset_ms": 82.8
+          },
+          "violin_2": {
+            "expected": 8,
+            "matched": 6,
+            "missed": 2,
+            "extra": null,
+            "voiced_majority": 8,
+            "in_tune_majority": 8,
+            "half_level_detected": 8,
+            "correct_pitch": 8,
+            "hand_contact_fraction": 1.0,
+            "max_frog_slip_mm": 8.837320357058623,
+            "median_abs_onset_ms": 54.5
+          }
+        },
+        "piano_pedals": {},
+        "shared_attacks": {
+          "detected_groups": 16,
+          "median_spread_ms": 78.8,
+          "p90_spread_ms": 158.1
+        }
+      }
+    },
+    "frere-jacques-pedals": {
+      "previous": {
+        "instruments": {
+          "piano": {
+            "expected": 14,
+            "matched": 13,
+            "missed": 1,
+            "extra": 1,
+            "median_abs_onset_ms": 7.2
+          },
+          "drums": {
+            "expected": 23,
+            "matched": 23,
+            "missed": 0,
+            "extra": 4,
+            "median_abs_onset_ms": 19.5
+          },
+          "viola": {
+            "expected": 6,
+            "matched": 6,
+            "missed": 0,
+            "extra": 0,
+            "median_abs_onset_ms": 6.3
+          },
+          "cello": {
+            "expected": 5,
+            "matched": 5,
+            "missed": 0,
+            "extra": 3,
+            "median_abs_onset_ms": 66.1
+          },
+          "violin_1": {
+            "expected": 7,
+            "matched": 6,
+            "missed": 1,
+            "extra": null,
+            "voiced_majority": 7,
+            "in_tune_majority": 6,
+            "half_level_detected": 7,
+            "correct_pitch": 6,
+            "hand_contact_fraction": 1.0,
+            "max_frog_slip_mm": 7.776868822616436,
+            "median_abs_onset_ms": 22.5
+          },
+          "violin_2": {
+            "expected": 6,
+            "matched": 4,
+            "missed": 2,
+            "extra": null,
+            "voiced_majority": 6,
+            "in_tune_majority": 6,
+            "half_level_detected": 6,
+            "correct_pitch": 6,
+            "hand_contact_fraction": 1.0,
+            "max_frog_slip_mm": 7.806568930987215,
+            "median_abs_onset_ms": 40.9
+          }
+        },
+        "shared_attacks": {
+          "detected_groups": 14,
+          "median_spread_ms": 56.0,
+          "p90_spread_ms": 135.9
+        }
+      },
+      "calibrated": {
+        "score_sha256": "40f98344dcbcdc57907a60d1f2003ac67b238bb5d80351b9db193296a1694505",
+        "take": "timed-frere-jacques-pedals",
+        "duration_s": 10.4825,
+        "physics_dt": 0.0008333333333333334,
+        "stick_contact_fraction": [
+          1.0,
+          1.0
+        ],
+        "stick_max_grip_drift_mm": [
+          8.08,
+          11.74
+        ],
+        "instruments": {
+          "piano": {
+            "expected": 14,
+            "matched": 13,
+            "missed": 1,
+            "extra": 1,
+            "median_abs_onset_ms": 5.6
+          },
+          "drums": {
+            "expected": 23,
+            "matched": 23,
+            "missed": 0,
+            "extra": 4,
+            "median_abs_onset_ms": 5.7
+          },
+          "viola": {
+            "expected": 6,
+            "matched": 6,
+            "missed": 0,
+            "extra": 0,
+            "median_abs_onset_ms": 2.6
+          },
+          "cello": {
+            "expected": 5,
+            "matched": 5,
+            "missed": 0,
+            "extra": 3,
+            "median_abs_onset_ms": 20.3
+          },
+          "violin_1": {
+            "expected": 7,
+            "matched": 6,
+            "missed": 1,
+            "extra": null,
+            "voiced_majority": 7,
+            "in_tune_majority": 6,
+            "half_level_detected": 7,
+            "correct_pitch": 6,
+            "hand_contact_fraction": 1.0,
+            "max_frog_slip_mm": 7.776868822616436,
+            "median_abs_onset_ms": 22.5
+          },
+          "violin_2": {
+            "expected": 6,
+            "matched": 4,
+            "missed": 2,
+            "extra": null,
+            "voiced_majority": 6,
+            "in_tune_majority": 6,
+            "half_level_detected": 6,
+            "correct_pitch": 6,
+            "hand_contact_fraction": 1.0,
+            "max_frog_slip_mm": 7.806568930987215,
+            "median_abs_onset_ms": 40.9
+          }
+        },
+        "piano_pedals": {
+          "sostenuto": {
+            "windows": 1,
+            "pressed_fraction_during_mark": 0.9561631944444444,
+            "pressed_fraction_outside_mark": 0.0
+          },
+          "sustain": {
+            "windows": 2,
+            "pressed_fraction_during_mark": 0.955102889212222,
+            "pressed_fraction_outside_mark": 0.0
+          }
+        },
+        "shared_attacks": {
+          "detected_groups": 14,
+          "median_spread_ms": 34.9,
+          "p90_spread_ms": 134.8
+        }
+      }
+    }
+  }
+}
