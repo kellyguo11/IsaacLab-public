@@ -154,9 +154,21 @@ class BowServo:
         self.notes, self.duration = score
         with np.load(path, allow_pickle=False) as z:
             self.params = dict(z)
+        if not self.notes:
+            self.obs = None
+            return
         times = np.arange(int(np.ceil(self.duration * 200)) + 1) / 200
-        self.obs = features(self.notes, times)
-        starts, _, pitch, _ = np.array(self.notes).T
+        motor_notes = np.array(self.notes, dtype=float)
+        lag = self.params.get("attack_offset_s")
+        if lag is not None:
+            offsets = lag[np.searchsorted([62, 64, 65, 67], motor_notes[:, 2])].copy()
+            offsets[0] = lag[4]
+            # Bound each motor adjustment by the neighboring IOIs to retain note order.
+            gaps = np.diff(motor_notes[:, 0])
+            limit = 0.4 * np.minimum(np.r_[np.inf, gaps], np.r_[gaps, np.inf])
+            motor_notes[:, :2] += np.clip(offsets, -limit, limit)[:, None]
+        self.obs = features(motor_notes, times)
+        starts, _, pitch, _ = motor_notes.T
         self.pitch_slot = np.searchsorted(
             [62, 64, 65, 67], pitch[np.clip(np.searchsorted(starts - 0.20, times) - 1, 0, len(starts) - 1)]
         )
@@ -170,6 +182,8 @@ class BowServo:
 
     def bind(self, player, source):
         self.source = source
+        if self.obs is None:
+            return
         self.map = []
         for side, grid, h in (
             ("left", np.linspace(-0.004, 0.10, 22), np.linspace(-0.010, 0.012, 6)),
@@ -191,8 +205,20 @@ class BowServo:
             self.map.append(RegularGridInterpolator((h, grid), np.array(values), bounds_error=True))
         self.rest = player.rest
         self.digits = np.array(["right_finger" in n for n in self.params["names"]])
+        if "grip_servo" in self.params:
+            names = [str(n).rsplit("/", 1)[-1] for n in self.params["names"]]
+            self.arm = np.array([n.startswith(("right_shoulder", "right_elbow", "right_wrist")) for n in names])
+            self.arm_target = self.params["rest"][self.arm].copy()
+            self.arm_velocity = np.zeros_like(self.arm_target)
+            self.digit_limits = np.asarray(
+                [player.model.joint(n).range for n, used in zip(names, self.digits, strict=True) if used]
+            ).T
+            self.grip_load = 0.0
+            self.preload = 0.0
 
     def command(self, tick, state):
+        if self.obs is None:
+            return np.r_[self.params["grip"], 0.0, 0.0]
         x = self.obs[tick]
         p = self.params
         for i in (0, 2):
@@ -212,6 +238,17 @@ class BowServo:
         right = self.map[1]([[np.clip(bow_height, -0.002, 0.018), self.position]])[0]
         q = (left + right - self.rest)[self.source]
         q[self.digits] = p["grip"][self.digits]
+        if "grip_servo" in p:
+            speed_limit, accel_limit, base, gain, force = p["grip_servo"]
+            self.grip_load += 0.08 * (np.clip(state[-1], 0.0, 80.0) - self.grip_load)
+            desired = base + gain * np.clip(1 - self.grip_load / force, 0.0, 1.0)
+            self.preload += np.clip(desired - self.preload, -0.015, 0.015)
+            closure = p["grip"][self.digits] - p["rest"][self.digits]
+            q[self.digits] = np.clip(q[self.digits] + self.preload * closure, *self.digit_limits)
+            velocity = np.clip(0.35 * (q[self.arm] - self.arm_target), -speed_limit, speed_limit)
+            self.arm_velocity += np.clip(velocity - self.arm_velocity, -accel_limit, accel_limit)
+            self.arm_target += self.arm_velocity
+            q[self.arm] = self.arm_target
         return np.r_[q, lf, rf]
 
 

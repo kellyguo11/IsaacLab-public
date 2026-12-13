@@ -19,7 +19,7 @@ GROUPS = {"piano": (0,), "drums": (1, 2, 3), **{s: (4 + i,) for i, s in enumerat
 CENTERS = np.arange(-0.39, 0.231, 0.012)
 
 
-def score_features(strokes, vocabulary, times):
+def score_features(strokes, vocabulary, times, motor_lag=None):
     """Encode neighbouring note tokens, accents and relative times on a conductor clock."""
     onset = np.array([s.time for s in strokes])
     if not len(onset):
@@ -27,6 +27,10 @@ def score_features(strokes, vocabulary, times):
     pitches = np.array([s.voice for s in strokes])
     if not set(pitches) <= set(vocabulary):
         raise ValueError(f"Untrained instrument voices {sorted(set(pitches) - set(vocabulary))}")
+    if motor_lag is not None:
+        gaps = np.diff(onset)
+        limit = 0.4 * np.minimum(np.r_[np.inf, gaps], np.r_[gaps, np.inf])
+        onset = onset + np.clip(motor_lag[np.searchsorted(vocabulary, pitches)], -limit, limit)
     velocity = np.array([s.accent for s in strokes])
     future = np.searchsorted(onset, times, side="right")
     past = np.maximum(future - 1, 0)
@@ -59,7 +63,7 @@ def fit(x, y, w, penalty):
     return solve(matrix, x.T @ (w[:, None] * y), assume_a="pos")
 
 
-def take_data(path):
+def take_data(path, all_contacts=False):
     from score import Stroke
 
     plan = json.loads((path / "controller.json").read_text())
@@ -97,6 +101,10 @@ def take_data(path):
         slot = np.argmin(np.abs(times[:, None] - onset[None, :]), axis=1)
         notes = np.full(len(strokes), -1.0)
         relevant = {voices[s.voice] for s in strokes}
+        if all_contacts and i >= 4:
+            relevant.update(voice for voice in voices if voice.startswith(lane + "_"))
+        if all_contacts and i == 0:
+            relevant.update(voices[:88])
         role = ("piano", "drums_left", "drums_right", "kick", *QUARTET)[i]
         for h in report["attacks"]:
             if h["voice"] not in relevant:
@@ -158,15 +166,31 @@ def train_pedals(paths):
     return params
 
 
-def train(paths, destination, grips=None, grasp_blend=0.25, opening=0.15):
+def motor_timing(paths):
+    """Estimate typical time from the written onset to the sound produced by each physical voice."""
+    residuals = {}
+    for path in paths:
+        with np.load(path / "telemetry.npz") as data:
+            names = data["voices"].tolist()
+        for hit in json.loads((path / "performance.json").read_text())["attacks"]:
+            if "beat_time_s" in hit:
+                residuals.setdefault(names.index(hit["voice"]), []).append(hit["mic_arrival_s"] - hit["beat_time_s"])
+    # Shrink sparse estimates and preserve room for physical variation between performances.
+    return {voice: -0.8 * np.median(errors) * len(errors) / (len(errors) + 2) for voice, errors in residuals.items()}
+
+
+def train(paths, destination, grips=None, grasp_blend=0.25, opening=0.15, acoustic_feedback=False):
     """Fit a value baseline and regress actions weighted by empirical note advantages."""
-    data = [take_data(p) for p in paths]
+    data = [take_data(p, acoustic_feedback) for p in paths]
+    timing = motor_timing(paths) if acoustic_feedback else {}
     destination.mkdir(parents=True, exist_ok=True)
     for role, indices in GROUPS.items():
         blob = {}
         for i in indices:
             records = [take[i] for take in data]
             vocabulary = np.unique([s.voice for strokes, *_ in records for s in strokes])
+            if acoustic_feedback:
+                blob[f"{i}_lag"] = np.array([timing.get(v, 0.0) for v in vocabulary])
             batches = []
             for strokes, t, f, y, r, _ in records:
                 x = score_features(strokes, vocabulary, t)
@@ -220,7 +244,7 @@ class Players:
                             self.ankles[i] = pedal_features(windows, times) @ blob[key]
                 for i in indices:
                     p = {key.removeprefix(f"{i}_"): blob[key] for key in blob if key.startswith(f"{i}_")}
-                    p["score"] = score_features(parts[i], p["vocab"], times)
+                    p["score"] = score_features(parts[i], p["vocab"], times, p.get("lag"))
                     self.lanes[i] = p
 
     def home(self, i, names):
@@ -245,7 +269,12 @@ if __name__ == "__main__":
     parser.add_argument("takes", nargs="+", type=Path)
     parser.add_argument("--grasp-blend", type=float, default=0.25)
     parser.add_argument("--opening", type=float, default=0.15)
+    parser.add_argument(
+        "--acoustic-feedback",
+        action="store_true",
+        help="Learn per-voice timing and penalize contact with unscored strings or keys.",
+    )
     parser.add_argument("--grips", type=Path)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
-    train(args.takes, args.output, args.grips, args.grasp_blend, args.opening)
+    train(args.takes, args.output, args.grips, args.grasp_blend, args.opening, args.acoustic_feedback)

@@ -13,13 +13,12 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 from acoustics import receive
-from bowed_film import measure
+from bowed_film import bow_source, measure
 from performance_score import LANES, read_score, strike_parts
 from posture import QUARTET
 from scipy.io import wavfile
 from scipy.optimize import linear_sum_assignment
 from scipy.spatial.transform import Rotation
-from violin_scene import ORIGIN
 
 
 def match_attacks(strokes, hits, voices):
@@ -43,6 +42,10 @@ def review(take, midi, bows=None):
     if plan.get("control_source") != "policy":
         raise ValueError("Only policy performances can be graded")
     notation, pedals, _ = read_score(midi)
+    for role, windows in zip(("piano_sostenuto", "piano_sustain"), pedals, strict=True):
+        recorded = plan["hands"][role].get("windows_s", [])
+        if len(recorded) != len(windows) or not np.allclose(recorded, windows, rtol=0, atol=1e-6):
+            raise ValueError(f"Different written pedal markings for {role}")
     authored = strike_parts(notation, bowed=bool(bows))
     for lane, strokes in zip(LANES, authored, strict=True):
         if bows and lane in QUARTET[:2]:
@@ -73,8 +76,8 @@ def review(take, midi, bows=None):
                 measured = tread_down[:, i]
                 pedal_report[("sostenuto", "sustain")[i]] = dict(
                     windows=len(windows),
-                    pressed_fraction_during_mark=float(measured[requested].mean()),
-                    pressed_fraction_outside_mark=float(measured[~requested].mean()),
+                    pressed_fraction_during_mark=float(measured[requested].mean()) if requested.any() else None,
+                    pressed_fraction_outside_mark=float(measured[~requested].mean()) if (~requested).any() else None,
                 )
     kit = set(names[88:94])
 
@@ -127,9 +130,7 @@ def review(take, midi, bows=None):
                 wav = Path(work) / "microphone.wav"
                 # The same two direct and reflected microphone paths used by the concert.
                 mic = np.zeros((len(audio) + rate, 2), np.float32)
-                with np.load(bows / (desk + "-poses.npz")) as poses:
-                    pelvis = poses["world_xyzw"][0, poses["names"].tolist().index("pelvis"), :3]
-                source = ORIGIN + np.asarray(plan["fixture_frames"][desk]["pelvis_world_xyzw"][:3]) - pelvis
+                source = bow_source(bows, desk, plan["fixture_frames"])
                 receive(mic, audio, source, r["listener_xyz_m"])
                 wavfile.write(wav, rate, mic)
                 audit = measure(bows, desk, wav)
@@ -151,6 +152,10 @@ def review(take, midi, bows=None):
                 matched=good,
                 missed=len(measured_notes) - good,
                 extra=None,
+                voiced_majority=sum(n["frames"] > 0 and n["voiced_frames"] > 0.5 * n["frames"] for n in measured_notes),
+                in_tune_majority=sum(
+                    n["frames"] > 0 and n["in_tune_frames"] > 0.5 * n["frames"] for n in measured_notes
+                ),
                 half_level_detected=len(timing),
                 correct_pitch=len(pitched),
                 hand_contact_fraction=audit["hand_contact"],

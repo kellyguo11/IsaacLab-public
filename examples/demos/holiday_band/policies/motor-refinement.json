@@ -1,0 +1,16 @@
+{
+  "violin_1": {
+    "validation_reward": {
+      "base": 0.48162914238165916,
+      "proposed": 0.3833656380834025
+    },
+    "selected": "base"
+  },
+  "violin_2": {
+    "validation_reward": {
+      "base": 0.3609029747063333,
+      "proposed": 0.48071375731116284
+    },
+    "selected": "proposed"
+  }
+}

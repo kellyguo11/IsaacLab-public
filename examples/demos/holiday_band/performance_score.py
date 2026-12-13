@@ -109,8 +109,81 @@ def strike_parts(parts, bowed=False):
     return result
 
 
+def write_recital(path, bowed, pedals):
+    """Export the existing sixteen-bar concert arrangement as notation for a learned performance."""
+    from score import arrangement, bowed_notes, pedal_phrases
+
+    bpm = 112
+    beat = 60 / bpm
+    mid = mido.MidiFile(ticks_per_beat=960)
+
+    def tick(t):
+        return round((t - LEAD) / beat * mid.ticks_per_beat)
+
+    def add_track(name, events):
+        track = mid.add_track(name)
+        previous = 0
+        for at, _, msg in sorted(events, key=lambda item: item[:2]):
+            track.append(msg.copy(time=at - previous))
+            previous = at
+
+    parts, duration = arrangement(bpm)
+    add_track(
+        "Jingle Bells",
+        [
+            (0, 0, mido.MetaMessage("set_tempo", tempo=mido.bpm2tempo(bpm))),
+            (tick(duration - 0.6), 0, mido.MetaMessage("end_of_track")),
+        ],
+    )
+    drum_pitches = {v: k for k, v in PERCUSSION.items()}
+    for index, (lane, part) in enumerate(zip(LANES, parts, strict=True)):
+        channel = 0 if index == 0 else 9 if index < 4 else index - 3
+        events = []
+        if bowed and lane in QUARTET[:2]:
+            notes, _ = bowed_notes(lane, bpm)
+        else:
+            notes = []
+            for j, stroke in enumerate(part):
+                if index == 0:
+                    pitch = stroke.voice + 21
+                    end = part[j + 1].time if j + 1 < len(part) else LEAD + 64 * beat
+                elif index < 4:
+                    pitch = drum_pitches[stroke.voice]
+                    end = stroke.time + 0.15 * beat
+                else:
+                    pitch = OPEN_MIDI[index - 4][(stroke.voice - FIRST_STRING) % 4]
+                    end = stroke.time + 0.50 * beat
+                notes.append((stroke.time, end, pitch, stroke.accent))
+        for start, end, pitch, accent in notes:
+            velocity = int(np.clip(round(127 * accent), 1, 127))
+            events.extend(
+                [
+                    (tick(start), 1, mido.Message("note_on", channel=channel, note=pitch, velocity=velocity)),
+                    (tick(end), 0, mido.Message("note_off", channel=channel, note=pitch, velocity=0)),
+                ]
+            )
+        add_track(lane, events)
+    if pedals:
+        events = []
+        for control, windows in zip((66, 64), pedal_phrases(bpm), strict=True):
+            for start, end in windows:
+                for t, value in [(start, 127), (end, 0)]:
+                    events.append(
+                        (
+                            tick(t),
+                            int(value > 0),
+                            mido.Message("control_change", channel=0, control=control, value=value),
+                        )
+                    )
+        add_track("Piano pedals", events)
+    mid.save(path)
+
+
 def write_example(path, title, seed=0, bars=4, bowed=False, pedals=False):
     """Write an arrangement or randomized training exercise, with independent instrument tracks."""
+    if title == "jingle-bells":
+        write_recital(path, bowed, pedals)
+        return
     rng = np.random.default_rng(seed)
     melodies = {
         "ode": ([64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62, 64, 64, 62, 62], [1] * 12 + [1.5, 0.5, 2]),
@@ -197,7 +270,7 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("title", choices=("practice", "ode", "mary", "hot-cross-buns", "frere-jacques"))
+    parser.add_argument("title", choices=("practice", "ode", "mary", "hot-cross-buns", "frere-jacques", "jingle-bells"))
     parser.add_argument("output")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--bowed", action="store_true")

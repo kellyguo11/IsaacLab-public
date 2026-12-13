@@ -195,6 +195,13 @@ def photograph_desks(section, stage, motion, geometry, assets):
     return np.concatenate([motion, np.stack(extras, axis=1)], axis=1), sources
 
 
+def bow_source(section, desk, fixtures):
+    """Register a section microphone source from its measured initial pelvis transform."""
+    with np.load(section / (desk + "-poses.npz")) as poses:
+        pelvis = poses["world_xyzw"][0, poses["names"].tolist().index("pelvis"), :3]
+    return ORIGIN + np.asarray(fixtures[desk]["pelvis_world_xyzw"][:3]) - pelvis
+
+
 def mix_ensemble(accompaniment, section, output, report, sources):
     """Use the same recorder gain, listener and reflected paths as the accompaniment."""
     sr, original = wavfile.read(accompaniment / "jingle-bells.wav", mmap=True)
@@ -227,23 +234,27 @@ def mix_ensemble(accompaniment, section, output, report, sources):
     return float(np.abs(mix).max())
 
 
-def assemble(accompaniment, section, output):
+def assemble(accompaniment, section, output, *, audio_only=False):
     output.mkdir(exist_ok=True, parents=True)
     if output.resolve() in (accompaniment.resolve(), section.resolve()):
         raise ValueError("Choose a separate output directory for the assembled stage.")
     report = json.loads((accompaniment / "performance.json").read_text())
     if not report["completed_score"]:
         raise ValueError("The accompaniment ended before the last bar.")
-    stage = json.loads((accompaniment / "stage.json").read_text())
-    with np.load(accompaniment / "body-poses.npz") as recording, np.load(accompaniment / "geometry.npz") as assets:
-        poses = dict(recording)
-        geom = dict(assets)
-        poses["world_xyzw"], sources = photograph_desks(section, stage, poses["world_xyzw"], geom, assets)
-    np.savez_compressed(output / "body-poses.npz", **poses)
-    np.savez_compressed(output / "geometry.npz", **geom)
-    (output / "stage.json").write_text(json.dumps(stage))
-    for name in ("surface-motion.npz", "telemetry.npz"):
-        shutil.copyfile(accompaniment / name, output / name)
+    if audio_only:
+        fixtures = json.loads((accompaniment / "controller.json").read_text())["fixture_frames"]
+        sources = {desk: bow_source(section, desk, fixtures) for desk in DESKS}
+    else:
+        stage = json.loads((accompaniment / "stage.json").read_text())
+        with np.load(accompaniment / "body-poses.npz") as recording, np.load(accompaniment / "geometry.npz") as assets:
+            poses = dict(recording)
+            geom = dict(assets)
+            poses["world_xyzw"], sources = photograph_desks(section, stage, poses["world_xyzw"], geom, assets)
+        np.savez_compressed(output / "body-poses.npz", **poses)
+        np.savez_compressed(output / "geometry.npz", **geom)
+        (output / "stage.json").write_text(json.dumps(stage))
+        for name in ("surface-motion.npz", "telemetry.npz"):
+            shutil.copyfile(accompaniment / name, output / name)
     peak = mix_ensemble(accompaniment, section, output, report, sources)
     reviews = {desk: measure(section, desk, output / f"{desk}-stereo.wav") for desk in DESKS}
     plan = (
@@ -285,5 +296,6 @@ if __name__ == "__main__":
     parser.add_argument("accompaniment", type=Path)
     parser.add_argument("section", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--audio-only", action="store_true", help="Mix a complete performance without a stage capture.")
     args = parser.parse_args()
-    assemble(args.accompaniment, args.section, args.output)
+    assemble(args.accompaniment, args.section, args.output, audio_only=args.audio_only)

@@ -658,7 +658,7 @@ class Stage:
             for stroke in parts:
                 t = stroke["time"] - 0.8
                 k = max(0, np.searchsorted(seconds, t, side="right") - 1)
-                melody.append(Stroke(beats[k] + (t - seconds[k]) * rates[k], stroke["voice"], stroke["accent"]))
+                melody.append(Stroke(float(beats[k] + (t - seconds[k]) * rates[k]), stroke["voice"], stroke["accent"]))
             beat0 = 0.0
         origin = Vector((0.548, self.middle_e + 0.150, 0.792))
         right = Vector((0, -1, 0))
@@ -1087,6 +1087,21 @@ class Stage:
             )
         else:
             shots.append((24.4, (0.97, 3.47, 1.42), (0.15, 2.54, 1.08), 41))
+        report_path = self.args.take / "performance.json"
+        report = json.loads(report_path.read_text()) if report_path.is_file() else {}
+        if report.get("score_file", "").endswith(".mid") and report["duration_s"] < 18:
+            duration = report["duration_s"]
+            views = {at: shot for at, *shot in shots}
+            # Give a short score a full-band opening and cadence and one view of each section.
+            shots = [
+                (0.0, *wide),
+                (0.13 * duration, *views[0.98]),
+                (0.29 * duration, *views.get(2.28, wide)),
+                (0.45 * duration, *self.drum_grip_view()),
+                (0.60 * duration, *views[16.4]),
+                (0.74 * duration, *views.get(5.20, wide)),
+                (0.88 * duration, *wide),
+            ]
         for i, (at, *view) in enumerate(sorted(shots, key=lambda shot: shot[0])):
             cam = (
                 self.camera if i == 0 else bpy.data.objects.new(f"Camera {i + 1}", bpy.data.cameras.new("Concert lens"))

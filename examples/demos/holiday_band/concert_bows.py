@@ -170,7 +170,7 @@ def record(desk, bpm, destination, device, release_at=None, *, nominal_timing=Fa
         parts, _, duration = read_score(midi)
         bpm = tempo_map(midi)[0]["bpm"]
         notes = [(n.start, n.end, n.pitch, n.velocity) for n in parts[desk]]
-        if not notes or any(n[2] not in (62, 64, 65, 67) for n in notes):
+        if (not notes and not policies) or any(n[2] not in (62, 64, 65, 67) for n in notes):
             raise ValueError("This bowed-string controller supports D4, E4, F4 and G4.")
         score = notes, duration
     if policies:
