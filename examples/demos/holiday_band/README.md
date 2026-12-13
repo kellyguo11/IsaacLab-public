@@ -68,6 +68,8 @@ Pass `--policies examples/demos/holiday_band/policies/acoustic-timing` to use th
 
 On the separate two-bar `strike-validation.mid` exercise, all six players reduced median onset error. The drum figure fell from 20.5 ms to 4.5 ms and the cello from 42.8 ms to 13.8 ms. On the four-bar *Frère Jacques* pedal score, the spread between players on shared beats fell from 56.0 ms to 34.9 ms. The drummer's median error went from 19.5 to 5.7 ms and the cello's from 66.1 to 20.3 ms. The number of matched notes and extra attacks was unchanged on that piece. On *Ode*, the cello dropped three extra plucks and still missed one of eight written notes. The [comparison](media/policy-timing-comparison.json) includes the outcome for each instrument.
 
+Across the four excerpts, the shared-beat spread fell from 100 to 79 ms for *Ode*, 83 to 64 ms for *Mary*, 56 to 35 ms for *Frère Jacques* and 21 to 16 ms for *Hot Cross Buns*. Correct note counts stayed the same. *Hot Cross Buns* gained two unintended attacks. On the randomized exercise the shared-beat spread increased from 16.7 to 19.9 ms even as individual timing errors decreased.
+
 ### Training and evaluation
 
 The strike actors are fitted with offline advantage-weighted regression over recorded Newton actions. A value baseline estimates return from score and tactile features. A correct instrument attack earns more return when it arrives nearer the written onset. Extra attacks and lost drumstick contact reduce return. The compact archive contains the physical training observations, demonstrated actions, previous-policy actions and contact-derived attacks needed to refit the released strike actors.
