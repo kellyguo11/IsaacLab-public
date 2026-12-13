@@ -41,6 +41,8 @@ def read_score(path):
     down = {}
     for message in score:
         time += message.time
+        if message.type == "pitchwheel" and message.pitch:
+            raise ValueError(f"Continuous pitch bends are outside the trained range on channel {message.channel + 1}.")
         if message.type == "control_change" and message.channel == 0 and message.control in (64, 66):
             pedal = int(message.control == 64)
             if message.value >= 64:
