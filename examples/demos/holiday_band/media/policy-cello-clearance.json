@@ -1,0 +1,98 @@
+{
+  "score_file": "scores/cello-clearance.mid",
+  "score_sha256": "d146713aa94daa078fd1fcacf3ebde3d05d87b272cbaee121b5565610febf49d",
+  "frozen_actor_sha256": "f291b0a8673cd9f7dc3c2cc58306080192810e26122183e43abfc2bbf71ca198",
+  "selection": "Keep most matched notes, then fewest unintended attacks, then smallest median absolute timing error.",
+  "episodes": [
+    {
+      "parameter": "C2 joint trajectory extrapolation relative to the G2 trajectory",
+      "value": 0,
+      "expected": 6,
+      "matched": 5,
+      "missed": 1,
+      "extra": 2,
+      "median_abs_onset_ms": 43.1
+    },
+    {
+      "parameter": "C2 joint trajectory extrapolation relative to the G2 trajectory",
+      "value": 0.25,
+      "expected": 6,
+      "matched": 4,
+      "missed": 2,
+      "extra": 3,
+      "median_abs_onset_ms": 43.9
+    },
+    {
+      "parameter": "C2 joint trajectory extrapolation relative to the G2 trajectory",
+      "value": 0.5,
+      "expected": 6,
+      "matched": 2,
+      "missed": 4,
+      "extra": 3,
+      "median_abs_onset_ms": 83.9
+    },
+    {
+      "parameter": "C2 joint trajectory extrapolation relative to the G2 trajectory",
+      "value": 0.85,
+      "expected": 6,
+      "matched": 0,
+      "missed": 6,
+      "extra": 4,
+      "median_abs_onset_ms": null
+    },
+    {
+      "parameter": "C2 joint trajectory extrapolation relative to the G2 trajectory",
+      "value": -0.22,
+      "expected": 6,
+      "matched": 3,
+      "missed": 3,
+      "extra": 6,
+      "median_abs_onset_ms": 59.0
+    },
+    {
+      "parameter": "C2 joint trajectory extrapolation relative to the G2 trajectory",
+      "value": -0.42,
+      "expected": 6,
+      "matched": 3,
+      "missed": 3,
+      "extra": 7,
+      "median_abs_onset_ms": 61.5
+    },
+    {
+      "parameter": "C2 right wrist roll bias (rad)",
+      "value": -0.055,
+      "expected": 6,
+      "matched": 5,
+      "missed": 1,
+      "extra": 5,
+      "median_abs_onset_ms": 38.3
+    },
+    {
+      "parameter": "C2 right wrist roll bias (rad)",
+      "value": 0.055,
+      "expected": 6,
+      "matched": 1,
+      "missed": 5,
+      "extra": 1,
+      "median_abs_onset_ms": 86.5
+    },
+    {
+      "parameter": "C2 right wrist pitch bias (rad)",
+      "value": -0.055,
+      "expected": 6,
+      "matched": 5,
+      "missed": 1,
+      "extra": 3,
+      "median_abs_onset_ms": 49.0
+    },
+    {
+      "parameter": "C2 right wrist pitch bias (rad)",
+      "value": 0.055,
+      "expected": 6,
+      "matched": 5,
+      "missed": 1,
+      "extra": 2,
+      "median_abs_onset_ms": 44.7
+    }
+  ]
+}

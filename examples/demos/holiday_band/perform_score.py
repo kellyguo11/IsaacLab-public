@@ -38,13 +38,14 @@ def perform(args):
     bowed = args.strings == "bowed" and any(notation[desk] for desk in QUARTET[:2])
     if bowed and any(n.pitch not in (62, 64, 65, 67) for desk in QUARTET[:2] for n in notation[desk]):
         raise ValueError("Bowed tracks must fit the learned D4, E4, F4 and G4 vocabulary")
+    policy_dir = args.policies or demo / "policies" / ("concert" if bowed else "acoustic-timing")
     frozen = take / "policies"
     frozen.mkdir()
     filenames = [desk + ".npz" for desk in DESKS]
     if bowed:
         filenames.extend(desk + "-bow.npz" for desk in QUARTET[:2])
     for filename in filenames:
-        (frozen / filename).write_bytes((args.policies / filename).read_bytes())
+        (frozen / filename).write_bytes((policy_dir / filename).read_bytes())
     Players(frozen, strike_parts(notation, bowed), duration, 200, pedals)
     common = ["--midi", str(score), "--policies", str(frozen), "--device", args.device]
     accompaniment = take / "players"
@@ -81,7 +82,7 @@ def perform(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("score", type=Path)
-    parser.add_argument("--policies", type=Path, default=Path(__file__).resolve().with_name("policies"))
+    parser.add_argument("--policies", type=Path, help="Override the validated bowed or pizzicato ensemble weights.")
     parser.add_argument(
         "--output", type=Path, default=Path("logs/policy-performances"), help="Parent for individual takes."
     )
