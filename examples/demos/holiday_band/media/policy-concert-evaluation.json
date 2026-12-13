@@ -203,6 +203,2410 @@
           ]
         }
       },
+      "acoustic_events": {
+        "piano": {
+          "written": [
+            {
+              "voice": "E4",
+              "onset_s": 0.8,
+              "velocity": 0.2677
+            },
+            {
+              "voice": "E4",
+              "onset_s": 1.335714,
+              "velocity": 0.2283
+            },
+            {
+              "voice": "E4",
+              "onset_s": 1.871428,
+              "velocity": 0.2677
+            },
+            {
+              "voice": "E4",
+              "onset_s": 2.942856,
+              "velocity": 0.3465
+            },
+            {
+              "voice": "E4",
+              "onset_s": 3.47857,
+              "velocity": 0.2992
+            },
+            {
+              "voice": "E4",
+              "onset_s": 4.014284,
+              "velocity": 0.3465
+            },
+            {
+              "voice": "E4",
+              "onset_s": 5.085712,
+              "velocity": 0.4724
+            },
+            {
+              "voice": "G4",
+              "onset_s": 5.621426,
+              "velocity": 0.4016
+            },
+            {
+              "voice": "C4",
+              "onset_s": 6.15714,
+              "velocity": 0.4724
+            },
+            {
+              "voice": "D4",
+              "onset_s": 6.960711,
+              "velocity": 0.4016
+            },
+            {
+              "voice": "E4",
+              "onset_s": 7.228568,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "F4",
+              "onset_s": 9.371424,
+              "velocity": 0.8819
+            },
+            {
+              "voice": "F4",
+              "onset_s": 9.907138,
+              "velocity": 0.7559
+            },
+            {
+              "voice": "F4",
+              "onset_s": 10.442852,
+              "velocity": 0.8819
+            },
+            {
+              "voice": "F4",
+              "onset_s": 11.246423,
+              "velocity": 0.7559
+            },
+            {
+              "voice": "F4",
+              "onset_s": 11.51428,
+              "velocity": 0.9134
+            },
+            {
+              "voice": "E4",
+              "onset_s": 12.049994,
+              "velocity": 0.7795
+            },
+            {
+              "voice": "E4",
+              "onset_s": 12.585708,
+              "velocity": 0.9134
+            },
+            {
+              "voice": "E4",
+              "onset_s": 13.121422,
+              "velocity": 0.7795
+            },
+            {
+              "voice": "E4",
+              "onset_s": 13.389279,
+              "velocity": 0.7795
+            },
+            {
+              "voice": "E4",
+              "onset_s": 13.657136,
+              "velocity": 0.9764
+            },
+            {
+              "voice": "D4",
+              "onset_s": 14.19285,
+              "velocity": 0.8425
+            },
+            {
+              "voice": "D4",
+              "onset_s": 14.728564,
+              "velocity": 0.9764
+            },
+            {
+              "voice": "E4",
+              "onset_s": 15.264278,
+              "velocity": 0.8425
+            },
+            {
+              "voice": "D4",
+              "onset_s": 15.799992,
+              "velocity": 0.8189
+            },
+            {
+              "voice": "G4",
+              "onset_s": 16.87142,
+              "velocity": 0.8189
+            },
+            {
+              "voice": "E4",
+              "onset_s": 17.942848,
+              "velocity": 0.252
+            },
+            {
+              "voice": "E4",
+              "onset_s": 18.478562,
+              "velocity": 0.2126
+            },
+            {
+              "voice": "E4",
+              "onset_s": 19.014276,
+              "velocity": 0.252
+            },
+            {
+              "voice": "E4",
+              "onset_s": 20.085704,
+              "velocity": 0.3465
+            },
+            {
+              "voice": "E4",
+              "onset_s": 20.621418,
+              "velocity": 0.2992
+            },
+            {
+              "voice": "E4",
+              "onset_s": 21.157132,
+              "velocity": 0.3465
+            },
+            {
+              "voice": "E4",
+              "onset_s": 22.22856,
+              "velocity": 0.4409
+            },
+            {
+              "voice": "G4",
+              "onset_s": 22.764274,
+              "velocity": 0.378
+            },
+            {
+              "voice": "C4",
+              "onset_s": 23.299988,
+              "velocity": 0.4409
+            },
+            {
+              "voice": "D4",
+              "onset_s": 24.103559,
+              "velocity": 0.378
+            },
+            {
+              "voice": "E4",
+              "onset_s": 24.371416,
+              "velocity": 0.5512
+            },
+            {
+              "voice": "F4",
+              "onset_s": 26.514272,
+              "velocity": 0.7008
+            },
+            {
+              "voice": "F4",
+              "onset_s": 27.049986,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "F4",
+              "onset_s": 27.5857,
+              "velocity": 0.7008
+            },
+            {
+              "voice": "F4",
+              "onset_s": 28.389271,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "F4",
+              "onset_s": 28.657128,
+              "velocity": 0.8189
+            },
+            {
+              "voice": "E4",
+              "onset_s": 29.192842,
+              "velocity": 0.7087
+            },
+            {
+              "voice": "E4",
+              "onset_s": 29.728556,
+              "velocity": 0.8189
+            },
+            {
+              "voice": "E4",
+              "onset_s": 30.26427,
+              "velocity": 0.7087
+            },
+            {
+              "voice": "E4",
+              "onset_s": 30.532127,
+              "velocity": 0.7087
+            },
+            {
+              "voice": "G4",
+              "onset_s": 30.799984,
+              "velocity": 0.9764
+            },
+            {
+              "voice": "G4",
+              "onset_s": 31.335698,
+              "velocity": 0.8425
+            },
+            {
+              "voice": "F4",
+              "onset_s": 31.871412,
+              "velocity": 0.9764
+            },
+            {
+              "voice": "D4",
+              "onset_s": 32.407126,
+              "velocity": 0.8425
+            },
+            {
+              "voice": "C4",
+              "onset_s": 32.94284,
+              "velocity": 1.0
+            }
+          ],
+          "heard": [
+            {
+              "voice": "E4",
+              "audience_s": 0.794902,
+              "rms_100ms": 0.026212441135064508
+            },
+            {
+              "voice": "E4",
+              "audience_s": 1.329068,
+              "rms_100ms": 0.02234193142001108
+            },
+            {
+              "voice": "E4",
+              "audience_s": 1.868235,
+              "rms_100ms": 0.026917030468907425
+            },
+            {
+              "voice": "E4",
+              "audience_s": 2.943235,
+              "rms_100ms": 0.03651867851625976
+            },
+            {
+              "voice": "E4",
+              "audience_s": 3.477402,
+              "rms_100ms": 0.04445791224128169
+            },
+            {
+              "voice": "E4",
+              "audience_s": 4.016568,
+              "rms_100ms": 0.03546076749122235
+            },
+            {
+              "voice": "E4",
+              "audience_s": 5.090735,
+              "rms_100ms": 0.04499453747468671
+            },
+            {
+              "voice": "G4",
+              "audience_s": 5.620796,
+              "rms_100ms": 0.03631420688568438
+            },
+            {
+              "voice": "C4",
+              "audience_s": 6.154779,
+              "rms_100ms": 0.04181365521405595
+            },
+            {
+              "voice": "D4",
+              "audience_s": 6.962344,
+              "rms_100ms": 0.038151104616652415
+            },
+            {
+              "voice": "E4",
+              "audience_s": 7.223235,
+              "rms_100ms": 0.051166232854150555
+            },
+            {
+              "voice": "F4",
+              "audience_s": 9.378248,
+              "rms_100ms": 0.047307849469753326
+            },
+            {
+              "voice": "F4",
+              "audience_s": 9.912414,
+              "rms_100ms": 0.038437017518871484
+            },
+            {
+              "voice": "F4",
+              "audience_s": 10.449914,
+              "rms_100ms": 0.04719195020466197
+            },
+            {
+              "voice": "F4",
+              "audience_s": 11.250748,
+              "rms_100ms": 0.04800817101636403
+            },
+            {
+              "voice": "F4",
+              "audience_s": 11.527414,
+              "rms_100ms": 0.04010026557133895
+            },
+            {
+              "voice": "E4",
+              "audience_s": 12.056568,
+              "rms_100ms": 0.049221852161322396
+            },
+            {
+              "voice": "E4",
+              "audience_s": 12.594068,
+              "rms_100ms": 0.043691551720342406
+            },
+            {
+              "voice": "E4",
+              "audience_s": 13.129068,
+              "rms_100ms": 0.05153320081047214
+            },
+            {
+              "voice": "E4",
+              "audience_s": 13.393235,
+              "rms_100ms": 0.04670509990283409
+            },
+            {
+              "voice": "E4",
+              "audience_s": 13.659902,
+              "rms_100ms": 0.05071885541851462
+            },
+            {
+              "voice": "D4",
+              "audience_s": 14.199844,
+              "rms_100ms": 0.05429076211523059
+            },
+            {
+              "voice": "D4",
+              "audience_s": 14.739011,
+              "rms_100ms": 0.048552678234279556
+            },
+            {
+              "voice": "E4",
+              "audience_s": 15.272402,
+              "rms_100ms": 0.04580946712229298
+            },
+            {
+              "voice": "D4",
+              "audience_s": 15.806511,
+              "rms_100ms": 0.05905373437324564
+            },
+            {
+              "voice": "G4",
+              "audience_s": 16.876629,
+              "rms_100ms": 0.048763793152476795
+            },
+            {
+              "voice": "E4",
+              "audience_s": 17.935735,
+              "rms_100ms": 0.026230171330415858
+            },
+            {
+              "voice": "E4",
+              "audience_s": 18.469902,
+              "rms_100ms": 0.02118488080725019
+            },
+            {
+              "voice": "E4",
+              "audience_s": 19.009902,
+              "rms_100ms": 0.022080475449147843
+            },
+            {
+              "voice": "E4",
+              "audience_s": 20.086568,
+              "rms_100ms": 0.040334430934599236
+            },
+            {
+              "voice": "E4",
+              "audience_s": 20.620735,
+              "rms_100ms": 0.036023709436129675
+            },
+            {
+              "voice": "E4",
+              "audience_s": 21.159068,
+              "rms_100ms": 0.041595159331505524
+            },
+            {
+              "voice": "E4",
+              "audience_s": 22.233235,
+              "rms_100ms": 0.04061283609359966
+            },
+            {
+              "voice": "G4",
+              "audience_s": 22.762463,
+              "rms_100ms": 0.03494128241225016
+            },
+            {
+              "voice": "C4",
+              "audience_s": 23.294779,
+              "rms_100ms": 0.03506688735601557
+            },
+            {
+              "voice": "D4",
+              "audience_s": 24.102344,
+              "rms_100ms": 0.040958583269111316
+            },
+            {
+              "voice": "E4",
+              "audience_s": 24.365735,
+              "rms_100ms": 0.05177714650738809
+            },
+            {
+              "voice": "F4",
+              "audience_s": 26.516581,
+              "rms_100ms": 0.043852895311078034
+            },
+            {
+              "voice": "F4",
+              "audience_s": 27.049914,
+              "rms_100ms": 0.04375513433983079
+            },
+            {
+              "voice": "F4",
+              "audience_s": 27.589081,
+              "rms_100ms": 0.04166965002366814
+            },
+            {
+              "voice": "F4",
+              "audience_s": 28.388248,
+              "rms_100ms": 0.04426261794629792
+            },
+            {
+              "voice": "F4",
+              "audience_s": 28.661581,
+              "rms_100ms": 0.052931849738550044
+            },
+            {
+              "voice": "E4",
+              "audience_s": 29.199068,
+              "rms_100ms": 0.049111315933260444
+            },
+            {
+              "voice": "E4",
+              "audience_s": 29.736568,
+              "rms_100ms": 0.04225326585458479
+            },
+            {
+              "voice": "E4",
+              "audience_s": 30.272402,
+              "rms_100ms": 0.048640814206990554
+            },
+            {
+              "voice": "E4",
+              "audience_s": 30.534902,
+              "rms_100ms": 0.05504602901989929
+            },
+            {
+              "voice": "G4",
+              "audience_s": 30.804129,
+              "rms_100ms": 0.053305768249478094
+            },
+            {
+              "voice": "G4",
+              "audience_s": 31.340796,
+              "rms_100ms": 0.04584807732722169
+            },
+            {
+              "voice": "F4",
+              "audience_s": 31.879914,
+              "rms_100ms": 0.055158804766111624
+            },
+            {
+              "voice": "D4",
+              "audience_s": 32.413177,
+              "rms_100ms": 0.05912532696062457
+            },
+            {
+              "voice": "C4",
+              "audience_s": 32.951446,
+              "rms_100ms": 0.056660295490288205
+            }
+          ]
+        },
+        "drums": {
+          "written": [
+            {
+              "voice": "hi_hat",
+              "onset_s": 0.8,
+              "velocity": 0.2047
+            },
+            {
+              "voice": "kick",
+              "onset_s": 0.8,
+              "velocity": 0.2677
+            },
+            {
+              "voice": "snare",
+              "onset_s": 1.335714,
+              "velocity": 0.1811
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 1.871428,
+              "velocity": 0.2047
+            },
+            {
+              "voice": "snare",
+              "onset_s": 2.407142,
+              "velocity": 0.1811
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 2.942856,
+              "velocity": 0.2677
+            },
+            {
+              "voice": "kick",
+              "onset_s": 2.942856,
+              "velocity": 0.3465
+            },
+            {
+              "voice": "snare",
+              "onset_s": 3.47857,
+              "velocity": 0.2362
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 4.014284,
+              "velocity": 0.2677
+            },
+            {
+              "voice": "snare",
+              "onset_s": 4.549998,
+              "velocity": 0.2362
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 5.085712,
+              "velocity": 0.3543
+            },
+            {
+              "voice": "kick",
+              "onset_s": 5.085712,
+              "velocity": 0.4724
+            },
+            {
+              "voice": "snare",
+              "onset_s": 5.621426,
+              "velocity": 0.315
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 6.15714,
+              "velocity": 0.3543
+            },
+            {
+              "voice": "snare",
+              "onset_s": 6.692854,
+              "velocity": 0.315
+            },
+            {
+              "voice": "ride",
+              "onset_s": 7.228568,
+              "velocity": 0.4567
+            },
+            {
+              "voice": "kick",
+              "onset_s": 7.228568,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "snare",
+              "onset_s": 7.764282,
+              "velocity": 0.4016
+            },
+            {
+              "voice": "ride",
+              "onset_s": 8.299996,
+              "velocity": 0.4567
+            },
+            {
+              "voice": "rack_tom",
+              "onset_s": 8.83571,
+              "velocity": 0.4016
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 9.371424,
+              "velocity": 0.6693
+            },
+            {
+              "voice": "kick",
+              "onset_s": 9.371424,
+              "velocity": 0.8819
+            },
+            {
+              "voice": "snare",
+              "onset_s": 9.907138,
+              "velocity": 0.5906
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 10.442852,
+              "velocity": 0.6693
+            },
+            {
+              "voice": "snare",
+              "onset_s": 10.978566,
+              "velocity": 0.5906
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 11.51428,
+              "velocity": 0.6929
+            },
+            {
+              "voice": "kick",
+              "onset_s": 11.51428,
+              "velocity": 0.9134
+            },
+            {
+              "voice": "snare",
+              "onset_s": 12.049994,
+              "velocity": 0.6142
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 12.585708,
+              "velocity": 0.6929
+            },
+            {
+              "voice": "snare",
+              "onset_s": 13.121422,
+              "velocity": 0.6142
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 13.657136,
+              "velocity": 0.748
+            },
+            {
+              "voice": "kick",
+              "onset_s": 13.657136,
+              "velocity": 0.9764
+            },
+            {
+              "voice": "snare",
+              "onset_s": 14.19285,
+              "velocity": 0.6535
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 14.728564,
+              "velocity": 0.748
+            },
+            {
+              "voice": "snare",
+              "onset_s": 15.264278,
+              "velocity": 0.6535
+            },
+            {
+              "voice": "ride",
+              "onset_s": 15.799992,
+              "velocity": 0.622
+            },
+            {
+              "voice": "kick",
+              "onset_s": 15.799992,
+              "velocity": 0.8189
+            },
+            {
+              "voice": "snare",
+              "onset_s": 16.335706,
+              "velocity": 0.5512
+            },
+            {
+              "voice": "ride",
+              "onset_s": 16.87142,
+              "velocity": 0.622
+            },
+            {
+              "voice": "rack_tom",
+              "onset_s": 17.407134,
+              "velocity": 0.5512
+            },
+            {
+              "voice": "floor_tom",
+              "onset_s": 17.407134,
+              "velocity": 0.4961
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 17.942848,
+              "velocity": 0.189
+            },
+            {
+              "voice": "kick",
+              "onset_s": 17.942848,
+              "velocity": 0.252
+            },
+            {
+              "voice": "snare",
+              "onset_s": 18.478562,
+              "velocity": 0.1654
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 19.014276,
+              "velocity": 0.189
+            },
+            {
+              "voice": "snare",
+              "onset_s": 19.54999,
+              "velocity": 0.1654
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 20.085704,
+              "velocity": 0.2677
+            },
+            {
+              "voice": "kick",
+              "onset_s": 20.085704,
+              "velocity": 0.3465
+            },
+            {
+              "voice": "snare",
+              "onset_s": 20.621418,
+              "velocity": 0.2362
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 21.157132,
+              "velocity": 0.2677
+            },
+            {
+              "voice": "snare",
+              "onset_s": 21.692846,
+              "velocity": 0.2362
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 22.22856,
+              "velocity": 0.3307
+            },
+            {
+              "voice": "kick",
+              "onset_s": 22.22856,
+              "velocity": 0.4409
+            },
+            {
+              "voice": "snare",
+              "onset_s": 22.764274,
+              "velocity": 0.2913
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 23.299988,
+              "velocity": 0.3307
+            },
+            {
+              "voice": "snare",
+              "onset_s": 23.835702,
+              "velocity": 0.2913
+            },
+            {
+              "voice": "ride",
+              "onset_s": 24.371416,
+              "velocity": 0.4173
+            },
+            {
+              "voice": "kick",
+              "onset_s": 24.371416,
+              "velocity": 0.5512
+            },
+            {
+              "voice": "snare",
+              "onset_s": 24.90713,
+              "velocity": 0.3701
+            },
+            {
+              "voice": "ride",
+              "onset_s": 25.442844,
+              "velocity": 0.4173
+            },
+            {
+              "voice": "rack_tom",
+              "onset_s": 25.978558,
+              "velocity": 0.3701
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 26.514272,
+              "velocity": 0.5354
+            },
+            {
+              "voice": "kick",
+              "onset_s": 26.514272,
+              "velocity": 0.7008
+            },
+            {
+              "voice": "snare",
+              "onset_s": 27.049986,
+              "velocity": 0.4724
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 27.5857,
+              "velocity": 0.5354
+            },
+            {
+              "voice": "snare",
+              "onset_s": 28.121414,
+              "velocity": 0.4724
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 28.657128,
+              "velocity": 0.622
+            },
+            {
+              "voice": "kick",
+              "onset_s": 28.657128,
+              "velocity": 0.8189
+            },
+            {
+              "voice": "snare",
+              "onset_s": 29.192842,
+              "velocity": 0.5512
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 29.728556,
+              "velocity": 0.622
+            },
+            {
+              "voice": "snare",
+              "onset_s": 30.26427,
+              "velocity": 0.5512
+            },
+            {
+              "voice": "ride",
+              "onset_s": 30.799984,
+              "velocity": 0.748
+            },
+            {
+              "voice": "kick",
+              "onset_s": 30.799984,
+              "velocity": 0.9764
+            },
+            {
+              "voice": "snare",
+              "onset_s": 31.335698,
+              "velocity": 0.6535
+            },
+            {
+              "voice": "ride",
+              "onset_s": 31.871412,
+              "velocity": 0.748
+            },
+            {
+              "voice": "rack_tom",
+              "onset_s": 32.407126,
+              "velocity": 0.6535
+            },
+            {
+              "voice": "floor_tom",
+              "onset_s": 32.407126,
+              "velocity": 0.5906
+            },
+            {
+              "voice": "ride",
+              "onset_s": 32.94284,
+              "velocity": 0.811
+            },
+            {
+              "voice": "kick",
+              "onset_s": 32.94284,
+              "velocity": 1.0
+            }
+          ],
+          "heard": [
+            {
+              "voice": "kick",
+              "audience_s": 0.804005,
+              "rms_100ms": 0.1383671871331882
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 0.838276,
+              "rms_100ms": 0.00023255626603190473
+            },
+            {
+              "voice": "snare",
+              "audience_s": 1.286024,
+              "rms_100ms": 0.005991142708155554
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 1.844942,
+              "rms_100ms": 0.00992762894051789
+            },
+            {
+              "voice": "snare",
+              "audience_s": 2.387691,
+              "rms_100ms": 0.002814015040477068
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 2.918276,
+              "rms_100ms": 0.013927483224345935
+            },
+            {
+              "voice": "kick",
+              "audience_s": 2.954005,
+              "rms_100ms": 0.18031334703124785
+            },
+            {
+              "voice": "snare",
+              "audience_s": 3.460191,
+              "rms_100ms": 0.0028975556495161444
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 3.989942,
+              "rms_100ms": 0.017159583123123073
+            },
+            {
+              "voice": "snare",
+              "audience_s": 4.530191,
+              "rms_100ms": 0.003155454951384808
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 5.063276,
+              "rms_100ms": 0.01065039601340015
+            },
+            {
+              "voice": "kick",
+              "audience_s": 5.103172,
+              "rms_100ms": 0.1498247549128509
+            },
+            {
+              "voice": "snare",
+              "audience_s": 5.603524,
+              "rms_100ms": 0.0029243157835013795
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 6.135776,
+              "rms_100ms": 0.01120631731280863
+            },
+            {
+              "voice": "snare",
+              "audience_s": 6.672691,
+              "rms_100ms": 0.0034349581071399233
+            },
+            {
+              "voice": "ride",
+              "audience_s": 7.206273,
+              "rms_100ms": 0.001340886811835193
+            },
+            {
+              "voice": "kick",
+              "audience_s": 7.254005,
+              "rms_100ms": 0.17783356635055833
+            },
+            {
+              "voice": "snare",
+              "audience_s": 7.741024,
+              "rms_100ms": 0.00446634942013414
+            },
+            {
+              "voice": "ride",
+              "audience_s": 8.262106,
+              "rms_100ms": 0.0022009848477190985
+            },
+            {
+              "voice": "rack_tom",
+              "audience_s": 8.804424,
+              "rms_100ms": 0.011840391414568652
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 9.356609,
+              "rms_100ms": 0.009200201979587456
+            },
+            {
+              "voice": "kick",
+              "audience_s": 9.418172,
+              "rms_100ms": 0.3436820719916168
+            },
+            {
+              "voice": "snare",
+              "audience_s": 9.891024,
+              "rms_100ms": 0.0028732392088075577
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 10.425776,
+              "rms_100ms": 0.013189923012840301
+            },
+            {
+              "voice": "snare",
+              "audience_s": 10.963524,
+              "rms_100ms": 0.002898777110189783
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 11.497442,
+              "rms_100ms": 0.013001819183727037
+            },
+            {
+              "voice": "kick",
+              "audience_s": 11.563172,
+              "rms_100ms": 0.3511181671718788
+            },
+            {
+              "voice": "snare",
+              "audience_s": 12.035191,
+              "rms_100ms": 0.0028817500916886985
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 12.568276,
+              "rms_100ms": 0.012357262899078562
+            },
+            {
+              "voice": "snare",
+              "audience_s": 13.106857,
+              "rms_100ms": 0.0029835440104615312
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 13.639942,
+              "rms_100ms": 0.01375608579038574
+            },
+            {
+              "voice": "kick",
+              "audience_s": 13.709005,
+              "rms_100ms": 0.41030671981623923
+            },
+            {
+              "voice": "snare",
+              "audience_s": 14.179357,
+              "rms_100ms": 0.003018478385397034
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 14.710776,
+              "rms_100ms": 0.012417144447923169
+            },
+            {
+              "voice": "snare",
+              "audience_s": 15.250191,
+              "rms_100ms": 0.0031639466000434767
+            },
+            {
+              "voice": "ride",
+              "audience_s": 15.782939,
+              "rms_100ms": 0.0012843803201106918
+            },
+            {
+              "voice": "kick",
+              "audience_s": 15.843172,
+              "rms_100ms": 0.2876596790195629
+            },
+            {
+              "voice": "snare",
+              "audience_s": 16.314357,
+              "rms_100ms": 0.004054078748038142
+            },
+            {
+              "voice": "ride",
+              "audience_s": 16.842939,
+              "rms_100ms": 0.0020204041304069053
+            },
+            {
+              "voice": "rack_tom",
+              "audience_s": 17.368591,
+              "rms_100ms": 0.014669183143528244
+            },
+            {
+              "voice": "floor_tom",
+              "audience_s": 17.372895,
+              "rms_100ms": 0.007860697226898219
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 17.901609,
+              "rms_100ms": 0.014252201752511538
+            },
+            {
+              "voice": "kick",
+              "audience_s": 17.949005,
+              "rms_100ms": 0.18467981474140616
+            },
+            {
+              "voice": "snare",
+              "audience_s": 18.447691,
+              "rms_100ms": 0.00349169481157829
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 18.977442,
+              "rms_100ms": 0.014445668262753784
+            },
+            {
+              "voice": "snare",
+              "audience_s": 19.520191,
+              "rms_100ms": 0.0038656102518135685
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 20.053276,
+              "rms_100ms": 0.018887873635418495
+            },
+            {
+              "voice": "kick",
+              "audience_s": 20.097338,
+              "rms_100ms": 0.16298321963701845
+            },
+            {
+              "voice": "snare",
+              "audience_s": 20.595191,
+              "rms_100ms": 0.0033711730967606575
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 21.124109,
+              "rms_100ms": 0.01646960836958081
+            },
+            {
+              "voice": "snare",
+              "audience_s": 21.666024,
+              "rms_100ms": 0.00354166274017179
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 22.198276,
+              "rms_100ms": 0.015113584194205732
+            },
+            {
+              "voice": "kick",
+              "audience_s": 22.244838,
+              "rms_100ms": 0.1541505849570755
+            },
+            {
+              "voice": "snare",
+              "audience_s": 22.740191,
+              "rms_100ms": 0.003569384534691897
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 23.269942,
+              "rms_100ms": 0.018476813493473087
+            },
+            {
+              "voice": "snare",
+              "audience_s": 23.811024,
+              "rms_100ms": 0.0036099205699758508
+            },
+            {
+              "voice": "ride",
+              "audience_s": 24.346273,
+              "rms_100ms": 0.0015438598897703167
+            },
+            {
+              "voice": "kick",
+              "audience_s": 24.394005,
+              "rms_100ms": 0.15855940298338278
+            },
+            {
+              "voice": "snare",
+              "audience_s": 24.879357,
+              "rms_100ms": 0.005689060451282667
+            },
+            {
+              "voice": "ride",
+              "audience_s": 25.402106,
+              "rms_100ms": 0.002188757007873339
+            },
+            {
+              "voice": "rack_tom",
+              "audience_s": 25.939424,
+              "rms_100ms": 0.013219762839439615
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 26.494942,
+              "rms_100ms": 0.012446991841296355
+            },
+            {
+              "voice": "kick",
+              "audience_s": 26.548172,
+              "rms_100ms": 0.20928012138310753
+            },
+            {
+              "voice": "snare",
+              "audience_s": 27.031024,
+              "rms_100ms": 0.0032186026200565396
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 27.563276,
+              "rms_100ms": 0.016953096455902168
+            },
+            {
+              "voice": "snare",
+              "audience_s": 28.103524,
+              "rms_100ms": 0.003067632239547608
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 28.636609,
+              "rms_100ms": 0.0173196862038633
+            },
+            {
+              "voice": "kick",
+              "audience_s": 28.700672,
+              "rms_100ms": 0.28700504283538003
+            },
+            {
+              "voice": "snare",
+              "audience_s": 29.176857,
+              "rms_100ms": 0.003302371333076459
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 29.709942,
+              "rms_100ms": 0.018716924952987372
+            },
+            {
+              "voice": "snare",
+              "audience_s": 30.248524,
+              "rms_100ms": 0.0034304196696214348
+            },
+            {
+              "voice": "ride",
+              "audience_s": 30.784606,
+              "rms_100ms": 0.0016477194568285454
+            },
+            {
+              "voice": "kick",
+              "audience_s": 30.851505,
+              "rms_100ms": 0.42920278631273767
+            },
+            {
+              "voice": "snare",
+              "audience_s": 31.315191,
+              "rms_100ms": 0.004461518565876822
+            },
+            {
+              "voice": "ride",
+              "audience_s": 31.846273,
+              "rms_100ms": 0.002197763207462901
+            },
+            {
+              "voice": "rack_tom",
+              "audience_s": 32.375258,
+              "rms_100ms": 0.008637616126607468
+            },
+            {
+              "voice": "floor_tom",
+              "audience_s": 32.385395,
+              "rms_100ms": 0.005931286400431267
+            },
+            {
+              "voice": "ride",
+              "audience_s": 32.916273,
+              "rms_100ms": 0.0022220583278936734
+            },
+            {
+              "voice": "kick",
+              "audience_s": 32.995672,
+              "rms_100ms": 0.38431303732031785
+            }
+          ]
+        },
+        "viola": {
+          "written": [
+            {
+              "voice": "viola_48",
+              "onset_s": 1.871428,
+              "velocity": 0.2126
+            },
+            {
+              "voice": "viola_48",
+              "onset_s": 4.014284,
+              "velocity": 0.2756
+            },
+            {
+              "voice": "viola_48",
+              "onset_s": 6.15714,
+              "velocity": 0.3701
+            },
+            {
+              "voice": "viola_48",
+              "onset_s": 8.299996,
+              "velocity": 0.4646
+            },
+            {
+              "voice": "viola_48",
+              "onset_s": 10.442852,
+              "velocity": 0.685
+            },
+            {
+              "voice": "viola_48",
+              "onset_s": 12.585708,
+              "velocity": 0.7087
+            },
+            {
+              "voice": "viola_55",
+              "onset_s": 14.728564,
+              "velocity": 0.7638
+            },
+            {
+              "voice": "viola_55",
+              "onset_s": 16.87142,
+              "velocity": 0.6378
+            },
+            {
+              "voice": "viola_48",
+              "onset_s": 19.014276,
+              "velocity": 0.1969
+            },
+            {
+              "voice": "viola_48",
+              "onset_s": 21.157132,
+              "velocity": 0.2756
+            },
+            {
+              "voice": "viola_48",
+              "onset_s": 23.299988,
+              "velocity": 0.3465
+            },
+            {
+              "voice": "viola_48",
+              "onset_s": 25.442844,
+              "velocity": 0.4252
+            },
+            {
+              "voice": "viola_48",
+              "onset_s": 27.5857,
+              "velocity": 0.5433
+            },
+            {
+              "voice": "viola_48",
+              "onset_s": 29.728556,
+              "velocity": 0.6378
+            },
+            {
+              "voice": "viola_55",
+              "onset_s": 31.871412,
+              "velocity": 0.7638
+            },
+            {
+              "voice": "viola_48",
+              "onset_s": 32.94284,
+              "velocity": 0.8346
+            }
+          ],
+          "heard": [
+            {
+              "voice": "viola_48",
+              "audience_s": 1.875054,
+              "rms_100ms": 0.019446581825272365
+            },
+            {
+              "voice": "viola_48",
+              "audience_s": 4.019221,
+              "rms_100ms": 0.0214018441186929
+            },
+            {
+              "voice": "viola_48",
+              "audience_s": 6.16422,
+              "rms_100ms": 0.024641571188858978
+            },
+            {
+              "voice": "viola_48",
+              "audience_s": 8.308387,
+              "rms_100ms": 0.026626355945070287
+            },
+            {
+              "voice": "viola_48",
+              "audience_s": 10.454221,
+              "rms_100ms": 0.03185882907916691
+            },
+            {
+              "voice": "viola_48",
+              "audience_s": 12.598386,
+              "rms_100ms": 0.03303945601637006
+            },
+            {
+              "voice": "viola_55",
+              "audience_s": 14.730886,
+              "rms_100ms": 0.011698865491384814
+            },
+            {
+              "voice": "viola_55",
+              "audience_s": 16.872554,
+              "rms_100ms": 0.011061937120184403
+            },
+            {
+              "voice": "viola_48",
+              "audience_s": 19.018388,
+              "rms_100ms": 0.020195940703318878
+            },
+            {
+              "voice": "viola_48",
+              "audience_s": 21.163386,
+              "rms_100ms": 0.021953722875669733
+            },
+            {
+              "voice": "viola_48",
+              "audience_s": 23.30672,
+              "rms_100ms": 0.02397908964420927
+            },
+            {
+              "voice": "viola_48",
+              "audience_s": 25.451721,
+              "rms_100ms": 0.02597862790370432
+            },
+            {
+              "voice": "viola_48",
+              "audience_s": 27.595052,
+              "rms_100ms": 0.02848854553432617
+            },
+            {
+              "voice": "viola_48",
+              "audience_s": 29.73922,
+              "rms_100ms": 0.030613908338338842
+            },
+            {
+              "voice": "viola_55",
+              "audience_s": 31.872554,
+              "rms_100ms": 0.011300674809254117
+            },
+            {
+              "voice": "viola_48",
+              "audience_s": 32.956722,
+              "rms_100ms": 0.03592201178387013
+            }
+          ]
+        },
+        "cello": {
+          "written": [
+            {
+              "voice": "cello_36",
+              "onset_s": 0.8,
+              "velocity": 0.2441
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 2.942856,
+              "velocity": 0.315
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 5.085712,
+              "velocity": 0.4252
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 7.228568,
+              "velocity": 0.5433
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 8.299996,
+              "velocity": 0.5433
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 9.371424,
+              "velocity": 0.7953
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 11.51428,
+              "velocity": 0.8189
+            },
+            {
+              "voice": "cello_43",
+              "onset_s": 13.657136,
+              "velocity": 0.8819
+            },
+            {
+              "voice": "cello_43",
+              "onset_s": 15.799992,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "cello_43",
+              "onset_s": 16.87142,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 17.942848,
+              "velocity": 0.2283
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 20.085704,
+              "velocity": 0.315
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 22.22856,
+              "velocity": 0.3937
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 24.371416,
+              "velocity": 0.4961
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 25.442844,
+              "velocity": 0.4961
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 26.514272,
+              "velocity": 0.6299
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 28.657128,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "cello_43",
+              "onset_s": 30.799984,
+              "velocity": 0.8819
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 32.94284,
+              "velocity": 0.9606
+            }
+          ],
+          "heard": [
+            {
+              "voice": "cello_36",
+              "audience_s": 0.803052,
+              "rms_100ms": 0.057311034527101255
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 2.950555,
+              "rms_100ms": 0.06038405833687944
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 2.973054,
+              "rms_100ms": 0.00831436703815115
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 5.101388,
+              "rms_100ms": 0.06051319886909239
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 5.117221,
+              "rms_100ms": 0.0020984118136674924
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 7.249722,
+              "rms_100ms": 0.06119749875252592
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 7.263887,
+              "rms_100ms": 0.0011569198819141432
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 8.330554,
+              "rms_100ms": 0.06003146510875359
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 9.419722,
+              "rms_100ms": 0.06149049505927021
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 9.440552,
+              "rms_100ms": 0.005802367652613765
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 11.553889,
+              "rms_100ms": 0.06306134655304037
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 11.581386,
+              "rms_100ms": 0.011817107443406126
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 13.593885,
+              "rms_100ms": 0.04683997698490879
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 15.73555,
+              "rms_100ms": 0.04324105466753811
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 16.790552,
+              "rms_100ms": 0.036668676986391154
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 17.931387,
+              "rms_100ms": 0.05855119652576208
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 18.159716,
+              "rms_100ms": 0.02289777364135444
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 20.093054,
+              "rms_100ms": 0.0604212708130264
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 20.115554,
+              "rms_100ms": 0.007774910538658185
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 22.245555,
+              "rms_100ms": 0.060191028642296904
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 22.258888,
+              "rms_100ms": 0.0009994317494089492
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 24.392222,
+              "rms_100ms": 0.06093901984020948
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 24.405554,
+              "rms_100ms": 0.0023737470723021225
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 25.472221,
+              "rms_100ms": 0.060207974356834684
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 26.558055,
+              "rms_100ms": 0.06186302992453067
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 26.578053,
+              "rms_100ms": 0.004619426786829914
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 28.689722,
+              "rms_100ms": 0.0625923142353541
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 28.713887,
+              "rms_100ms": 0.009949920311984882
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 30.718886,
+              "rms_100ms": 0.044669290743749666
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 32.994719,
+              "rms_100ms": 0.06369143269412696
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 33.020553,
+              "rms_100ms": 0.011694248947589162
+            }
+          ]
+        },
+        "violin_1": {
+          "notes": [
+            {
+              "start_s": 0.8,
+              "end_s": 1.0572543270833332,
+              "midi": 64,
+              "half_level_error_ms": 7.5,
+              "measured_hz": 335.9831915302001,
+              "pitch_error_cents": 33.1,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 1.3357139999999998,
+              "end_s": 1.5929683270833332,
+              "midi": 64,
+              "half_level_error_ms": 41.8,
+              "measured_hz": 336.98772842028893,
+              "pitch_error_cents": 38.2,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 1.8714279999999999,
+              "end_s": 2.493079454166667,
+              "midi": 64,
+              "half_level_error_ms": 21.1,
+              "measured_hz": 332.72832708052334,
+              "pitch_error_cents": 16.2,
+              "frames": 29,
+              "in_tune_frames": 29
+            },
+            {
+              "start_s": 2.9428560000000004,
+              "end_s": 3.2001103270833338,
+              "midi": 64,
+              "half_level_error_ms": 24.6,
+              "measured_hz": 331.4930606424141,
+              "pitch_error_cents": 9.8,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 3.4785700000000004,
+              "end_s": 3.735824327083334,
+              "midi": 64,
+              "half_level_error_ms": 38.9,
+              "measured_hz": 334.0144223932088,
+              "pitch_error_cents": 22.9,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 4.014284000000001,
+              "end_s": 4.635935454166667,
+              "midi": 64,
+              "half_level_error_ms": 23.2,
+              "measured_hz": 331.96167909682424,
+              "pitch_error_cents": 12.2,
+              "frames": 29,
+              "in_tune_frames": 29
+            },
+            {
+              "start_s": 5.085712,
+              "end_s": 5.342966327083333,
+              "midi": 64,
+              "half_level_error_ms": 21.8,
+              "measured_hz": 330.939159892784,
+              "pitch_error_cents": 6.9,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 6.15714,
+              "end_s": 6.767630745833333,
+              "midi": 64,
+              "half_level_error_ms": -9.6,
+              "measured_hz": 332.3075784935507,
+              "pitch_error_cents": 14.0,
+              "frames": 28,
+              "in_tune_frames": 28
+            },
+            {
+              "start_s": 7.228568,
+              "end_s": 8.299996,
+              "midi": 64,
+              "half_level_error_ms": 48.9,
+              "measured_hz": 331.49311537264066,
+              "pitch_error_cents": 9.8,
+              "frames": 51,
+              "in_tune_frames": 51
+            },
+            {
+              "start_s": 9.371424000000001,
+              "end_s": 9.628678327083335,
+              "midi": 65,
+              "half_level_error_ms": 46.1,
+              "measured_hz": 349.81350150046217,
+              "pitch_error_cents": 2.9,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 10.442852000000002,
+              "end_s": 11.053342745833335,
+              "midi": 65,
+              "half_level_error_ms": 14.6,
+              "measured_hz": 349.1561729222704,
+              "pitch_error_cents": -0.4,
+              "frames": 28,
+              "in_tune_frames": 28
+            },
+            {
+              "start_s": 11.514280000000001,
+              "end_s": 11.771534327083335,
+              "midi": 65,
+              "half_level_error_ms": 28.2,
+              "measured_hz": 348.0091903034575,
+              "pitch_error_cents": -6.1,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 12.585708000000002,
+              "end_s": 12.842962327083336,
+              "midi": 64,
+              "half_level_error_ms": 11.8,
+              "measured_hz": 328.9012930284647,
+              "pitch_error_cents": -3.8,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 13.657136000000003,
+              "end_s": 13.914390327083337,
+              "midi": 64,
+              "half_level_error_ms": 35.4,
+              "measured_hz": 329.24655386406414,
+              "pitch_error_cents": -2.0,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 14.728564000000004,
+              "end_s": 14.985818327083338,
+              "midi": 62,
+              "half_level_error_ms": 33.9,
+              "measured_hz": 293.5287618050468,
+              "pitch_error_cents": -0.8,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 15.799992000000005,
+              "end_s": 16.421643454166674,
+              "midi": 62,
+              "half_level_error_ms": 87.5,
+              "measured_hz": 293.55929958170464,
+              "pitch_error_cents": -0.6,
+              "frames": 29,
+              "in_tune_frames": 28
+            },
+            {
+              "start_s": 16.871420000000008,
+              "end_s": 17.493071454166675,
+              "midi": 62,
+              "half_level_error_ms": 186.1,
+              "measured_hz": 293.4445577366805,
+              "pitch_error_cents": -1.3,
+              "frames": 29,
+              "in_tune_frames": 29
+            },
+            {
+              "start_s": 17.94284800000001,
+              "end_s": 18.200102327083343,
+              "midi": 64,
+              "half_level_error_ms": 9.7,
+              "measured_hz": 327.19618458069147,
+              "pitch_error_cents": -12.8,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 18.478562000000007,
+              "end_s": 18.73581632708334,
+              "midi": 64,
+              "half_level_error_ms": 18.9,
+              "measured_hz": 333.99151043995965,
+              "pitch_error_cents": 22.8,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 19.01427600000001,
+              "end_s": 19.635927454166676,
+              "midi": 64,
+              "half_level_error_ms": 8.2,
+              "measured_hz": 331.7297039077722,
+              "pitch_error_cents": 11.0,
+              "frames": 29,
+              "in_tune_frames": 29
+            },
+            {
+              "start_s": 20.08570400000001,
+              "end_s": 20.342958327083345,
+              "midi": 64,
+              "half_level_error_ms": 31.8,
+              "measured_hz": 333.0518164634898,
+              "pitch_error_cents": 17.9,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 20.62141800000001,
+              "end_s": 20.878672327083343,
+              "midi": 64,
+              "half_level_error_ms": 1.1,
+              "measured_hz": 331.6135366048462,
+              "pitch_error_cents": 10.4,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 21.15713200000001,
+              "end_s": 21.77878345416668,
+              "midi": 64,
+              "half_level_error_ms": 15.4,
+              "measured_hz": 332.44152550619725,
+              "pitch_error_cents": 14.7,
+              "frames": 29,
+              "in_tune_frames": 29
+            },
+            {
+              "start_s": 22.228560000000012,
+              "end_s": 22.485814327083347,
+              "midi": 64,
+              "half_level_error_ms": 43.9,
+              "measured_hz": 329.7950553837999,
+              "pitch_error_cents": 0.9,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 23.299988000000013,
+              "end_s": 23.910478745833345,
+              "midi": 64,
+              "half_level_error_ms": 22.5,
+              "measured_hz": 329.83270049539,
+              "pitch_error_cents": 1.1,
+              "frames": 28,
+              "in_tune_frames": 28
+            },
+            {
+              "start_s": 24.37141600000001,
+              "end_s": 25.44284400000001,
+              "midi": 64,
+              "half_level_error_ms": 156.1,
+              "measured_hz": 330.88464196008727,
+              "pitch_error_cents": 6.6,
+              "frames": 51,
+              "in_tune_frames": 50
+            },
+            {
+              "start_s": 26.514272000000012,
+              "end_s": 26.771526327083347,
+              "midi": 65,
+              "half_level_error_ms": 3.2,
+              "measured_hz": 348.01453224961324,
+              "pitch_error_cents": -6.0,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 27.585700000000013,
+              "end_s": 28.196190745833345,
+              "midi": 65,
+              "half_level_error_ms": -33.2,
+              "measured_hz": 349.7780239126116,
+              "pitch_error_cents": 2.7,
+              "frames": 28,
+              "in_tune_frames": 28
+            },
+            {
+              "start_s": 28.65712800000001,
+              "end_s": 28.914382327083345,
+              "midi": 65,
+              "half_level_error_ms": 0.4,
+              "measured_hz": 351.8017473694812,
+              "pitch_error_cents": 12.7,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 29.72855600000001,
+              "end_s": 29.985810327083346,
+              "midi": 64,
+              "half_level_error_ms": -1.1,
+              "measured_hz": 330.9279966678599,
+              "pitch_error_cents": 6.8,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 30.79998400000001,
+              "end_s": 31.057238327083343,
+              "midi": 62,
+              "half_level_error_ms": 12.5,
+              "measured_hz": 293.4941806645775,
+              "pitch_error_cents": -1.0,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 31.87141200000001,
+              "end_s": 32.128666327083344,
+              "midi": 65,
+              "half_level_error_ms": -8.9,
+              "measured_hz": 349.84080173554423,
+              "pitch_error_cents": 3.0,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 32.94284000000002,
+              "end_s": 34.014268000000015,
+              "midi": 64,
+              "half_level_error_ms": 64.7,
+              "measured_hz": 329.7603130744809,
+              "pitch_error_cents": 0.7,
+              "frames": 51,
+              "in_tune_frames": 51
+            }
+          ]
+        },
+        "violin_2": {
+          "notes": [
+            {
+              "start_s": 0.8,
+              "end_s": 1.0572543270833332,
+              "midi": 67,
+              "half_level_error_ms": 52.5,
+              "measured_hz": 392.25040589062974,
+              "pitch_error_cents": 1.1,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 1.3357139999999998,
+              "end_s": 1.5929683270833332,
+              "midi": 67,
+              "half_level_error_ms": -18.2,
+              "measured_hz": 392.0271172057986,
+              "pitch_error_cents": 0.1,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 1.8714279999999999,
+              "end_s": 2.493079454166667,
+              "midi": 67,
+              "half_level_error_ms": 16.1,
+              "measured_hz": 392.01705166459533,
+              "pitch_error_cents": 0.1,
+              "frames": 29,
+              "in_tune_frames": 29
+            },
+            {
+              "start_s": 2.9428560000000004,
+              "end_s": 3.2001103270833338,
+              "midi": 67,
+              "half_level_error_ms": 14.6,
+              "measured_hz": 391.6906629557301,
+              "pitch_error_cents": -1.3,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 3.4785700000000004,
+              "end_s": 3.735824327083334,
+              "midi": 67,
+              "half_level_error_ms": 8.9,
+              "measured_hz": 392.60720444963,
+              "pitch_error_cents": 2.7,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 4.014284000000001,
+              "end_s": 4.635935454166667,
+              "midi": 67,
+              "half_level_error_ms": -71.8,
+              "measured_hz": 391.8987641361074,
+              "pitch_error_cents": -0.4,
+              "frames": 29,
+              "in_tune_frames": 29
+            },
+            {
+              "start_s": 5.085712,
+              "end_s": 5.342966327083333,
+              "midi": 67,
+              "half_level_error_ms": 6.8,
+              "measured_hz": 392.2902685033969,
+              "pitch_error_cents": 1.3,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 6.15714,
+              "end_s": 6.767630745833333,
+              "midi": 67,
+              "half_level_error_ms": -64.6,
+              "measured_hz": 391.9998106472751,
+              "pitch_error_cents": 0.0,
+              "frames": 28,
+              "in_tune_frames": 28
+            },
+            {
+              "start_s": 7.228568,
+              "end_s": 8.299996,
+              "midi": 67,
+              "half_level_error_ms": 33.9,
+              "measured_hz": 392.0533876500982,
+              "pitch_error_cents": 0.3,
+              "frames": 51,
+              "in_tune_frames": 51
+            },
+            {
+              "start_s": 9.371424000000001,
+              "end_s": 9.628678327083335,
+              "midi": 62,
+              "half_level_error_ms": 46.1,
+              "measured_hz": 293.442530697936,
+              "pitch_error_cents": -1.3,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 10.442852000000002,
+              "end_s": 11.053342745833335,
+              "midi": 62,
+              "half_level_error_ms": 49.6,
+              "measured_hz": 293.53690709079666,
+              "pitch_error_cents": -0.8,
+              "frames": 28,
+              "in_tune_frames": 28
+            },
+            {
+              "start_s": 11.514280000000001,
+              "end_s": 11.771534327083335,
+              "midi": 62,
+              "half_level_error_ms": 93.2,
+              "measured_hz": 293.56951413543635,
+              "pitch_error_cents": -0.6,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 12.585708000000002,
+              "end_s": 12.842962327083336,
+              "midi": 67,
+              "half_level_error_ms": -13.2,
+              "measured_hz": 391.99630595856024,
+              "pitch_error_cents": 0.0,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 13.657136000000003,
+              "end_s": 13.914390327083337,
+              "midi": 67,
+              "half_level_error_ms": 45.4,
+              "measured_hz": 392.1120261586889,
+              "pitch_error_cents": 0.5,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 14.728564000000004,
+              "end_s": 14.985818327083338,
+              "midi": 67,
+              "half_level_error_ms": 3.9,
+              "measured_hz": 392.1085572359722,
+              "pitch_error_cents": 0.5,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 15.799992000000005,
+              "end_s": 16.421643454166674,
+              "midi": 67,
+              "half_level_error_ms": 97.5,
+              "measured_hz": 391.85282463226247,
+              "pitch_error_cents": -0.6,
+              "frames": 29,
+              "in_tune_frames": 29
+            },
+            {
+              "start_s": 16.871420000000008,
+              "end_s": 17.493071454166675,
+              "midi": 67,
+              "half_level_error_ms": 6.1,
+              "measured_hz": 391.938050629305,
+              "pitch_error_cents": -0.3,
+              "frames": 29,
+              "in_tune_frames": 29
+            },
+            {
+              "start_s": 17.94284800000001,
+              "end_s": 18.200102327083343,
+              "midi": 67,
+              "half_level_error_ms": 4.7,
+              "measured_hz": 392.00080049927965,
+              "pitch_error_cents": 0.0,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 18.478562000000007,
+              "end_s": 18.73581632708334,
+              "midi": 67,
+              "half_level_error_ms": 3.9,
+              "measured_hz": 392.4350962936972,
+              "pitch_error_cents": 1.9,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 19.01427600000001,
+              "end_s": 19.635927454166676,
+              "midi": 67,
+              "half_level_error_ms": 3.2,
+              "measured_hz": 391.98533971342675,
+              "pitch_error_cents": -0.0,
+              "frames": 29,
+              "in_tune_frames": 29
+            },
+            {
+              "start_s": 20.08570400000001,
+              "end_s": 20.342958327083345,
+              "midi": 67,
+              "half_level_error_ms": -3.2,
+              "measured_hz": 392.41200052629694,
+              "pitch_error_cents": 1.8,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 20.62141800000001,
+              "end_s": 20.878672327083343,
+              "midi": 67,
+              "half_level_error_ms": -63.9,
+              "measured_hz": 391.75662163203793,
+              "pitch_error_cents": -1.1,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 21.15713200000001,
+              "end_s": 21.77878345416668,
+              "midi": 67,
+              "half_level_error_ms": 20.4,
+              "measured_hz": 391.968946195978,
+              "pitch_error_cents": -0.1,
+              "frames": 29,
+              "in_tune_frames": 29
+            },
+            {
+              "start_s": 22.228560000000012,
+              "end_s": 22.485814327083347,
+              "midi": 67,
+              "half_level_error_ms": 18.9,
+              "measured_hz": 392.0782019961364,
+              "pitch_error_cents": 0.4,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 23.299988000000013,
+              "end_s": 23.910478745833345,
+              "midi": 67,
+              "half_level_error_ms": 7.5,
+              "measured_hz": 392.04013259737997,
+              "pitch_error_cents": 0.2,
+              "frames": 28,
+              "in_tune_frames": 28
+            },
+            {
+              "start_s": 24.37141600000001,
+              "end_s": 25.44284400000001,
+              "midi": 67,
+              "half_level_error_ms": 91.1,
+              "measured_hz": 391.9616057532342,
+              "pitch_error_cents": -0.1,
+              "frames": 51,
+              "in_tune_frames": 51
+            },
+            {
+              "start_s": 26.514272000000012,
+              "end_s": 26.771526327083347,
+              "midi": 62,
+              "half_level_error_ms": 23.2,
+              "measured_hz": 293.5530446258142,
+              "pitch_error_cents": -0.7,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 27.585700000000013,
+              "end_s": 28.196190745833345,
+              "midi": 62,
+              "half_level_error_ms": 1.8,
+              "measured_hz": 293.5663270502504,
+              "pitch_error_cents": -0.6,
+              "frames": 28,
+              "in_tune_frames": 28
+            },
+            {
+              "start_s": 28.65712800000001,
+              "end_s": 28.914382327083345,
+              "midi": 62,
+              "half_level_error_ms": 35.4,
+              "measured_hz": 293.34227104989066,
+              "pitch_error_cents": -1.9,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 29.72855600000001,
+              "end_s": 29.985810327083346,
+              "midi": 67,
+              "half_level_error_ms": 43.9,
+              "measured_hz": 391.6618025766106,
+              "pitch_error_cents": -1.5,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 30.79998400000001,
+              "end_s": 31.057238327083343,
+              "midi": 67,
+              "half_level_error_ms": -2.5,
+              "measured_hz": 392.2004777175006,
+              "pitch_error_cents": 0.9,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 31.87141200000001,
+              "end_s": 32.128666327083344,
+              "midi": 62,
+              "half_level_error_ms": 41.1,
+              "measured_hz": 293.57257690736856,
+              "pitch_error_cents": -0.5,
+              "frames": 10,
+              "in_tune_frames": 10
+            },
+            {
+              "start_s": 32.94284000000002,
+              "end_s": 34.014268000000015,
+              "midi": 67,
+              "half_level_error_ms": 39.7,
+              "measured_hz": 392.0082244330614,
+              "pitch_error_cents": 0.1,
+              "frames": 51,
+              "in_tune_frames": 51
+            }
+          ]
+        }
+      },
       "shared_attacks": {
         "detected_groups": 47,
         "median_spread_ms": 49.8,
@@ -282,6 +2686,815 @@
       },
       "piano_pedals": {},
       "strike_dynamics": {},
+      "acoustic_events": {
+        "piano": {
+          "written": [
+            {
+              "voice": "E4",
+              "onset_s": 0.8,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "E4",
+              "onset_s": 1.376923,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "F4",
+              "onset_s": 1.953846,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "G4",
+              "onset_s": 2.530769,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "G4",
+              "onset_s": 3.107692,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "F4",
+              "onset_s": 3.684615,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "E4",
+              "onset_s": 4.261538,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "D4",
+              "onset_s": 4.838461,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "C4",
+              "onset_s": 5.415384,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "C4",
+              "onset_s": 5.992307,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "D4",
+              "onset_s": 6.56923,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "E4",
+              "onset_s": 7.146153,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "E4",
+              "onset_s": 7.723076,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "D4",
+              "onset_s": 8.588461,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "D4",
+              "onset_s": 8.876922,
+              "velocity": 0.5984
+            }
+          ],
+          "heard": [
+            {
+              "voice": "E4",
+              "audience_s": 0.807402,
+              "rms_100ms": 0.04221293632336054
+            },
+            {
+              "voice": "E4",
+              "audience_s": 1.384902,
+              "rms_100ms": 0.047248930290370396
+            },
+            {
+              "voice": "F4",
+              "audience_s": 1.954914,
+              "rms_100ms": 0.04373902029823544
+            },
+            {
+              "voice": "G4",
+              "audience_s": 2.533296,
+              "rms_100ms": 0.04518007460718576
+            },
+            {
+              "voice": "G4",
+              "audience_s": 3.113296,
+              "rms_100ms": 0.04130475450943957
+            },
+            {
+              "voice": "F4",
+              "audience_s": 3.684914,
+              "rms_100ms": 0.04407952939256984
+            },
+            {
+              "voice": "E4",
+              "audience_s": 4.267402,
+              "rms_100ms": 0.04680579957779876
+            },
+            {
+              "voice": "D4",
+              "audience_s": 4.839844,
+              "rms_100ms": 0.054571628688861014
+            },
+            {
+              "voice": "C4",
+              "audience_s": 5.426446,
+              "rms_100ms": 0.04308399216238814
+            },
+            {
+              "voice": "C4",
+              "audience_s": 6.003113,
+              "rms_100ms": 0.04254398859918484
+            },
+            {
+              "voice": "D4",
+              "audience_s": 6.573177,
+              "rms_100ms": 0.04798762719207383
+            },
+            {
+              "voice": "E4",
+              "audience_s": 7.154068,
+              "rms_100ms": 0.046191076061653444
+            },
+            {
+              "voice": "E4",
+              "audience_s": 7.729902,
+              "rms_100ms": 0.04898254828572546
+            },
+            {
+              "voice": "D4",
+              "audience_s": 8.599844,
+              "rms_100ms": 0.06785101272389732
+            },
+            {
+              "voice": "D4",
+              "audience_s": 8.860677,
+              "rms_100ms": 0.053958597866144424
+            }
+          ]
+        },
+        "drums": {
+          "written": [
+            {
+              "voice": "hi_hat",
+              "onset_s": 0.8,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "kick",
+              "onset_s": 0.8,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "snare",
+              "onset_s": 1.376923,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 1.953846,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "kick",
+              "onset_s": 1.953846,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "ride",
+              "onset_s": 2.530769,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 3.107692,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "kick",
+              "onset_s": 3.107692,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "snare",
+              "onset_s": 3.684615,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "rack_tom",
+              "onset_s": 4.261538,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "kick",
+              "onset_s": 4.261538,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "floor_tom",
+              "onset_s": 4.838461,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 5.415384,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "kick",
+              "onset_s": 5.415384,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "snare",
+              "onset_s": 5.992307,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 6.56923,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "kick",
+              "onset_s": 6.56923,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "ride",
+              "onset_s": 7.146153,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 7.723076,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "kick",
+              "onset_s": 7.723076,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "snare",
+              "onset_s": 8.299999,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "rack_tom",
+              "onset_s": 8.876922,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "kick",
+              "onset_s": 8.876922,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "floor_tom",
+              "onset_s": 9.453845,
+              "velocity": 0.5984
+            }
+          ],
+          "heard": [
+            {
+              "voice": "kick",
+              "audience_s": 0.828172,
+              "rms_100ms": 0.18073167152760894
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 0.833276,
+              "rms_100ms": 0.0011141438671747317
+            },
+            {
+              "voice": "snare",
+              "audience_s": 1.349357,
+              "rms_100ms": 0.004015708536140038
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 1.939109,
+              "rms_100ms": 0.013831097906363153
+            },
+            {
+              "voice": "kick",
+              "audience_s": 1.976505,
+              "rms_100ms": 0.17467891345387387
+            },
+            {
+              "voice": "ride",
+              "audience_s": 2.376273,
+              "rms_100ms": 0.00022120454834995387
+            },
+            {
+              "voice": "ride",
+              "audience_s": 2.525439,
+              "rms_100ms": 0.0011093233512576045
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 3.095776,
+              "rms_100ms": 0.011161417815594743
+            },
+            {
+              "voice": "kick",
+              "audience_s": 3.145672,
+              "rms_100ms": 0.2598240598833166
+            },
+            {
+              "voice": "snare",
+              "audience_s": 3.671857,
+              "rms_100ms": 0.002813164238564012
+            },
+            {
+              "voice": "rack_tom",
+              "audience_s": 4.239424,
+              "rms_100ms": 0.010894935157301295
+            },
+            {
+              "voice": "kick",
+              "audience_s": 4.287338,
+              "rms_100ms": 0.16235923169256827
+            },
+            {
+              "voice": "floor_tom",
+              "audience_s": 4.657895,
+              "rms_100ms": 0.00355976471515998
+            },
+            {
+              "voice": "floor_tom",
+              "audience_s": 4.812062,
+              "rms_100ms": 0.008184119536726816
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 5.404942,
+              "rms_100ms": 0.009103567961496072
+            },
+            {
+              "voice": "kick",
+              "audience_s": 5.453172,
+              "rms_100ms": 0.23890018539551663
+            },
+            {
+              "voice": "snare",
+              "audience_s": 5.977691,
+              "rms_100ms": 0.002845320899858523
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 6.550776,
+              "rms_100ms": 0.013895674593974576
+            },
+            {
+              "voice": "kick",
+              "audience_s": 6.594838,
+              "rms_100ms": 0.19307847189050775
+            },
+            {
+              "voice": "ride",
+              "audience_s": 6.989606,
+              "rms_100ms": 0.000287506519921671
+            },
+            {
+              "voice": "ride",
+              "audience_s": 7.137939,
+              "rms_100ms": 0.0012797917410437367
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 7.707442,
+              "rms_100ms": 0.01385336353120181
+            },
+            {
+              "voice": "kick",
+              "audience_s": 7.760672,
+              "rms_100ms": 0.2561518694636836
+            },
+            {
+              "voice": "snare",
+              "audience_s": 8.285191,
+              "rms_100ms": 0.0029745226460739117
+            },
+            {
+              "voice": "rack_tom",
+              "audience_s": 8.850258,
+              "rms_100ms": 0.006988453327069615
+            },
+            {
+              "voice": "kick",
+              "audience_s": 8.902338,
+              "rms_100ms": 0.1816259912622642
+            },
+            {
+              "voice": "rack_tom",
+              "audience_s": 9.107758,
+              "rms_100ms": 0.0028438651654502443
+            },
+            {
+              "voice": "floor_tom",
+              "audience_s": 9.267895,
+              "rms_100ms": 0.009062832768533228
+            },
+            {
+              "voice": "floor_tom",
+              "audience_s": 9.402895,
+              "rms_100ms": 0.008882104112831815
+            }
+          ]
+        },
+        "viola": {
+          "written": [
+            {
+              "voice": "viola_48",
+              "onset_s": 0.8,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "viola_48",
+              "onset_s": 1.953846,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "viola_55",
+              "onset_s": 3.107692,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "viola_55",
+              "onset_s": 4.261538,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "viola_48",
+              "onset_s": 5.415384,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "viola_48",
+              "onset_s": 6.56923,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "viola_55",
+              "onset_s": 7.723076,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "viola_55",
+              "onset_s": 8.876922,
+              "velocity": 0.5984
+            }
+          ],
+          "heard": [
+            {
+              "voice": "viola_48",
+              "audience_s": 0.812554,
+              "rms_100ms": 0.03241293933949937
+            },
+            {
+              "voice": "viola_48",
+              "audience_s": 1.965053,
+              "rms_100ms": 0.031149364015645043
+            },
+            {
+              "voice": "viola_55",
+              "audience_s": 3.110054,
+              "rms_100ms": 0.011832016861878496
+            },
+            {
+              "voice": "viola_55",
+              "audience_s": 4.262553,
+              "rms_100ms": 0.011128685544535211
+            },
+            {
+              "voice": "viola_48",
+              "audience_s": 5.428385,
+              "rms_100ms": 0.03423709141305826
+            },
+            {
+              "voice": "viola_48",
+              "audience_s": 6.579221,
+              "rms_100ms": 0.02956324178756506
+            },
+            {
+              "voice": "viola_55",
+              "audience_s": 7.725052,
+              "rms_100ms": 0.011451155057994556
+            },
+            {
+              "voice": "viola_55",
+              "audience_s": 8.877554,
+              "rms_100ms": 0.011061042261382477
+            }
+          ]
+        },
+        "cello": {
+          "written": [
+            {
+              "voice": "cello_43",
+              "onset_s": 1.376923,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "cello_43",
+              "onset_s": 2.530769,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 3.684615,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 4.838461,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "cello_43",
+              "onset_s": 5.992307,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "cello_43",
+              "onset_s": 7.146153,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 8.299999,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 9.453845,
+              "velocity": 0.5984
+            }
+          ],
+          "heard": [
+            {
+              "voice": "cello_50",
+              "audience_s": 1.695547,
+              "rms_100ms": 0.08551555748140591
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 1.249716,
+              "rms_100ms": 0.04676733357307456
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 2.450548,
+              "rms_100ms": 0.03338661318763304
+            },
+            {
+              "voice": "cello_50",
+              "audience_s": 2.385547,
+              "rms_100ms": 0.018765355997633116
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 3.663887,
+              "rms_100ms": 0.06139751459222169
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 4.078049,
+              "rms_100ms": 0.024565983589963286
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 4.868888,
+              "rms_100ms": 0.06142004330965305
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 4.888055,
+              "rms_100ms": 0.003119877816192635
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 5.908883,
+              "rms_100ms": 0.036702428658348406
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 7.065549,
+              "rms_100ms": 0.034614629517699426
+            },
+            {
+              "voice": "cello_50",
+              "audience_s": 6.984716,
+              "rms_100ms": 0.004135175063255095
+            },
+            {
+              "voice": "cello_50",
+              "audience_s": 7.083049,
+              "rms_100ms": 0.0036001766618974735
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 8.28722,
+              "rms_100ms": 0.06134680084545535
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 8.440549,
+              "rms_100ms": 0.024736696524946866
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 9.487222,
+              "rms_100ms": 0.061996606748142814
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 9.506387,
+              "rms_100ms": 0.003418502744975196
+            }
+          ]
+        },
+        "violin_1": {
+          "notes": [
+            {
+              "start_s": 0.8,
+              "end_s": 1.4634614499999998,
+              "midi": 62,
+              "half_level_error_ms": 342.5,
+              "measured_hz": 293.47887320075756,
+              "pitch_error_cents": -1.1,
+              "frames": 31,
+              "in_tune_frames": 25
+            },
+            {
+              "start_s": 1.9538459999999997,
+              "end_s": 2.6173074499999998,
+              "midi": 62,
+              "half_level_error_ms": 68.7,
+              "measured_hz": 293.51669122285625,
+              "pitch_error_cents": -0.9,
+              "frames": 31,
+              "in_tune_frames": 30
+            },
+            {
+              "start_s": 3.1076919999999997,
+              "end_s": 3.7711534499999995,
+              "midi": 64,
+              "half_level_error_ms": 44.8,
+              "measured_hz": 332.7167570696695,
+              "pitch_error_cents": 16.1,
+              "frames": 31,
+              "in_tune_frames": 31
+            },
+            {
+              "start_s": 4.261538,
+              "end_s": 4.9249994500000005,
+              "midi": 64,
+              "half_level_error_ms": 31.0,
+              "measured_hz": 333.4990664636455,
+              "pitch_error_cents": 20.2,
+              "frames": 31,
+              "in_tune_frames": 31
+            },
+            {
+              "start_s": 5.415384000000001,
+              "end_s": 6.078845450000002,
+              "midi": 65,
+              "half_level_error_ms": 52.1,
+              "measured_hz": 349.81087652904574,
+              "pitch_error_cents": 2.9,
+              "frames": 31,
+              "in_tune_frames": 31
+            },
+            {
+              "start_s": 6.569230000000003,
+              "end_s": 7.2326914500000035,
+              "midi": 65,
+              "half_level_error_ms": 43.3,
+              "measured_hz": 348.46349261829545,
+              "pitch_error_cents": -3.8,
+              "frames": 31,
+              "in_tune_frames": 31
+            },
+            {
+              "start_s": 7.723076000000004,
+              "end_s": 8.386537450000006,
+              "midi": 67,
+              "half_level_error_ms": 9.4,
+              "measured_hz": 380.4807594221835,
+              "pitch_error_cents": -51.6,
+              "frames": 31,
+              "in_tune_frames": 13
+            },
+            {
+              "start_s": 8.876922000000006,
+              "end_s": 9.540383450000007,
+              "midi": 67,
+              "half_level_error_ms": 100.6,
+              "measured_hz": 382.6346301713536,
+              "pitch_error_cents": -41.8,
+              "frames": 31,
+              "in_tune_frames": 31
+            }
+          ]
+        },
+        "violin_2": {
+          "notes": [
+            {
+              "start_s": 1.376923,
+              "end_s": 2.04038445,
+              "midi": 62,
+              "half_level_error_ms": 265.6,
+              "measured_hz": 293.56073149759317,
+              "pitch_error_cents": -0.6,
+              "frames": 31,
+              "in_tune_frames": 29
+            },
+            {
+              "start_s": 2.530769,
+              "end_s": 3.1942304499999996,
+              "midi": 62,
+              "half_level_error_ms": 81.7,
+              "measured_hz": 293.567132574366,
+              "pitch_error_cents": -0.6,
+              "frames": 31,
+              "in_tune_frames": 31
+            },
+            {
+              "start_s": 3.6846149999999995,
+              "end_s": 4.34807645,
+              "midi": 64,
+              "half_level_error_ms": 27.9,
+              "measured_hz": 329.23397928737165,
+              "pitch_error_cents": -2.1,
+              "frames": 31,
+              "in_tune_frames": 31
+            },
+            {
+              "start_s": 4.838461000000001,
+              "end_s": 5.501922450000001,
+              "midi": 64,
+              "half_level_error_ms": 69.0,
+              "measured_hz": 329.12119766292506,
+              "pitch_error_cents": -2.7,
+              "frames": 31,
+              "in_tune_frames": 31
+            },
+            {
+              "start_s": 5.992307000000002,
+              "end_s": 6.655768450000003,
+              "midi": 65,
+              "half_level_error_ms": 20.2,
+              "measured_hz": 348.9803266567724,
+              "pitch_error_cents": -1.2,
+              "frames": 31,
+              "in_tune_frames": 31
+            },
+            {
+              "start_s": 7.1461530000000035,
+              "end_s": 7.809614450000004,
+              "midi": 65,
+              "half_level_error_ms": 31.3,
+              "measured_hz": 349.0512272831067,
+              "pitch_error_cents": -0.9,
+              "frames": 31,
+              "in_tune_frames": 31
+            },
+            {
+              "start_s": 8.299999000000005,
+              "end_s": 8.963460450000007,
+              "midi": 67,
+              "half_level_error_ms": -2.5,
+              "measured_hz": 392.0554823753581,
+              "pitch_error_cents": 0.3,
+              "frames": 31,
+              "in_tune_frames": 31
+            },
+            {
+              "start_s": 9.453845000000006,
+              "end_s": 10.117306450000008,
+              "midi": 67,
+              "half_level_error_ms": 113.7,
+              "measured_hz": 392.03383721592576,
+              "pitch_error_cents": 0.2,
+              "frames": 31,
+              "in_tune_frames": 30
+            }
+          ]
+        }
+      },
       "shared_attacks": {
         "detected_groups": 16,
         "median_spread_ms": 81.5,
@@ -361,6 +3574,790 @@
       },
       "piano_pedals": {},
       "strike_dynamics": {},
+      "acoustic_events": {
+        "piano": {
+          "written": [
+            {
+              "voice": "E4",
+              "onset_s": 0.8,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "D4",
+              "onset_s": 1.335714,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "C4",
+              "onset_s": 1.871428,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "D4",
+              "onset_s": 2.407142,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "E4",
+              "onset_s": 2.942856,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "E4",
+              "onset_s": 3.47857,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "E4",
+              "onset_s": 4.014284,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "D4",
+              "onset_s": 5.085712,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "D4",
+              "onset_s": 5.621426,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "D4",
+              "onset_s": 6.15714,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "E4",
+              "onset_s": 7.228568,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "G4",
+              "onset_s": 7.764282,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "G4",
+              "onset_s": 8.299996,
+              "velocity": 0.5984
+            }
+          ],
+          "heard": [
+            {
+              "voice": "E4",
+              "audience_s": 0.807402,
+              "rms_100ms": 0.04182790893665742
+            },
+            {
+              "voice": "D4",
+              "audience_s": 1.335677,
+              "rms_100ms": 0.050102512646890474
+            },
+            {
+              "voice": "C4",
+              "audience_s": 1.873946,
+              "rms_100ms": 0.04734406273116608
+            },
+            {
+              "voice": "D4",
+              "audience_s": 2.408177,
+              "rms_100ms": 0.05328638326685988
+            },
+            {
+              "voice": "E4",
+              "audience_s": 2.950735,
+              "rms_100ms": 0.046862007677662625
+            },
+            {
+              "voice": "E4",
+              "audience_s": 3.486568,
+              "rms_100ms": 0.047738535976010354
+            },
+            {
+              "voice": "E4",
+              "audience_s": 4.021568,
+              "rms_100ms": 0.046622470701543156
+            },
+            {
+              "voice": "D4",
+              "audience_s": 5.107344,
+              "rms_100ms": 0.04216461511753774
+            },
+            {
+              "voice": "D4",
+              "audience_s": 5.620677,
+              "rms_100ms": 0.05387589095806968
+            },
+            {
+              "voice": "D4",
+              "audience_s": 6.156511,
+              "rms_100ms": 0.053720113911208234
+            },
+            {
+              "voice": "E4",
+              "audience_s": 7.235735,
+              "rms_100ms": 0.0463090456568723
+            },
+            {
+              "voice": "G4",
+              "audience_s": 7.768296,
+              "rms_100ms": 0.04124472405515325
+            },
+            {
+              "voice": "G4",
+              "audience_s": 8.303296,
+              "rms_100ms": 0.04345911178234383
+            }
+          ]
+        },
+        "drums": {
+          "written": [
+            {
+              "voice": "hi_hat",
+              "onset_s": 0.8,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "kick",
+              "onset_s": 0.8,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "snare",
+              "onset_s": 1.335714,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 1.871428,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "kick",
+              "onset_s": 1.871428,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "ride",
+              "onset_s": 2.407142,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 2.942856,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "kick",
+              "onset_s": 2.942856,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "snare",
+              "onset_s": 3.47857,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "rack_tom",
+              "onset_s": 4.014284,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "kick",
+              "onset_s": 4.014284,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "floor_tom",
+              "onset_s": 4.549998,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 5.085712,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "kick",
+              "onset_s": 5.085712,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "snare",
+              "onset_s": 5.621426,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 6.15714,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "kick",
+              "onset_s": 6.15714,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "ride",
+              "onset_s": 6.692854,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 7.228568,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "kick",
+              "onset_s": 7.228568,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "snare",
+              "onset_s": 7.764282,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "rack_tom",
+              "onset_s": 8.299996,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "kick",
+              "onset_s": 8.299996,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "floor_tom",
+              "onset_s": 8.83571,
+              "velocity": 0.5984
+            }
+          ],
+          "heard": [
+            {
+              "voice": "kick",
+              "audience_s": 0.828172,
+              "rms_100ms": 0.17713837482780675
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 0.833276,
+              "rms_100ms": 0.0027292642835865183
+            },
+            {
+              "voice": "snare",
+              "audience_s": 1.308524,
+              "rms_100ms": 0.004054409046358722
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 1.856609,
+              "rms_100ms": 0.008451130650766537
+            },
+            {
+              "voice": "kick",
+              "audience_s": 1.894005,
+              "rms_100ms": 0.1545998635972162
+            },
+            {
+              "voice": "ride",
+              "audience_s": 2.257106,
+              "rms_100ms": 6.328974044647697e-05
+            },
+            {
+              "voice": "ride",
+              "audience_s": 2.401273,
+              "rms_100ms": 0.0011212229100881041
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 2.931609,
+              "rms_100ms": 0.011392213081096178
+            },
+            {
+              "voice": "kick",
+              "audience_s": 2.981505,
+              "rms_100ms": 0.23290471208856534
+            },
+            {
+              "voice": "snare",
+              "audience_s": 3.466024,
+              "rms_100ms": 0.0027340114661276492
+            },
+            {
+              "voice": "rack_tom",
+              "audience_s": 3.991924,
+              "rms_100ms": 0.011145735565897633
+            },
+            {
+              "voice": "kick",
+              "audience_s": 4.039838,
+              "rms_100ms": 0.17990074570499082
+            },
+            {
+              "voice": "floor_tom",
+              "audience_s": 4.378728,
+              "rms_100ms": 0.0010839417570722512
+            },
+            {
+              "voice": "floor_tom",
+              "audience_s": 4.524562,
+              "rms_100ms": 0.007106006074105925
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 5.075776,
+              "rms_100ms": 0.009057941710884924
+            },
+            {
+              "voice": "kick",
+              "audience_s": 5.123172,
+              "rms_100ms": 0.2592057581707196
+            },
+            {
+              "voice": "snare",
+              "audience_s": 5.606024,
+              "rms_100ms": 0.003051674147299781
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 6.139109,
+              "rms_100ms": 0.012485013957892659
+            },
+            {
+              "voice": "kick",
+              "audience_s": 6.183172,
+              "rms_100ms": 0.17595332124660173
+            },
+            {
+              "voice": "ride",
+              "audience_s": 6.539606,
+              "rms_100ms": 0.00013492970775018587
+            },
+            {
+              "voice": "ride",
+              "audience_s": 6.683773,
+              "rms_100ms": 0.0012350665159395558
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 7.213276,
+              "rms_100ms": 0.013925718894452405
+            },
+            {
+              "voice": "kick",
+              "audience_s": 7.266505,
+              "rms_100ms": 0.2578321657221414
+            },
+            {
+              "voice": "snare",
+              "audience_s": 7.750191,
+              "rms_100ms": 0.0029016725597777525
+            },
+            {
+              "voice": "rack_tom",
+              "audience_s": 8.273591,
+              "rms_100ms": 0.009251048046621607
+            },
+            {
+              "voice": "kick",
+              "audience_s": 8.325672,
+              "rms_100ms": 0.17687649863813829
+            },
+            {
+              "voice": "rack_tom",
+              "audience_s": 8.531924,
+              "rms_100ms": 0.00322973705892881
+            },
+            {
+              "voice": "floor_tom",
+              "audience_s": 8.661228,
+              "rms_100ms": 0.003339531060478596
+            },
+            {
+              "voice": "floor_tom",
+              "audience_s": 8.789562,
+              "rms_100ms": 0.008517807853955933
+            }
+          ]
+        },
+        "viola": {
+          "written": [
+            {
+              "voice": "viola_48",
+              "onset_s": 0.8,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "viola_48",
+              "onset_s": 1.871428,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "viola_55",
+              "onset_s": 2.942856,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "viola_55",
+              "onset_s": 4.014284,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "viola_48",
+              "onset_s": 5.085712,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "viola_48",
+              "onset_s": 6.15714,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "viola_55",
+              "onset_s": 7.228568,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "viola_55",
+              "onset_s": 8.299996,
+              "velocity": 0.5984
+            }
+          ],
+          "heard": [
+            {
+              "voice": "viola_48",
+              "audience_s": 0.812554,
+              "rms_100ms": 0.03234564516246717
+            },
+            {
+              "voice": "viola_48",
+              "audience_s": 1.882554,
+              "rms_100ms": 0.031041767674721023
+            },
+            {
+              "voice": "viola_55",
+              "audience_s": 2.945054,
+              "rms_100ms": 0.011702718638887569
+            },
+            {
+              "voice": "viola_55",
+              "audience_s": 4.015054,
+              "rms_100ms": 0.010943880753866151
+            },
+            {
+              "voice": "viola_48",
+              "audience_s": 5.099219,
+              "rms_100ms": 0.033815023844621026
+            },
+            {
+              "voice": "viola_48",
+              "audience_s": 6.16922,
+              "rms_100ms": 0.03146249622673581
+            },
+            {
+              "voice": "viola_55",
+              "audience_s": 7.230886,
+              "rms_100ms": 0.011795049092694467
+            },
+            {
+              "voice": "viola_55",
+              "audience_s": 8.300887,
+              "rms_100ms": 0.011028537214934771
+            }
+          ]
+        },
+        "cello": {
+          "written": [
+            {
+              "voice": "cello_43",
+              "onset_s": 1.335714,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "cello_43",
+              "onset_s": 2.407142,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 3.47857,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 4.549998,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "cello_43",
+              "onset_s": 5.621426,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "cello_43",
+              "onset_s": 6.692854,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 7.764282,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 8.83571,
+              "velocity": 0.5984
+            }
+          ],
+          "heard": [
+            {
+              "voice": "cello_50",
+              "audience_s": 1.530547,
+              "rms_100ms": 0.08743865381669978
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 1.206382,
+              "rms_100ms": 0.047648649448941816
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 2.324715,
+              "rms_100ms": 0.03594353783704566
+            },
+            {
+              "voice": "cello_50",
+              "audience_s": 2.34388,
+              "rms_100ms": 0.015143492062662557
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 3.454719,
+              "rms_100ms": 0.06106484987865316
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 4.060549,
+              "rms_100ms": 0.024635705978510253
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 4.582222,
+              "rms_100ms": 0.06120515855511675
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 4.603886,
+              "rms_100ms": 0.006462286652954609
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 5.538883,
+              "rms_100ms": 0.037321498562416205
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 6.612216,
+              "rms_100ms": 0.03586111773774832
+            },
+            {
+              "voice": "cello_50",
+              "audience_s": 6.521383,
+              "rms_100ms": 0.0005190242803019797
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 7.748887,
+              "rms_100ms": 0.061331550861558164
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 7.979716,
+              "rms_100ms": 0.02643819676138715
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 8.869721,
+              "rms_100ms": 0.06092290081671154
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 8.890555,
+              "rms_100ms": 0.0049935301703870815
+            }
+          ]
+        },
+        "violin_1": {
+          "notes": [
+            {
+              "start_s": 0.8,
+              "end_s": 1.4160711000000001,
+              "midi": 62,
+              "half_level_error_ms": 362.5,
+              "measured_hz": 293.54851563286337,
+              "pitch_error_cents": -0.7,
+              "frames": 28,
+              "in_tune_frames": 19
+            },
+            {
+              "start_s": 1.871428,
+              "end_s": 2.4874991,
+              "midi": 62,
+              "half_level_error_ms": 71.1,
+              "measured_hz": 293.5659349215683,
+              "pitch_error_cents": -0.6,
+              "frames": 28,
+              "in_tune_frames": 28
+            },
+            {
+              "start_s": 2.942856,
+              "end_s": 3.5589271,
+              "midi": 64,
+              "half_level_error_ms": 144.6,
+              "measured_hz": 332.5462805096246,
+              "pitch_error_cents": 15.3,
+              "frames": 28,
+              "in_tune_frames": 28
+            },
+            {
+              "start_s": 4.014284,
+              "end_s": 4.630355099999999,
+              "midi": 64,
+              "half_level_error_ms": 18.2,
+              "measured_hz": 333.97512859403037,
+              "pitch_error_cents": 22.7,
+              "frames": 28,
+              "in_tune_frames": 28
+            },
+            {
+              "start_s": 5.085711999999998,
+              "end_s": 5.701783099999997,
+              "midi": 65,
+              "half_level_error_ms": 36.8,
+              "measured_hz": 350.9011735159038,
+              "pitch_error_cents": 8.3,
+              "frames": 28,
+              "in_tune_frames": 28
+            },
+            {
+              "start_s": 6.157139999999997,
+              "end_s": 6.773211099999997,
+              "midi": 65,
+              "half_level_error_ms": 50.4,
+              "measured_hz": 348.80745461082086,
+              "pitch_error_cents": -2.1,
+              "frames": 28,
+              "in_tune_frames": 28
+            },
+            {
+              "start_s": 7.228567999999996,
+              "end_s": 7.844639099999995,
+              "midi": 67,
+              "half_level_error_ms": 18.9,
+              "measured_hz": 381.7894573722963,
+              "pitch_error_cents": -45.7,
+              "frames": 28,
+              "in_tune_frames": 28
+            },
+            {
+              "start_s": 8.299995999999997,
+              "end_s": 8.916067099999996,
+              "midi": 67,
+              "half_level_error_ms": 27.5,
+              "measured_hz": 382.82111259775843,
+              "pitch_error_cents": -41.0,
+              "frames": 28,
+              "in_tune_frames": 28
+            }
+          ]
+        },
+        "violin_2": {
+          "notes": [
+            {
+              "start_s": 1.335714,
+              "end_s": 1.9517851000000002,
+              "midi": 62,
+              "half_level_error_ms": 206.8,
+              "measured_hz": 293.53377447480284,
+              "pitch_error_cents": -0.8,
+              "frames": 28,
+              "in_tune_frames": 27
+            },
+            {
+              "start_s": 2.407142,
+              "end_s": 3.0232131,
+              "midi": 62,
+              "half_level_error_ms": 130.4,
+              "measured_hz": 293.56289313692196,
+              "pitch_error_cents": -0.6,
+              "frames": 28,
+              "in_tune_frames": 27
+            },
+            {
+              "start_s": 3.47857,
+              "end_s": 4.0946411,
+              "midi": 64,
+              "half_level_error_ms": 48.9,
+              "measured_hz": 329.32457808471713,
+              "pitch_error_cents": -1.6,
+              "frames": 28,
+              "in_tune_frames": 28
+            },
+            {
+              "start_s": 4.5499979999999995,
+              "end_s": 5.166069099999998,
+              "midi": 64,
+              "half_level_error_ms": 32.5,
+              "measured_hz": 329.1785810477152,
+              "pitch_error_cents": -2.4,
+              "frames": 28,
+              "in_tune_frames": 28
+            },
+            {
+              "start_s": 5.621425999999998,
+              "end_s": 6.237497099999997,
+              "midi": 65,
+              "half_level_error_ms": 41.1,
+              "measured_hz": 348.9307508358878,
+              "pitch_error_cents": -1.5,
+              "frames": 28,
+              "in_tune_frames": 28
+            },
+            {
+              "start_s": 6.692853999999997,
+              "end_s": 7.308925099999995,
+              "midi": 65,
+              "half_level_error_ms": 144.6,
+              "measured_hz": 348.9573963942934,
+              "pitch_error_cents": -1.3,
+              "frames": 28,
+              "in_tune_frames": 28
+            },
+            {
+              "start_s": 7.764281999999995,
+              "end_s": 8.380353099999997,
+              "midi": 67,
+              "half_level_error_ms": -1.8,
+              "measured_hz": 392.00727117617146,
+              "pitch_error_cents": 0.1,
+              "frames": 28,
+              "in_tune_frames": 28
+            },
+            {
+              "start_s": 8.835709999999995,
+              "end_s": 9.451781099999994,
+              "midi": 67,
+              "half_level_error_ms": 26.8,
+              "measured_hz": 392.07448005158267,
+              "pitch_error_cents": 0.3,
+              "frames": 28,
+              "in_tune_frames": 28
+            }
+          ]
+        }
+      },
       "shared_attacks": {
         "detected_groups": 16,
         "median_spread_ms": 70.7,
@@ -451,6 +4448,685 @@
         }
       },
       "strike_dynamics": {},
+      "acoustic_events": {
+        "piano": {
+          "written": [
+            {
+              "voice": "C4",
+              "onset_s": 0.8,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "D4",
+              "onset_s": 1.4,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "E4",
+              "onset_s": 2.0,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "C4",
+              "onset_s": 2.6,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "C4",
+              "onset_s": 3.2,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "D4",
+              "onset_s": 3.8,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "E4",
+              "onset_s": 4.4,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "C4",
+              "onset_s": 5.0,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "E4",
+              "onset_s": 5.6,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "F4",
+              "onset_s": 6.145455,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "G4",
+              "onset_s": 6.69091,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "E4",
+              "onset_s": 7.78182,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "F4",
+              "onset_s": 8.327275,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "G4",
+              "onset_s": 8.87273,
+              "velocity": 0.5984
+            }
+          ],
+          "heard": [
+            {
+              "voice": "C4",
+              "audience_s": 0.583946,
+              "rms_100ms": 0.01999938001284579
+            },
+            {
+              "voice": "D4",
+              "audience_s": 1.405677,
+              "rms_100ms": 0.0533064798417434
+            },
+            {
+              "voice": "E4",
+              "audience_s": 2.008235,
+              "rms_100ms": 0.04465415171582382
+            },
+            {
+              "voice": "C4",
+              "audience_s": 2.608946,
+              "rms_100ms": 0.04977730808265085
+            },
+            {
+              "voice": "C4",
+              "audience_s": 3.213946,
+              "rms_100ms": 0.04665312125994027
+            },
+            {
+              "voice": "D4",
+              "audience_s": 3.806511,
+              "rms_100ms": 0.0480844588039996
+            },
+            {
+              "voice": "E4",
+              "audience_s": 4.409068,
+              "rms_100ms": 0.04526501994906877
+            },
+            {
+              "voice": "C4",
+              "audience_s": 5.010613,
+              "rms_100ms": 0.04715028515454436
+            },
+            {
+              "voice": "E4",
+              "audience_s": 5.609902,
+              "rms_100ms": 0.043240891640317
+            },
+            {
+              "voice": "F4",
+              "audience_s": 6.147414,
+              "rms_100ms": 0.04570884363072304
+            },
+            {
+              "voice": "G4",
+              "audience_s": 6.693296,
+              "rms_100ms": 0.04672860990770032
+            },
+            {
+              "voice": "E4",
+              "audience_s": 7.789068,
+              "rms_100ms": 0.05072470342714202
+            },
+            {
+              "voice": "F4",
+              "audience_s": 8.329081,
+              "rms_100ms": 0.04403559089728458
+            },
+            {
+              "voice": "G4",
+              "audience_s": 8.874963,
+              "rms_100ms": 0.04189667471764328
+            }
+          ]
+        },
+        "drums": {
+          "written": [
+            {
+              "voice": "hi_hat",
+              "onset_s": 0.8,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "kick",
+              "onset_s": 0.8,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "snare",
+              "onset_s": 1.4,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 2.0,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "ride",
+              "onset_s": 2.6,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "kick",
+              "onset_s": 2.6,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 3.2,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "kick",
+              "onset_s": 3.2,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "snare",
+              "onset_s": 3.8,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 4.4,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "floor_tom",
+              "onset_s": 5.0,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 5.6,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "kick",
+              "onset_s": 5.6,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "snare",
+              "onset_s": 6.145455,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 6.69091,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "kick",
+              "onset_s": 6.69091,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "ride",
+              "onset_s": 7.236365,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 7.78182,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "kick",
+              "onset_s": 7.78182,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "snare",
+              "onset_s": 8.327275,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 8.87273,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "floor_tom",
+              "onset_s": 9.418185,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "kick",
+              "onset_s": 9.418185,
+              "velocity": 0.5984
+            }
+          ],
+          "heard": [
+            {
+              "voice": "kick",
+              "audience_s": 0.828172,
+              "rms_100ms": 0.16905679643546706
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 0.833276,
+              "rms_100ms": 0.001304189453524699
+            },
+            {
+              "voice": "snare",
+              "audience_s": 1.372691,
+              "rms_100ms": 0.004013193862362365
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 1.985776,
+              "rms_100ms": 0.014647731857445494
+            },
+            {
+              "voice": "ride",
+              "audience_s": 2.443773,
+              "rms_100ms": 0.00023379163222657574
+            },
+            {
+              "voice": "ride",
+              "audience_s": 2.595439,
+              "rms_100ms": 0.0011325852968156538
+            },
+            {
+              "voice": "kick",
+              "audience_s": 2.624005,
+              "rms_100ms": 0.1582392339797146
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 3.187442,
+              "rms_100ms": 0.016388257414916247
+            },
+            {
+              "voice": "kick",
+              "audience_s": 3.243172,
+              "rms_100ms": 0.3338450924475986
+            },
+            {
+              "voice": "snare",
+              "audience_s": 3.786857,
+              "rms_100ms": 0.002750704766218111
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 4.383276,
+              "rms_100ms": 0.015944003903694805
+            },
+            {
+              "voice": "floor_tom",
+              "audience_s": 4.823728,
+              "rms_100ms": 0.005980269792701006
+            },
+            {
+              "voice": "floor_tom",
+              "audience_s": 4.974562,
+              "rms_100ms": 0.008138390011573442
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 5.585776,
+              "rms_100ms": 0.013458352881092676
+            },
+            {
+              "voice": "kick",
+              "audience_s": 5.637338,
+              "rms_100ms": 0.2399473722842272
+            },
+            {
+              "voice": "snare",
+              "audience_s": 6.132691,
+              "rms_100ms": 0.0027715905693338917
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 6.673276,
+              "rms_100ms": 0.010546620466385789
+            },
+            {
+              "voice": "kick",
+              "audience_s": 6.716505,
+              "rms_100ms": 0.18444552999655806
+            },
+            {
+              "voice": "ride",
+              "audience_s": 7.082939,
+              "rms_100ms": 0.00024203509513385325
+            },
+            {
+              "voice": "ride",
+              "audience_s": 7.227939,
+              "rms_100ms": 0.00126691733584346
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 7.767442,
+              "rms_100ms": 0.007665070907479251
+            },
+            {
+              "voice": "kick",
+              "audience_s": 7.819005,
+              "rms_100ms": 0.2575288507632404
+            },
+            {
+              "voice": "snare",
+              "audience_s": 8.312691,
+              "rms_100ms": 0.0030365295389702777
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 8.853276,
+              "rms_100ms": 0.025574531203318936
+            },
+            {
+              "voice": "floor_tom",
+              "audience_s": 9.253728,
+              "rms_100ms": 0.0033073628213428053
+            },
+            {
+              "voice": "floor_tom",
+              "audience_s": 9.392895,
+              "rms_100ms": 0.004774555050133355
+            },
+            {
+              "voice": "kick",
+              "audience_s": 9.443172,
+              "rms_100ms": 0.18275442771061504
+            }
+          ]
+        },
+        "viola": {
+          "written": [
+            {
+              "voice": "viola_48",
+              "onset_s": 0.8,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "viola_55",
+              "onset_s": 3.2,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "viola_48",
+              "onset_s": 4.4,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "viola_55",
+              "onset_s": 5.6,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "viola_48",
+              "onset_s": 7.78182,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "viola_55",
+              "onset_s": 8.87273,
+              "velocity": 0.5984
+            }
+          ],
+          "heard": [
+            {
+              "voice": "viola_48",
+              "audience_s": 0.812554,
+              "rms_100ms": 0.03239595797778812
+            },
+            {
+              "voice": "viola_55",
+              "audience_s": 3.202554,
+              "rms_100ms": 0.011956410501397119
+            },
+            {
+              "voice": "viola_48",
+              "audience_s": 4.410054,
+              "rms_100ms": 0.02965160442353668
+            },
+            {
+              "voice": "viola_55",
+              "audience_s": 5.600887,
+              "rms_100ms": 0.011435561191528781
+            },
+            {
+              "voice": "viola_48",
+              "audience_s": 7.794219,
+              "rms_100ms": 0.03338779094026829
+            },
+            {
+              "voice": "viola_55",
+              "audience_s": 8.873387,
+              "rms_100ms": 0.011271150253589239
+            }
+          ]
+        },
+        "cello": {
+          "written": [
+            {
+              "voice": "cello_43",
+              "onset_s": 0.8,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 3.2,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "cello_43",
+              "onset_s": 5.6,
+              "velocity": 0.7402
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 6.69091,
+              "velocity": 0.5984
+            },
+            {
+              "voice": "cello_43",
+              "onset_s": 7.78182,
+              "velocity": 0.7402
+            }
+          ],
+          "heard": [
+            {
+              "voice": "cello_43",
+              "audience_s": 0.730549,
+              "rms_100ms": 0.037637291458833995
+            },
+            {
+              "voice": "cello_50",
+              "audience_s": 0.63305,
+              "rms_100ms": 0.006673894404065707
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 3.225555,
+              "rms_100ms": 0.06310948713441943
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 3.231387,
+              "rms_100ms": 0.0027181569567149744
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 5.533883,
+              "rms_100ms": 0.04340699391008262
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 6.69222,
+              "rms_100ms": 0.06110227247271357
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 6.732219,
+              "rms_100ms": 0.018869214244459875
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 7.693885,
+              "rms_100ms": 0.036196250144973484
+            }
+          ]
+        },
+        "violin_1": {
+          "notes": [
+            {
+              "start_s": 0.8,
+              "end_s": 1.31,
+              "midi": 62,
+              "half_level_error_ms": 177.5,
+              "measured_hz": 293.52444254984385,
+              "pitch_error_cents": -0.8,
+              "frames": 23,
+              "in_tune_frames": 23
+            },
+            {
+              "start_s": 2.6,
+              "end_s": 3.11,
+              "midi": 64,
+              "half_level_error_ms": 27.5,
+              "measured_hz": 329.7186674445107,
+              "pitch_error_cents": 0.5,
+              "frames": 23,
+              "in_tune_frames": 23
+            },
+            {
+              "start_s": 3.7999999999999994,
+              "end_s": 4.31,
+              "midi": 65,
+              "half_level_error_ms": 37.5,
+              "measured_hz": 351.30019751856383,
+              "pitch_error_cents": 10.2,
+              "frames": 23,
+              "in_tune_frames": 23
+            },
+            {
+              "start_s": 5.6000000000000005,
+              "end_s": 6.063636750000001,
+              "midi": 67,
+              "half_level_error_ms": 17.5,
+              "measured_hz": 382.71091871185223,
+              "pitch_error_cents": -41.5,
+              "frames": 21,
+              "in_tune_frames": 21
+            },
+            {
+              "start_s": 6.690910000000002,
+              "end_s": 7.154546750000002,
+              "midi": 62,
+              "half_level_error_ms": 41.6,
+              "measured_hz": 293.5444530644171,
+              "pitch_error_cents": -0.7,
+              "frames": 21,
+              "in_tune_frames": 21
+            },
+            {
+              "start_s": 8.327275,
+              "end_s": 8.79091175,
+              "midi": 64,
+              "half_level_error_ms": 50.2,
+              "measured_hz": 331.89591326794664,
+              "pitch_error_cents": 11.9,
+              "frames": 21,
+              "in_tune_frames": 21
+            },
+            {
+              "start_s": 9.418185,
+              "end_s": 9.881821749999999,
+              "midi": 65,
+              "half_level_error_ms": 4.3,
+              "measured_hz": 360.1269515065144,
+              "pitch_error_cents": 53.2,
+              "frames": 21,
+              "in_tune_frames": 2
+            }
+          ]
+        },
+        "violin_2": {
+          "notes": [
+            {
+              "start_s": 2.0,
+              "end_s": 2.5100000000000002,
+              "midi": 62,
+              "half_level_error_ms": 192.5,
+              "measured_hz": 293.5228835915914,
+              "pitch_error_cents": -0.8,
+              "frames": 23,
+              "in_tune_frames": 23
+            },
+            {
+              "start_s": 3.1999999999999997,
+              "end_s": 3.7099999999999995,
+              "midi": 64,
+              "half_level_error_ms": 72.5,
+              "measured_hz": 328.9717722683194,
+              "pitch_error_cents": -3.4,
+              "frames": 23,
+              "in_tune_frames": 23
+            },
+            {
+              "start_s": 5.0,
+              "end_s": 5.510000000000001,
+              "midi": 65,
+              "half_level_error_ms": 17.5,
+              "measured_hz": 348.71940341427927,
+              "pitch_error_cents": -2.5,
+              "frames": 23,
+              "in_tune_frames": 23
+            },
+            {
+              "start_s": 6.145455000000001,
+              "end_s": 6.609091750000002,
+              "midi": 67,
+              "half_level_error_ms": 62.0,
+              "measured_hz": 392.1504142244658,
+              "pitch_error_cents": 0.7,
+              "frames": 21,
+              "in_tune_frames": 20
+            },
+            {
+              "start_s": 7.781820000000002,
+              "end_s": 8.24545675,
+              "midi": 62,
+              "half_level_error_ms": 25.7,
+              "measured_hz": 293.5326171606053,
+              "pitch_error_cents": -0.8,
+              "frames": 21,
+              "in_tune_frames": 21
+            },
+            {
+              "start_s": 8.872729999999999,
+              "end_s": 9.33636675,
+              "midi": 64,
+              "half_level_error_ms": 84.8,
+              "measured_hz": 329.95100969629715,
+              "pitch_error_cents": 1.7,
+              "frames": 21,
+              "in_tune_frames": 21
+            }
+          ]
+        }
+      },
       "shared_attacks": {
         "detected_groups": 15,
         "median_spread_ms": 64.8,

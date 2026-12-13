@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Perform a MIDI score with the six frozen robot policies and grade the recording."""
+"""Perform a MIDI or MusicXML score with the six frozen robot policies and grade the recording."""
 
 import argparse
 import hashlib
@@ -26,7 +26,7 @@ def perform(args):
     args.output.mkdir(exist_ok=True, parents=True)
     take = Path(mkdtemp(prefix=args.score.stem + "-", dir=args.output)).resolve()
     print(f"Recording performance in {take}", flush=True)
-    # Freeze the actual input so an edit to the original MIDI cannot split the ensemble's clock.
+    # Freeze the actual input so an edit to the original file cannot split the ensemble's clock.
     source = take / args.score.name
     source.write_bytes(args.score.read_bytes())
     if source.suffix.lower() in (".musicxml", ".xml", ".mxl"):

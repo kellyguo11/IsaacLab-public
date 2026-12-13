@@ -88,12 +88,23 @@ def review(take, midi, bows=None):
 
     results = {}
     arrivals = {}
+    events = {}
     for desk in ("piano", "drums", *QUARTET):
         if bows and desk in QUARTET[:2]:
             continue
         expected = sum(len(v) for k, v in notation.items() if k.startswith(desk))
         hits = [h for h in r["attacks"] if owner(h["voice"]) == desk]
         strikes = [s for lane, part in zip(LANES, authored, strict=True) if lane.startswith(desk) for s in part]
+        events[desk] = dict(
+            written=[
+                dict(voice=names[n.voice], onset_s=round(n.time, 6), velocity=round(n.accent, 4))
+                for n in sorted(strikes, key=lambda n: n.time)
+            ],
+            heard=[
+                dict(voice=h["voice"], audience_s=round(h["mic_arrival_s"], 6), rms_100ms=h["mic_rms_100ms"])
+                for h in hits
+            ],
+        )
         pairs = match_attacks(strikes, hits, names)
         for start, actual in pairs:
             arrivals.setdefault(round(start, 5), {}).setdefault(desk, []).append(actual)
@@ -115,6 +126,7 @@ def review(take, midi, bows=None):
         instruments=results,
         piano_pedals=pedal_report,
         strike_dynamics=r.get("dynamics", {}),
+        acoustic_events=events,
     )
     if bows:
         for desk in QUARTET[:2]:
@@ -136,6 +148,24 @@ def review(take, midi, bows=None):
                 wavfile.write(wav, rate, mic)
                 audit = measure(bows, desk, wav)
             measured_notes = audit["notes"]
+            events[desk] = dict(
+                notes=[
+                    {
+                        k: n[k]
+                        for k in (
+                            "start_s",
+                            "end_s",
+                            "midi",
+                            "half_level_error_ms",
+                            "measured_hz",
+                            "pitch_error_cents",
+                            "frames",
+                            "in_tune_frames",
+                        )
+                    }
+                    for n in measured_notes
+                ]
+            )
             for note in measured_notes:
                 offset = note["half_level_error_ms"]
                 if offset is not None:

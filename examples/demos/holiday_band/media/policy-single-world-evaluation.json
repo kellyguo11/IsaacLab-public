@@ -59,12 +59,383 @@
         }
       },
       "piano_pedals": {},
+      "strike_dynamics": {},
+      "acoustic_events": {
+        "piano": {
+          "written": [
+            {
+              "voice": "C4",
+              "onset_s": 0.8,
+              "velocity": 0.6378
+            },
+            {
+              "voice": "C4",
+              "onset_s": 1.425,
+              "velocity": 0.6378
+            },
+            {
+              "voice": "C4",
+              "onset_s": 2.05,
+              "velocity": 0.6378
+            },
+            {
+              "voice": "D4",
+              "onset_s": 2.675,
+              "velocity": 0.6378
+            },
+            {
+              "voice": "E4",
+              "onset_s": 3.3,
+              "velocity": 0.9921
+            },
+            {
+              "voice": "D4",
+              "onset_s": 4.411112,
+              "velocity": 0.9921
+            }
+          ],
+          "heard": [
+            {
+              "voice": "C4",
+              "audience_s": 0.564779,
+              "rms_100ms": 0.022888043697230815
+            },
+            {
+              "voice": "C4",
+              "audience_s": 0.877279,
+              "rms_100ms": 0.004404251496086523
+            },
+            {
+              "voice": "C4",
+              "audience_s": 1.437279,
+              "rms_100ms": 0.04399379319390287
+            },
+            {
+              "voice": "C4",
+              "audience_s": 2.061446,
+              "rms_100ms": 0.04407053854199734
+            },
+            {
+              "voice": "D4",
+              "audience_s": 2.682344,
+              "rms_100ms": 0.045308696700208755
+            },
+            {
+              "voice": "E4",
+              "audience_s": 3.308235,
+              "rms_100ms": 0.04096963039669772
+            },
+            {
+              "voice": "D4",
+              "audience_s": 4.444011,
+              "rms_100ms": 0.04133601616941398
+            }
+          ]
+        },
+        "drums": {
+          "written": [
+            {
+              "voice": "kick",
+              "onset_s": 0.8,
+              "velocity": 0.6378
+            },
+            {
+              "voice": "snare",
+              "onset_s": 1.425,
+              "velocity": 0.6378
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 2.05,
+              "velocity": 0.6378
+            },
+            {
+              "voice": "snare",
+              "onset_s": 2.675,
+              "velocity": 0.6378
+            },
+            {
+              "voice": "kick",
+              "onset_s": 3.3,
+              "velocity": 0.9921
+            },
+            {
+              "voice": "snare",
+              "onset_s": 3.855556,
+              "velocity": 0.9921
+            },
+            {
+              "voice": "hi_hat",
+              "onset_s": 4.411112,
+              "velocity": 0.9921
+            },
+            {
+              "voice": "snare",
+              "onset_s": 4.966668,
+              "velocity": 0.9921
+            }
+          ],
+          "heard": [
+            {
+              "voice": "kick",
+              "audience_s": 0.804005,
+              "rms_100ms": 0.15894312291978532
+            },
+            {
+              "voice": "snare",
+              "audience_s": 1.413524,
+              "rms_100ms": 0.00411983769068614
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 2.100776,
+              "rms_100ms": 0.009204385129881401
+            },
+            {
+              "voice": "snare",
+              "audience_s": 2.678524,
+              "rms_100ms": 0.0027260653065899337
+            },
+            {
+              "voice": "kick",
+              "audience_s": 3.333172,
+              "rms_100ms": 0.3744145920797385
+            },
+            {
+              "voice": "snare",
+              "audience_s": 3.862691,
+              "rms_100ms": 0.0027520953523631985
+            },
+            {
+              "voice": "hi_hat",
+              "audience_s": 4.414942,
+              "rms_100ms": 0.020928493699849053
+            },
+            {
+              "voice": "snare",
+              "audience_s": 4.973524,
+              "rms_100ms": 0.0020346076427171567
+            }
+          ]
+        },
+        "violin_1": {
+          "written": [
+            {
+              "voice": "violin_1_62",
+              "onset_s": 0.8,
+              "velocity": 0.6378
+            },
+            {
+              "voice": "violin_1_69",
+              "onset_s": 2.05,
+              "velocity": 0.6378
+            },
+            {
+              "voice": "violin_1_62",
+              "onset_s": 3.3,
+              "velocity": 0.9921
+            },
+            {
+              "voice": "violin_1_69",
+              "onset_s": 4.411112,
+              "velocity": 0.9921
+            }
+          ],
+          "heard": [
+            {
+              "voice": "violin_1_62",
+              "audience_s": 0.800663,
+              "rms_100ms": 0.09461471760346703
+            },
+            {
+              "voice": "violin_1_69",
+              "audience_s": 2.053169,
+              "rms_100ms": 0.11951317233806312
+            },
+            {
+              "voice": "violin_1_62",
+              "audience_s": 2.058169,
+              "rms_100ms": 0.0010751684673496386
+            },
+            {
+              "voice": "violin_1_62",
+              "audience_s": 3.304829,
+              "rms_100ms": 0.0762073210008922
+            },
+            {
+              "voice": "violin_1_55",
+              "audience_s": 3.279836,
+              "rms_100ms": 0.005843344709316708
+            },
+            {
+              "voice": "violin_1_69",
+              "audience_s": 4.416501,
+              "rms_100ms": 0.12484703358556251
+            }
+          ]
+        },
+        "violin_2": {
+          "written": [
+            {
+              "voice": "violin_2_55",
+              "onset_s": 1.425,
+              "velocity": 0.6378
+            },
+            {
+              "voice": "violin_2_69",
+              "onset_s": 2.675,
+              "velocity": 0.6378
+            },
+            {
+              "voice": "violin_2_55",
+              "onset_s": 3.3,
+              "velocity": 0.9921
+            },
+            {
+              "voice": "violin_2_69",
+              "onset_s": 4.411112,
+              "velocity": 0.9921
+            }
+          ],
+          "heard": [
+            {
+              "voice": "violin_2_55",
+              "audience_s": 1.429097,
+              "rms_100ms": 0.00985440773555807
+            },
+            {
+              "voice": "violin_2_69",
+              "audience_s": 2.684097,
+              "rms_100ms": 0.1112181162655505
+            },
+            {
+              "voice": "violin_2_62",
+              "audience_s": 2.689097,
+              "rms_100ms": 0.0017231489309377569
+            },
+            {
+              "voice": "violin_2_55",
+              "audience_s": 3.307431,
+              "rms_100ms": 0.011522104289328695
+            },
+            {
+              "voice": "violin_2_69",
+              "audience_s": 4.423266,
+              "rms_100ms": 0.11343872132352803
+            }
+          ]
+        },
+        "viola": {
+          "written": [
+            {
+              "voice": "viola_48",
+              "onset_s": 0.8,
+              "velocity": 0.6378
+            },
+            {
+              "voice": "viola_55",
+              "onset_s": 2.05,
+              "velocity": 0.6378
+            },
+            {
+              "voice": "viola_48",
+              "onset_s": 3.3,
+              "velocity": 0.9921
+            },
+            {
+              "voice": "viola_55",
+              "onset_s": 4.411112,
+              "velocity": 0.9921
+            }
+          ],
+          "heard": [
+            {
+              "voice": "viola_48",
+              "audience_s": 0.802553,
+              "rms_100ms": 0.029349059542424026
+            },
+            {
+              "voice": "viola_55",
+              "audience_s": 2.050055,
+              "rms_100ms": 0.011153442079734613
+            },
+            {
+              "voice": "viola_48",
+              "audience_s": 3.308387,
+              "rms_100ms": 0.03920244610267287
+            },
+            {
+              "voice": "viola_55",
+              "audience_s": 4.415888,
+              "rms_100ms": 0.014613133416254885
+            }
+          ]
+        },
+        "cello": {
+          "written": [
+            {
+              "voice": "cello_36",
+              "onset_s": 0.8,
+              "velocity": 0.6378
+            },
+            {
+              "voice": "cello_43",
+              "onset_s": 2.05,
+              "velocity": 0.6378
+            },
+            {
+              "voice": "cello_36",
+              "onset_s": 3.3,
+              "velocity": 0.9921
+            },
+            {
+              "voice": "cello_43",
+              "onset_s": 4.411112,
+              "velocity": 0.9921
+            }
+          ],
+          "heard": [
+            {
+              "voice": "cello_36",
+              "audience_s": 0.821387,
+              "rms_100ms": 0.05774623790215625
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 2.018884,
+              "rms_100ms": 0.039008729029381746
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 3.309722,
+              "rms_100ms": 0.06353800410495226
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 3.336386,
+              "rms_100ms": 0.016344916798606068
+            },
+            {
+              "voice": "cello_43",
+              "audience_s": 4.411389,
+              "rms_100ms": 0.04538339938276925
+            },
+            {
+              "voice": "cello_36",
+              "audience_s": 4.326383,
+              "rms_100ms": 0.03547815941232786
+            }
+          ]
+        }
+      },
       "shared_attacks": {
         "detected_groups": 6,
         "median_spread_ms": 30.5,
         "p90_spread_ms": 79.3
       },
-      "source_score_sha256": "cd4bb27928ee6d7a9901378440b0c8c4af0e0700e2609612ca304480f238c1b2",
+      "matched": 30,
+      "written": 30,
+      "measured_extras": 6,
       "actor_sha256": {
         "cello.npz": "3a9ad0a900bfc26c0841fdef412888d1532906f51230e112111b18222ecc531b",
         "drums.npz": "f61e004d80cabeb94e1c1a717dd10bdb41e45ba034ab89ac0a3f636f4c2d74ed",
@@ -73,9 +444,7 @@
         "violin_1.npz": "cd88d7d3c172dc05d38cc8282549045c6da854dfd4633d387bacb7ecf448f2ff",
         "violin_2.npz": "37551fee79901847f406748769248d8d017114de9bfc2d8b999a58e26bdad49b"
       },
-      "matched": 30,
-      "written": 30,
-      "measured_extras": 6
+      "source_score_sha256": "cd4bb27928ee6d7a9901378440b0c8c4af0e0700e2609612ca304480f238c1b2"
     }
   }
 }
