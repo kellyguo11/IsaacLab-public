@@ -114,6 +114,7 @@ def review(take, midi, bows=None):
         stick_max_grip_drift_mm=slips,
         instruments=results,
         piano_pedals=pedal_report,
+        strike_dynamics=r.get("dynamics", {}),
     )
     if bows:
         for desk in QUARTET[:2]:

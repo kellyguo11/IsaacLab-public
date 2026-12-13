@@ -96,6 +96,113 @@
           "pressed_fraction_outside_mark": 0.0
         }
       },
+      "strike_dynamics": {
+        "E4": {
+          "soft_strikes": 12,
+          "strong_strikes": 7,
+          "median_impulse_Ns": [
+            0.005362994223833083,
+            0.008658943970998128
+          ],
+          "median_mic_rms": [
+            0.03118889898006489,
+            0.04670509990283409
+          ],
+          "strong_minus_soft_dB": 3.507285233342006,
+          "comparison_starts_s": [
+            0.0,
+            0.6033333333333334
+          ],
+          "median_peak_touch_N": [
+            4.565588452387601,
+            8.251503020524979
+          ]
+        },
+        "hi_hat": {
+          "soft_strikes": 12,
+          "strong_strikes": 2,
+          "median_impulse_Ns": [
+            0.07434902801799279,
+            0.06588222910417244
+          ],
+          "median_mic_rms": [
+            0.014348935007632662,
+            0.013086615119154455
+          ],
+          "strong_minus_soft_dB": -0.7998467721950264,
+          "comparison_starts_s": [
+            1.2066666666666668,
+            1.81
+          ],
+          "median_peak_touch_N": [
+            4.780026197433472,
+            8.304569721221924
+          ]
+        },
+        "kick": {
+          "soft_strikes": 4,
+          "strong_strikes": 7,
+          "median_impulse_Ns": [
+            3.341885325113932,
+            9.023335978190104
+          ],
+          "median_mic_rms": [
+            0.17164828333413315,
+            0.3511181671718788
+          ],
+          "strong_minus_soft_dB": 6.216276729216899,
+          "comparison_starts_s": [
+            2.4133333333333336,
+            3.0166666666666666
+          ],
+          "median_peak_touch_N": [
+            3.5305875539779663,
+            30.86505889892578
+          ]
+        },
+        "viola_48": {
+          "soft_strikes": 6,
+          "strong_strikes": 1,
+          "median_impulse_Ns": [
+            0.033577772144986806,
+            0.07026450986673147
+          ],
+          "median_mic_rms": [
+            0.021677783497181316,
+            0.03592201178387013
+          ],
+          "strong_minus_soft_dB": 4.386915529145409,
+          "comparison_starts_s": [
+            3.62,
+            4.223333333333334
+          ],
+          "median_peak_touch_N": [
+            1.7551594972610474,
+            1.7763431072235107
+          ]
+        },
+        "cello_36": {
+          "soft_strikes": 5,
+          "strong_strikes": 4,
+          "median_impulse_Ns": [
+            0.8387187589046428,
+            1.0099286489632444
+          ],
+          "median_mic_rms": [
+            0.060191028642296904,
+            0.06282683039419723
+          ],
+          "strong_minus_soft_dB": 0.3722676969286762,
+          "comparison_starts_s": [
+            4.826666666666667,
+            5.43
+          ],
+          "median_peak_touch_N": [
+            2.4980273246765137,
+            2.256249189376831
+          ]
+        }
+      },
       "shared_attacks": {
         "detected_groups": 47,
         "median_spread_ms": 49.8,
@@ -174,6 +281,7 @@
         }
       },
       "piano_pedals": {},
+      "strike_dynamics": {},
       "shared_attacks": {
         "detected_groups": 16,
         "median_spread_ms": 81.5,
@@ -252,6 +360,7 @@
         }
       },
       "piano_pedals": {},
+      "strike_dynamics": {},
       "shared_attacks": {
         "detected_groups": 16,
         "median_spread_ms": 70.7,
@@ -341,6 +450,7 @@
           "pressed_fraction_outside_mark": 0.0
         }
       },
+      "strike_dynamics": {},
       "shared_attacks": {
         "detected_groups": 15,
         "median_spread_ms": 64.8,
