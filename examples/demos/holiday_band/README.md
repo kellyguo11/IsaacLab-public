@@ -61,7 +61,7 @@ These four-bar arrangements were excluded from parameter fitting. *Ode*, *Mary* 
 
 | Arrangement | Notes matched / written | Measured extra attacks | Median spread on shared beats |
 | --- | ---: | ---: | ---: |
-| Ode to Joy, two bowed violins | 66 / 71 | 14 | 100 ms |
+| [Ode to Joy, concert film](media/ode-to-joy-policy.mp4), two bowed violins | 66 / 71 | 14 | 100 ms |
 | [Mary Had a Little Lamb](media/policy-mary-had-a-little-lamb.flac), two bowed violins | 63 / 69 | 13 | 83 ms |
 | [Frère Jacques](media/policy-frere-jacques.flac), two bowed violins and piano pedals | 57 / 61 | 8 | 56 ms |
 | [Hot Cross Buns](media/policy-hot-cross-buns.flac), four plucked strings in one world | 67 / 73 | 21 | 21 ms |
