@@ -15,6 +15,7 @@ from tempfile import mkdtemp
 
 from bowed_film import assemble
 from ensemble_policy import DESKS, Players
+from musicxml_score import import_musicxml
 from performance_score import read_score, strike_parts
 from policy_review import review
 from posture import QUARTET
@@ -26,8 +27,13 @@ def perform(args):
     take = Path(mkdtemp(prefix=args.score.stem + "-", dir=args.output)).resolve()
     print(f"Recording performance in {take}", flush=True)
     # Freeze the actual input so an edit to the original MIDI cannot split the ensemble's clock.
-    score = take / args.score.name
-    score.write_bytes(args.score.read_bytes())
+    source = take / args.score.name
+    source.write_bytes(args.score.read_bytes())
+    if source.suffix.lower() in (".musicxml", ".xml", ".mxl"):
+        score = source.with_suffix(".mid")
+        import_musicxml(source, score)
+    else:
+        score = source
     notation, pedals, duration = read_score(score)
     bowed = args.strings == "bowed" and any(notation[desk] for desk in QUARTET[:2])
     if bowed and any(n.pitch not in (62, 64, 65, 67) for desk in QUARTET[:2] for n in notation[desk]):
@@ -59,6 +65,7 @@ def perform(args):
         recording = take / "audience"
         assemble(accompaniment, section, recording, audio_only=not args.film)
     assessment = review(accompaniment, score, section)
+    assessment["source_score_sha256"] = hashlib.sha256(source.read_bytes()).hexdigest()
     assessment["actor_sha256"] = {
         f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(frozen.glob("*.npz"))
     }

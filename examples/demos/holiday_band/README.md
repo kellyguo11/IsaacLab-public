@@ -29,6 +29,12 @@ done
 "${run[@]}" "$band/photograph.py" logs/policy-stage --fps 24 --width 960 --samples 12
 ```
 
+The same entry point accepts MusicXML and compressed MXL parts named Piano, Violin I, Violin II, Viola, Cello and Drum Kit. The notation reader expands written repeats and ties, applies tempo and dynamics, and keeps each violin on its own staff. Kit noteheads use their MusicXML `midi-unpitched` sound assignments. Pedal parts currently require MIDI CC64/CC66. The take stores the original notation, its normalized MIDI and hashes for both. For a two-bar *Au clair de la lune* arrangement with all six robots, run:
+
+```bash
+uv run --extra video --with 'mido==1.3.3' --with 'music21==9.7.1' python "$band/perform_score.py" "$band/scores/au-clair-de-la-lune.musicxml" --strings pizzicato --policies "$band/policies/acoustic-timing"
+```
+
 For the full sixteen-bar Christmas refrain, set `score="$band/scores/jingle-bells.mid"` in the recording commands. For audio without a stage capture, pass `--audio-only` to `bowed_film.py`.
 
 For six policies playing in a single Newton world, run the all-pizzicato arrangement. The bowed arrangement records the two violinists in their own Newton worlds and places their measured motions and sound on the same stage clock. These players cannot hear each other or recover a shared beat if another player slips. The renderer uses the recorded link poses.
