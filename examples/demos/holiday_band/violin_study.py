@@ -231,6 +231,23 @@ def measure(player):
     return left, left_force, right, force, travel, adjacent_gap, bow_skew
 
 
+def prepare_playback(policy, paths, player, builder, joints, source):
+    """Use either demonstrated joint paths or the frozen actor's registered home pose."""
+    if policy is None:
+        paths = [PchipInterpolator([t for t, q in p], np.stack([q for t, q in p]), axis=0) for p in paths]
+
+    def target(t):
+        return paths[0](t) + paths[1](t) - player.rest
+
+    if policy is None:
+        initial = target(0)
+    else:
+        initial = player.rest.copy()
+        initial[source] = policy.home([builder.joint_label[j] for j in joints])
+        policy.bind(player, source)
+    return initial, target
+
+
 def simulate(sim, xml, player, paths, out, name, device, release_at=None, *, concert=None):
     dt = 1 / HZ
     builder = sim.backend_manager.builder
@@ -239,12 +256,8 @@ def simulate(sim, xml, player, paths, out, name, device, release_at=None, *, con
     addresses = [builder.joint_q_start[j] for j in joints]
     dofs = [builder.joint_qd_start[j] for j in joints]
     source = [player.model.joint(builder.joint_label[j].split("/")[-1]).qposadr[0] for j in joints]
-    paths = [PchipInterpolator([t for t, q in p], np.stack([q for t, q in p]), axis=0) for p in paths]
-
-    def target(t):
-        return paths[0](t) + paths[1](t) - player.rest
-
-    initial = target(0)
+    policy = concert if paths is None else None
+    initial, target = prepare_playback(policy, paths, player, builder, joints, source)
     for j, k in zip(joints, source, strict=True):
         builder.joint_q[builder.joint_q_start[j]] = float(initial[k])
         builder.joint_target_q[builder.joint_qd_start[j]] = float(initial[k])
@@ -257,7 +270,8 @@ def simulate(sim, xml, player, paths, out, name, device, release_at=None, *, con
         player.fk(initial)
         reset_pose = np.r_[player.data.xpos[player.palm], Rotation.from_matrix(player.basis(player.palm)).as_quat()]
         builder.joint_q[bow_start : bow_start + 7] = reset_pose.tolist()
-        close_bias = player.squeeze(initial)
+        if policy is None:
+            close_bias = player.squeeze(initial)
         arm = [player.model.joint(f"right_{axis}_joint") for axis in ARM_JOINTS]
         arm_q = [j.qposadr[0] for j in arm]
         arm_dof = [j.dofadr[0] for j in arm]
@@ -298,12 +312,13 @@ def simulate(sim, xml, player, paths, out, name, device, release_at=None, *, con
     last_height = None
     seated = False
     duration = DURATION if concert is None else concert.duration
+    training_actions, training_sensors = [], []
     for step in range(round(duration * HZ)):
         t = step * dt
         if concert is None:
             stop_load = np.interp(t, [1.02, 1.17, 2.07, 2.22], [0, 1.65, 1.65, 0], left=0, right=0)
             bow_load = 0.22 if 0.34 < t < 2.95 else 0.0
-        else:
+        elif policy is None:
             stop_load, bow_load = concert.loads(t)
         q = initial.copy()
         q[source] = backend.state_0.joint_q.numpy()[addresses]
@@ -350,7 +365,15 @@ def simulate(sim, xml, player, paths, out, name, device, release_at=None, *, con
         # Apply the string reactions to the stopping finger and to the independent bow or plucking finger.
         bias = np.empty(player.model.nv)
         mujoco.mj_rne(player.model, player.data, 0, bias)
-        desired_q = target(t) + close_bias
+        sensors = [lf, rf, travel, speed, grip_load[-1] if grip_load else 0.0]
+        if policy is None:
+            desired_q = target(t) + close_bias
+        else:
+            if step % (HZ // 200) == 0:
+                action = policy.command(step // (HZ // 200), sensors)
+            stop_load, bow_load = action[-2:]
+            desired_q = initial.copy()
+            desired_q[source] = action[:-2]
         for side, p, f in (("left", left, [0, 0, lf]), ("right", right, NORMAL * rf - BOW_AXIS * friction)):
             body = player.palm if player.bowed and side == "right" else player.caps[side][0]
             jac = np.empty((3, player.model.nv))
@@ -381,6 +404,9 @@ def simulate(sim, xml, player, paths, out, name, device, release_at=None, *, con
             desired_q[player.grip_axes] = 0.0
         positions[dofs] = desired_q[source]
         ctrl.joint_target_q.assign(positions)
+        if concert is not None and step % (HZ // 200) == 0:
+            training_actions.append(np.r_[desired_q[source], stop_load])
+            training_sensors.append(sensors)
         if step % (HZ // 30) == 0:
             poses.append(q.copy())
             if player.bowed:
@@ -415,6 +441,15 @@ def simulate(sim, xml, player, paths, out, name, device, release_at=None, *, con
         fingerboard_x_m=touch.lanes[0] - NUT,
         excitation_x_m=touch.lanes[1] - NUT,
     )
+    if concert is not None:
+        np.savez_compressed(
+            out / (name + "-actions.npz"),
+            actions=np.asarray(training_actions, dtype=np.float32),
+            sensors=np.asarray(training_sensors, dtype=np.float32),
+            home=initial[source],
+            joints=[builder.joint_label[j] for j in joints],
+            rate=200,
+        )
     wavfile.write(out / (name + ".wav"), RATE, signal.astype(np.float32))
     return np.array(poses)
 

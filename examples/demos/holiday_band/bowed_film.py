@@ -74,9 +74,12 @@ def measure(take, desk, microphone):
     notes = []
     previous_end = 0.0
     for start, end, midi, _ in score["notes"]:
-        core = obs[(obs[:, 0] >= start + 0.10) & (obs[:, 0] < end - 0.04)]
+        span_s = end - start
+        core = obs[(obs[:, 0] >= start + min(0.10, 0.25 * span_s)) & (obs[:, 0] < end - min(0.04, 0.15 * span_s))]
         stroke = obs[(obs[:, 0] >= start) & (obs[:, 0] < end)]
-        level = np.percentile(rms[(times > start + 0.10) & (times < end - 0.10)], 90)
+        margin = min(0.10, 0.25 * span_s)
+        interior = rms[(times > start + margin) & (times < end - margin)]
+        level = np.percentile(interior, 90) if len(interior) else 0.0
         gate = max(1e-8, 0.15 * level)
         # Search from the intervening rest. A decaying previous note must fall below
         # threshold before its successor can register a fresh attack.
@@ -105,10 +108,10 @@ def measure(take, desk, microphone):
                 frames=len(centers),
                 voiced_frames=len(frequencies),
                 in_tune_frames=int((abs(cents) <= 50).sum()),
-                median_stop_mm=round(1000 * float(np.median(stroke[:, 5])), 2),
-                min_adjacent_clearance_mm=round(1000 * float(np.min(stroke[:, 13])), 3),
-                hair_contact=float(np.mean(core[:, 9] > 0.01)),
-                median_speed_m_s=float(np.median(core[:, 11])),
+                median_stop_mm=round(1000 * float(np.median(stroke[:, 5])), 2) if len(stroke) else None,
+                min_adjacent_clearance_mm=round(1000 * float(np.min(stroke[:, 13])), 3) if len(stroke) else None,
+                hair_contact=float(np.mean(core[:, 9] > 0.01)) if len(core) else None,
+                median_speed_m_s=float(np.median(core[:, 11])) if len(core) else None,
             )
         )
     return dict(
@@ -199,18 +202,16 @@ def mix_ensemble(accompaniment, section, output, report, sources):
     if sr != RATE:
         raise ValueError("The accompaniment and violin clocks differ.")
     stems = sorted((accompaniment / "stems").glob("*.wav"))
-    required = {"grand", "hi_hat", "snare", "kick", "viola", "cello"}
-    if report["drum_part"] == "fills":
-        required.update(("ride", "rack_tom", "floor_tom"))
-    missing = required.difference(stem.stem for stem in stems)
-    if missing:
-        raise ValueError(f"Missing accompaniment stems: {sorted(missing)}")
+    total = np.zeros_like(mix)
     for stem in stems:
+        stem_rate, signal = wavfile.read(stem, mmap=True)
+        if stem_rate != RATE or signal.shape != mix.shape:
+            raise ValueError(f"{stem} has a different clock or channel layout.")
+        total += signal
         if stem.stem not in DESKS:
-            stem_rate, signal = wavfile.read(stem, mmap=True)
-            if stem_rate != RATE or signal.shape != mix.shape:
-                raise ValueError(f"{stem} has a different clock or channel layout.")
             mix += signal
+    if not np.allclose(total, original, rtol=1e-5, atol=3e-7):
+        raise ValueError("Accompaniment stems do not reconstruct the recorded microphone signal.")
     for desk in DESKS:
         score = json.loads((section / f"{desk}-score.json").read_text())
         if score["bpm"] != report["tempo_bpm"]:
@@ -245,10 +246,25 @@ def assemble(accompaniment, section, output):
         shutil.copyfile(accompaniment / name, output / name)
     peak = mix_ensemble(accompaniment, section, output, report, sources)
     reviews = {desk: measure(section, desk, output / f"{desk}-stereo.wav") for desk in DESKS}
+    plan = (
+        json.loads((accompaniment / "controller.json").read_text())
+        if report.get("score_file", "").endswith(".mid")
+        else None
+    )
+    printed_score = (
+        dict(
+            score_file=report["score_file"],
+            tempo_map=report["tempo_map"],
+            piano_notation=plan["hands"]["piano_right"]["strokes"],
+        )
+        if plan
+        else {}
+    )
     percussion = {p: report["score"][p] for p in ("drums_left", "drums_right", "kick")}
     (output / "performance.json").write_text(
         json.dumps(
             dict(
+                **printed_score,
                 audio_peak=peak,
                 duration_s=report["duration_s"],
                 tempo_bpm=report["tempo_bpm"],

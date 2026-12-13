@@ -30,11 +30,11 @@ from isaaclab.sim import SimulationCfg, build_simulation_context
 class BowPart:
     """Two alternating strokes per bow cycle, independently fingered on the D string."""
 
-    def __init__(self, desk, bpm, *, nominal_timing=False):
-        self.notes, self.duration = bowed_notes(desk, bpm)
+    def __init__(self, desk, bpm, *, nominal_timing=False, score=None):
+        self.notes, self.duration = score if score is not None else bowed_notes(desk, bpm)
         self.home_pitch = self.notes[0][2]
         self.motor_notes = self.notes
-        if not nominal_timing:
+        if not nominal_timing and score is None:
             rehearsal = json.loads(Path(__file__).with_name("bow_rehearsal.json").read_text())
             if desk == rehearsal["desk"] and bpm == rehearsal["tempo_bpm"]:
                 self.motor_notes = []
@@ -134,8 +134,51 @@ class BowPart:
         return left, right
 
 
-def record(desk, bpm, destination, device, release_at=None, *, nominal_timing=False):
-    part = BowPart(desk, bpm, nominal_timing=nominal_timing)
+def concert_instrument(work, g1, hand):
+    """Build the concert violin and the collared free bow used by both training and performance."""
+    tree, xml, posture = scene(Path(work), g1, hand, True)
+    player = Player(mujoco.MjModel.from_xml_path(str(xml)), posture, True)
+    add_bow(tree.getroot(), player)
+    # Two light flanges border the leather winding, clear of the five native fingertips
+    # at handover. Their faces resist longitudinal slip as the stroke reverses.
+    bow = tree.getroot().find(".//body[@name='study_bow']")
+    for y in (-0.039571166366480726, 0.06150822497209833):
+        ET.SubElement(
+            bow,
+            "geom",
+            type="cylinder",
+            size=".016 .004",
+            pos=text(player.grip - y * player.slant),
+            zaxis=text(-player.slant),
+            rgba=".21 .17 .12 1",
+            contype="1",
+            conaffinity="5",
+            condim="6",
+            friction="1 .006 .0015",
+            solref=".003 1",
+        )
+    tree.write(xml)
+    player = Player(mujoco.MjModel.from_xml_path(str(xml)), posture, True)
+    return xml, player
+
+
+def record(desk, bpm, destination, device, release_at=None, *, nominal_timing=False, midi=None, policies=None):
+    score = None
+    if midi:
+        from performance_score import read_score, tempo_map
+
+        parts, _, duration = read_score(midi)
+        bpm = tempo_map(midi)[0]["bpm"]
+        notes = [(n.start, n.end, n.pitch, n.velocity) for n in parts[desk]]
+        if not notes or any(n[2] not in (62, 64, 65, 67) for n in notes):
+            raise ValueError("This bowed-string controller supports D4, E4, F4 and G4.")
+        score = notes, duration
+    if policies:
+        from bow_servo import BowServo
+
+        part = BowServo(policies / (desk + "-bow.npz"), score)
+    else:
+        part = BowPart(desk, bpm, nominal_timing=nominal_timing, score=score)
     if release_at is not None and not 0 <= release_at < part.duration:
         raise ValueError("The release must fall inside the performance.")
     destination.mkdir(exist_ok=True, parents=True)
@@ -147,30 +190,8 @@ def record(desk, bpm, destination, device, release_at=None, *, nominal_timing=Fa
     )
     wp.set_device(device)
     with tempfile.TemporaryDirectory() as work:
-        tree, xml, posture = scene(Path(work), g1, hand, True)
-        player = Player(mujoco.MjModel.from_xml_path(str(xml)), posture, True)
-        add_bow(tree.getroot(), player)
-        # Two light flanges border the leather winding, clear of the five native fingertips
-        # at handover. Their faces resist longitudinal slip as the stroke reverses.
-        bow = tree.getroot().find(".//body[@name='study_bow']")
-        for y in (-0.039571166366480726, 0.06150822497209833):
-            ET.SubElement(
-                bow,
-                "geom",
-                type="cylinder",
-                size=".016 .004",
-                pos=text(player.grip - y * player.slant),
-                zaxis=text(-player.slant),
-                rgba=".21 .17 .12 1",
-                contype="1",
-                conaffinity="5",
-                condim="6",
-                friction="1 .006 .0015",
-                solref=".003 1",
-            )
-        tree.write(xml)
-        player = Player(mujoco.MjModel.from_xml_path(str(xml)), posture, True)
-        paths = part.paths(player)
+        xml, player = concert_instrument(Path(work), g1, hand)
+        paths = None if policies else part.paths(player)
         cfg = SimulationCfg(
             device=device,
             dt=1 / HZ,
@@ -211,7 +232,12 @@ def record(desk, bpm, destination, device, release_at=None, *, nominal_timing=Fa
             )
         np.savez_compressed(destination / f"{desk}-poses.npz", names=names, world_xyzw=np.asarray(poses, np.float32))
         (destination / f"{desk}-score.json").write_text(
-            json.dumps(dict(bpm=bpm, notes=part.notes, bow=geometry)) + "\n"
+            json.dumps(
+                dict(
+                    bpm=bpm, notes=part.notes, bow=geometry, control_source="policy" if policies else "score controller"
+                )
+            )
+            + "\n"
         )
 
 
@@ -225,5 +251,18 @@ if __name__ == "__main__":
     parser.add_argument(
         "--nominal-timing", action="store_true", help="Run the bow controller before rehearsal corrections."
     )
+    parser.add_argument("--midi", type=Path)
+    parser.add_argument("--policies", type=Path)
     args = parser.parse_args()
-    record(args.desk, args.bpm, args.output, args.device, args.release_at, nominal_timing=args.nominal_timing)
+    if args.policies and (not args.midi or args.release_at is not None):
+        parser.error("Learned bow control requires --midi and exclusive control of the fingers.")
+    record(
+        args.desk,
+        args.bpm,
+        args.output,
+        args.device,
+        args.release_at,
+        nominal_timing=args.nominal_timing,
+        midi=args.midi,
+        policies=args.policies,
+    )

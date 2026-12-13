@@ -4,6 +4,62 @@ Six fixture-mounted Unitree G1 humanoids fitted with first-generation Wuji hands
 
 [Watch the full 38.5-second performance](media/jingle-bells-ensemble-phrasing.mp4) · [Earlier recital staging](media/jingle-bells-recital.mp4) · [Compare frames from the two films](media/recital-comparison.jpg) · [Original bowed concert](media/jingle-bells-bowed-concert.mp4) · [All-pizzicato arrangement](media/jingle-bells-full-kit.mp4)
 
+## Score-conditioned robot policies
+
+The previous recital is preserved at [checkpoint/holiday-ensemble-phrasing-v1](https://github.com/kellyguo11/IsaacLab-public/tree/checkpoint/holiday-ensemble-phrasing-v1). The learned playback path accepts a multitrack MIDI score. Each of the six players has its own frozen parameters. All players follow one conductor clock. A score can change their actions, but it cannot directly trigger a sound. Audio comes from Newton contact, key and tread travel, string motion, bridge force and the stage microphones.
+
+Run from the repository root in the Newton CUDA environment. The video extra supplies the recording dependencies. Mido decodes Standard MIDI Files. Two bars can have different tempi. Note-offs, velocity, simultaneous parts on separate effectors and the sustain and sostenuto controllers are supported.
+
+```bash
+band=examples/demos/holiday_band
+score="$band/scores/ode.mid"
+run=(uv run --extra video --with 'mido==1.3.3' python)
+"${run[@]}" "$band/play.py" --viz none --midi "$score" --policies "$band/policies" --bowed-desks --capture-stage --output logs/policy-ode
+for desk in violin_1 violin_2; do
+    "${run[@]}" "$band/concert_bows.py" "$desk" --midi "$score" --policies "$band/policies" --output logs/policy-bows
+done
+"${run[@]}" "$band/policy_review.py" logs/policy-ode "$score" --bows logs/policy-bows --output logs/policy-ode-review.json
+"${run[@]}" "$band/bowed_film.py" logs/policy-ode logs/policy-bows logs/policy-stage
+"${run[@]}" "$band/photograph.py" logs/policy-stage --fps 24 --width 960 --samples 12
+```
+
+For six policies playing in a single Newton world, run the all-pizzicato arrangement. The bowed arrangement records the two violinists in their own Newton worlds and places their measured motions and sound on the same stage clock. These players cannot hear each other or recover a shared beat if another player slips. The renderer uses the recorded link poses.
+
+```bash
+"${run[@]}" "$band/play.py" --viz none --midi "$band/scores/hot-cross-buns-pizzicato.mid" --policies "$band/policies" --output logs/policy-pizz
+"${run[@]}" "$band/policy_review.py" logs/policy-pizz "$band/scores/hot-cross-buns-pizzicato.mid" --output logs/policy-pizz-review.json
+```
+
+| Player | Written part and learned action |
+| --- | --- |
+| Piano | Channel 1. The right index reaches C4, D4, E4, F4 and G4. Two fitted ankle controllers accept CC66 and CC64. |
+| Drum kit | Channel 10. The left stick plays hi-hat and rack tom. The right plays snare, floor tom and ride. The foot operates the kick. Each hand has twenty finger joints and an independent free stick. |
+| Violin I and II | Channels 2 and 3. Each has a pizzicato actor and a separate bowed actor for D4, E4, F4 and G4 on the D string. The left fingertip changes the stopped length. The right arm moves a free bow. |
+| Viola and cello | Channels 4 and 5. The right hand plucks the learned open strings, C3/G3 and C2/G2 respectively. |
+
+The MIDI reader and the conductor clock are conventional software. The strike policies learn a mapping from neighboring note identities, velocities, relative times and the preceding tactile load to joint targets at 200 Hz. The bow networks learn finger placement, bow speed and pressure. A calibrated inverse-kinematics map converts those targets to motor commands. A 600 Hz contact servo uses force feedback. The piano, kit and plucks run at 1,200 Hz. The concert score controllers are available to collect demonstrations. Learned playback bypasses their note-specific joint paths, stick aiming and per-piece rehearsal offsets.
+
+The instruments and G1 pelvises start in registered positions. Tools start aligned inside the hands and are free under gravity. A tabletop pickup, unfixtured balance, two-handed piano chords, arbitrary keys, changing strings with a bow, scanned notation and hardware transfer are outstanding capabilities. The strike actors grade attack timing and voice. Piano key release duration and independent dynamics accuracy have no benchmark here.
+
+### Training and evaluation
+
+The strike actors are fitted with offline advantage-weighted regression over recorded Newton actions. A value baseline estimates return from score and tactile features. A correct instrument attack earns more return when it arrives nearer the written onset. Extra attacks and lost drumstick contact reduce return. The compact archive contains the physical training observations, demonstrated actions, previous-policy actions and contact-derived attacks needed to refit the released strike actors.
+
+```bash
+unzip -q "$band/media/policy-training-takes.zip" -d logs/policy-training
+"${run[@]}" "$band/ensemble_policy.py" logs/policy-training/{recital,practice,practice-policy} --grips "$band/policies/grasps" --output logs/trained
+for desk in violin_1 violin_2; do
+    "${run[@]}" "$band/concert_bows.py" "$desk" --output logs/bow-recital
+    "${run[@]}" "$band/concert_bows.py" "$desk" --midi "$band/scores/practice-bowed.mid" --output logs/bow-practice
+done
+"${run[@]}" "$band/bow_servo.py" logs/bow-recital logs/bow-practice --output logs/bow-initial
+"${run[@]}" "$band/train_bow_contact.py" logs/bow-initial "$band/scores/practice-bowed.mid" logs/bow-search logs/trained
+```
+
+Bow training starts with 48 randomized teaching phrases per violinist plus the two physical demonstration scores. It then varies stopping position, depth and bow pressure in Newton and selects actions by measured pitch, attack timing and grasp retention. The grasp bench independently searches the twenty Wuji finger targets under randomized handovers and compares retention with an open-finger control. For example, run `grip_policy.py bow --worlds 16 --generations 15 --opening .35 --output logs/grasps`. The same entry point accepts `stick-left` and `stick-right`. A stationary handover and a moving musical performance are evaluated separately.
+
+The grader matches distinct physical attacks of the requested key, drum or string to notes within 120 ms at the microphone. Bowed notes must also sound within 50 cents of the written pitch. A missing bow attack counts as a miss. Extra bowed notes have no independent detector. Ensemble spread is the difference between the earliest and latest measured entrances on a shared written beat, with one vote per instrument. These tolerances allow audible mistakes.
+
 ## Playing with the ensemble
 
 [Compare the first eight bars with the full band](media/opening-ensemble-comparison.flac) · [Inspect the microphone timing of each entrance](media/ensemble-timing.json)

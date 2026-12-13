@@ -98,6 +98,77 @@ def validate_recording(steps, arrays):
         raise RuntimeError("Non-finite simulated state or sensor output.")
 
 
+def load_performance(args):
+    """Decode the conductor score and choose the playback controller."""
+    phrases = pedal_phrases(args.bpm) if args.pedals == "score" else [[], []]
+    score_tempi = [{"score_s": 0.0, "bpm": args.bpm}]
+    if args.midi:
+        from performance_score import read_score, strike_parts, tempo_map
+
+        notation, score_pedals, duration = read_score(args.midi)
+        parts = strike_parts(notation, bowed=args.bowed_desks)
+        score_tempi = tempo_map(args.midi)
+        args.bpm = score_tempi[0]["bpm"]
+        phrases = score_pedals if args.pedals == "score" else [[], []]
+    else:
+        parts, duration = arrangement(args.bpm, drum_part=args.drum_part)
+    if args.midi and not args.policies and any(not part for part in parts):
+        raise ValueError("The demonstration teacher needs at least one note per playing lane.")
+    actors = None
+    if args.policies:
+        from ensemble_policy import Players
+
+        actors = Players(args.policies, parts, duration, CONTROL_HZ, phrases)
+    return parts, phrases, duration, score_tempi, actors
+
+
+def register_players(builder, hands, parts, phrases, voices, actors):
+    """Place each player and their free tools at the trained handover pose."""
+    from wuji import wuji_axes
+
+    for i, (hand, part) in enumerate(zip(hands, [*parts, *phrases], strict=True)):
+        if actors and i >= len(parts):
+            pedal = i - len(parts)
+            if pedal in actors.ankles:
+                joint = hand.joints[0]
+                builder.joint_q[joint] = builder.joint_target_q[joint] = actors.ankles[pedal][0]
+            continue
+        up = actors.home(i, hand.names)[: len(hand.joints)] if actors else hand.prepare(part, voices)
+        for idx, q in zip(hand.joints, up, strict=True):
+            builder.joint_q[idx] = builder.joint_target_q[idx] = float(q)
+    for hand in hands[1:3]:
+        place_drumstick(builder, hand)
+    if actors and "grasp" in actors.lanes[1]:
+        _, opening = wuji_axes(builder, ["drums"])
+        for j in opening:
+            builder.joint_q[j] *= 1.0 - float(actors.lanes[1]["opening"])
+            builder.joint_target_q[j] = builder.joint_q[j]
+
+
+def describe_players(hands, parts, phrases, actors):
+    roles = ("piano_right", "drums_left", "drums_right", "drums_foot", *QUARTET, "piano_sostenuto", "piano_sustain")
+    if actors is None:
+        return {role: hand.controller.to_dict() for role, hand in zip(roles, hands, strict=True)}
+    records = {}
+    for i, (role, hand) in enumerate(zip(roles, hands, strict=True)):
+        commands = (
+            {"strokes": [vars(s) for s in parts[i]]} if i < len(parts) else {"windows_s": phrases[i - len(parts)]}
+        )
+        records[role] = dict(joints=hand.names, **commands)
+    return records
+
+
+def command_policies(actors, hands, lane_count, tick, last_force, target, drum_axes):
+    """Write learned joint targets and finger commands into the Newton control buffer."""
+    for i, hand in enumerate(hands[:lane_count]):
+        command = actors.command(i, tick, last_force[i])
+        target[hand.joints] = command[: len(hand.joints)]
+        if i in (1, 2):
+            target[drum_axes[(i - 1) * 20 : i * 20]] = command[len(hand.joints) :]
+    for pedal, trajectory in actors.ankles.items():
+        target[hands[lane_count + pedal].joints] = trajectory[tick]
+
+
 def perform(args):
     directory = args.robot_dir or download_external_git_folder(
         "https://github.com/google-deepmind/mujoco_menagerie.git", "unitree_g1", ref=REVISION
@@ -109,7 +180,7 @@ def perform(args):
         "https://github.com/wuji-technology/wuji-description.git", "hand", ref=WUJI_REVISION
     )
     wuji_dir = drum_hand_dir if args.hand == "wuji" else None
-    parts, duration = arrangement(args.bpm, drum_part=args.drum_part)
+    parts, phrases, duration, score_tempi, actors = load_performance(args)
     cfg = SimulationCfg(
         device=args.device,
         dt=1 / HZ,
@@ -167,13 +238,7 @@ def perform(args):
         heel_rail, deck = dress_stage(builder, drum_y)
         casters = grand_case(builder, PIANO_Y)
         filter_sole_contacts(builder, (sostenuto_foot, sustain_foot, hands[3]), (*piano_treads, kick_tread), heel_rail)
-        phrases = pedal_phrases(args.bpm) if args.pedals == "score" else [[], []]
-        for hand, part in zip(hands, [*parts, *phrases], strict=True):
-            up = hand.prepare(part, voices)
-            for idx, q in zip(hand.joints, up, strict=True):
-                builder.joint_q[idx] = builder.joint_target_q[idx] = float(q)
-        for hand in hands[1:3]:
-            place_drumstick(builder, hand)
+        register_players(builder, hands, parts, phrases, voices, actors)
         mgr.request_solver_observables(*SensorContact.solver_observable_kinds, owner=perform)
         sim.set_camera_view(eye=(2.8, -1.7, 1.8), target=(0.10, 0.03, 0.78))
         meshes = prepare_surfaces(builder, voices, args.output if args.capture_stage else None)
@@ -409,10 +474,17 @@ def perform(args):
             if step % (HZ // CONTROL_HZ) == 0:
                 if finger_coords:
                     finger_positions.append(state[finger_coords])
-                stick_arm_trim.append(
-                    command_players(hands, step / HZ, last_force, body_state, target, args.release_sticks_at)
-                )
-                target[drum_axes] = drum_finger_command(step / HZ, args.release_sticks_at, grip_targets, open_targets)
+                if actors:
+                    tick = step // (HZ // CONTROL_HZ)
+                    command_policies(actors, hands, len(parts), tick, last_force, target, drum_axes)
+                    stick_arm_trim.append(np.zeros((2, 7)))
+                else:
+                    stick_arm_trim.append(
+                        command_players(hands, step / HZ, last_force, body_state, target, args.release_sticks_at)
+                    )
+                    target[drum_axes] = drum_finger_command(
+                        step / HZ, args.release_sticks_at, grip_targets, open_targets
+                    )
                 stick_finger_commands.append(target[drum_axes].copy())
                 interval_peak.fill(0)
                 backend.control.joint_target_q.assign(target)
@@ -606,6 +678,7 @@ def perform(args):
             voices=[v.name for v in voices],
         )
         plan = dict(
+            control_source="policy" if actors else "score controller",
             hand_model=args.hand,
             drum_part=args.drum_part,
             drummer_hand_model="wuji",
@@ -629,22 +702,7 @@ def perform(args):
             control_hz=CONTROL_HZ,
             duration_s=duration,
             asset_revision=REVISION,
-            hands={
-                role: hand.controller.to_dict()
-                for role, hand in zip(
-                    (
-                        "piano_right",
-                        "drums_left",
-                        "drums_right",
-                        "drums_foot",
-                        *QUARTET,
-                        "piano_sostenuto",
-                        "piano_sustain",
-                    ),
-                    hands,
-                    strict=True,
-                )
-            },
+            hands=describe_players(hands, parts, phrases, actors),
             setup_rad={
                 builder.joint_label[j]: float(builder.joint_q[builder.joint_q_start[j]])
                 for j, dims in enumerate(builder.joint_dof_dim)
@@ -743,6 +801,9 @@ def perform(args):
             listener_xyz_m=list(args.listener),
             station_spacing_m=args.spacing,
             tempo_bpm=args.bpm,
+            tempo_map=score_tempi,
+            score_file=args.midi.name if args.midi else "Jingle Bells",
+            control_source="policy" if actors else "score controller",
             drum_part=args.drum_part,
             max_taxel_depth_mm=1000 * touch.max(),
             peak_index_vertical_force_N=float(normal_force[:n].max()),
@@ -759,6 +820,13 @@ def perform(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--bowed-desks",
+        action="store_true",
+        help="Leave both violin stations silent for separately recorded bowed parts.",
+    )
+    parser.add_argument("--policies", type=Path, help="Directory of six trained score-conditioned actors.")
+    parser.add_argument("--midi", type=Path, help="Play a multitrack MIDI ensemble score.")
     parser.add_argument("--robot-dir", type=Path, help="Local MuJoCo Menagerie unitree_g1 directory.")
     parser.add_argument("--output", type=Path, default=Path("logs/holiday-band"))
     parser.add_argument(
@@ -791,6 +859,10 @@ if __name__ == "__main__":
     parser.add_argument("--wuji-dir", type=Path, help="First-generation Wuji description's hand directory.")
     add_launcher_args(parser)
     args = parser.parse_args()
+    if args.bowed_desks and not args.policies:
+        parser.error("--bowed-desks requires policy playback")
+    if args.policies and (not args.midi or args.release_sticks_at is not None):
+        parser.error("Policy playback requires --midi and exclusive control of the tool fingers.")
     if not 60 <= args.bpm <= 120 or not 1.5 <= args.spacing <= 3.0:
         parser.error("Use a tempo in [60, 120] BPM and a station spacing in [1.5, 3.0] m.")
     if args.release_sticks_at is not None and (not math.isfinite(args.release_sticks_at) or args.release_sticks_at < 0):

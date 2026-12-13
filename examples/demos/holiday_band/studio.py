@@ -636,8 +636,30 @@ class Stage:
 
         if not any(s["label"] == "music_desk" for s in self.layout["shapes"]):
             return
+        title = "Jingle Bells"
         melody = arrangement(60)[0][0]
         beat0 = melody[0].time
+        report_path = self.args.take / "performance.json"
+        report = json.loads(report_path.read_text()) if report_path.exists() else {}
+        if report.get("score_file", "").endswith(".mid"):
+            from score import Stroke
+
+            name = Path(report["score_file"]).stem
+            title = {"ode": "Ode to Joy", "mary": "Mary Had a Little Lamb"}.get(name, name.replace("-", " ").title())
+            parts = report.get("piano_notation")
+            if parts is None:
+                plan = json.loads((self.args.take / "controller.json").read_text())
+                parts = plan["hands"]["piano_right"]["strokes"]
+            changes = report["tempo_map"]
+            seconds = np.array([c["score_s"] for c in changes])
+            rates = np.array([c["bpm"] / 60 for c in changes])
+            beats = np.r_[0.0, np.cumsum(np.diff(seconds) * rates[:-1])]
+            melody = []
+            for stroke in parts:
+                t = stroke["time"] - 0.8
+                k = max(0, np.searchsorted(seconds, t, side="right") - 1)
+                melody.append(Stroke(beats[k] + (t - seconds[k]) * rates[k], stroke["voice"], stroke["accent"]))
+            beat0 = 0.0
         origin = Vector((0.548, self.middle_e + 0.150, 0.792))
         right = Vector((0, -1, 0))
         up = Vector((0.402, 0, 0.916))
@@ -737,7 +759,7 @@ class Stage:
                     if dy <= -2:
                         line(x - 0.003, sy, x + 0.003, sy, 0.00025)
         surface("Score engraving", vertices, faces, ink)
-        for page, title in enumerate(("Jingle Bells", "Jingle Bells   ·   2")):
+        for page, title in enumerate((title, title + "   ·   2")):
             font = bpy.data.curves.new(title, "FONT")
             font.body = title
             font.align_x = "CENTER"
