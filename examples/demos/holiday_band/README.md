@@ -6,6 +6,8 @@ Six fixture-mounted Unitree G1 humanoids fitted with first-generation Wuji hands
 
 ## Score-conditioned robot policies
 
+[Watch the full policy-driven Jingle Bells film](media/jingle-bells-policy.mp4) · [Hear the lossless recording](media/policy-jingle-bells.flac) · [Inspect the note-by-note criteria and instrument results](media/policy-concert-evaluation.json)
+
 The previous recital is preserved at [checkpoint/holiday-ensemble-phrasing-v1](https://github.com/kellyguo11/IsaacLab-public/tree/checkpoint/holiday-ensemble-phrasing-v1). The learned playback path accepts a multitrack MIDI score. Each of the six players has its own frozen parameters. All players follow one conductor clock. A score can change their actions, but it cannot directly trigger a sound. Audio comes from Newton contact, key and tread travel, string motion, bridge force and the stage microphones.
 
 Play a new score with one command below. Each run creates its own take directory with the input score, physics recordings, stereo WAV and an independent assessment. Add `--film` to render the actual robot performance with Blender 4.5 LTS. For a six-player all-pizzicato score add `--strings pizzicato`.
