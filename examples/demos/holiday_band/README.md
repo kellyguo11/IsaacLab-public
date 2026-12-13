@@ -39,6 +39,8 @@ uv run --extra video --with 'mido==1.3.3' --with 'music21==9.7.1' python "$band/
 
 For the full sixteen-bar Christmas refrain, set `score="$band/scores/jingle-bells.mid"` in the recording commands. For audio without a stage capture, pass `--audio-only` to `bowed_film.py`.
 
+The full [single-world Jingle Bells recording](media/policy-jingle-bells-pizzicato.flac) uses `scores/jingle-bells-pizzicato.mid`, `--strings pizzicato` and `--policies "$band/policies/acoustic-timing"`. The same Newton solve advances all six robots and all four plucked instruments, the kit and the piano. It matched all 197 written notes and recorded 25 extra attacks (12 from Violin I, 2 from Violin II and 11 from the cello). The median spread on shared beats was 13.3 ms. The 90th percentile was 33.0 ms. Both stick hands maintained contact. [Per-note single-world measurements](media/policy-single-world-evaluation.json).
+
 For six policies playing in a single Newton world, run the all-pizzicato arrangement. The bowed arrangement records the two violinists in their own Newton worlds and places their measured motions and sound on the same stage clock. These players cannot hear each other or recover a shared beat if another player slips. The renderer uses the recorded link poses.
 
 ```bash
