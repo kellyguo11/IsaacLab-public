@@ -46,8 +46,11 @@ def perform(args):
     if bowed:
         filenames.extend(desk + "-bow.npz" for desk in QUARTET[:2])
     families = set()
+    fingerprints = {}
     for filename in filenames:
-        (frozen / filename).write_bytes((policy_dir / filename).read_bytes())
+        payload = (policy_dir / filename).read_bytes()
+        (frozen / filename).write_bytes(payload)
+        fingerprints[filename] = hashlib.sha256(payload).hexdigest()
         with np.load(frozen / filename, allow_pickle=False) as actor:
             families.add(str(actor.get("family", "legacy")))
             if any(k.startswith("explore") for k in actor):
@@ -64,7 +67,23 @@ def perform(args):
         play.append("--capture-stage")
     if bowed:
         play.append("--bowed-desks")
-    subprocess.run(play, check=True)
+    process = subprocess.run(play)
+    physical_report = accompaniment / "performance.json"
+    if physical_report.is_file():
+        report = json.loads(physical_report.read_text())
+        if not report["completed_score"] or report.get("solver_failure"):
+            failure = dict(
+                score_sha256=hashlib.sha256(score.read_bytes()).hexdigest(),
+                source_score_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+                actor_sha256=fingerprints,
+                written=sum(map(len, notation.values())),
+                expected_duration_s=duration,
+                duration_s=report["duration_s"],
+                failure=report.get("solver_failure") or "The accompaniment ended before the last bar.",
+            )
+            (take / "failure.json").write_text(json.dumps(failure, indent=2) + "\n")
+            raise RuntimeError(f"{failure['failure']} Partial performance saved in {take}.")
+    process.check_returncode()
     section = None
     recording = accompaniment
     if bowed:
@@ -86,9 +105,7 @@ def perform(args):
     )
     assessment["policy_family"] = next(iter(families))
     assessment["source_score_sha256"] = hashlib.sha256(source.read_bytes()).hexdigest()
-    assessment["actor_sha256"] = {
-        f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(frozen.glob("*.npz"))
-    }
+    assessment["actor_sha256"] = fingerprints
     (take / "assessment.json").write_text(json.dumps(assessment, indent=2) + "\n")
     if args.film:
         subprocess.run([sys.executable, str(demo / "photograph.py"), str(recording)], check=True)

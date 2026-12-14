@@ -1,0 +1,291 @@
+{
+  "demonstrations": 0,
+  "parent": "demonstration-free-qualified",
+  "score_file": "../demonstration-free-qualified/exercises/six-player-audition.mid",
+  "score_sha256": "9d7c202477c0c9a0e0c5e99800565c42b2b888536af1666d92f51e9a6e7eeec9",
+  "settings": {
+    "violin_1": {
+      "wrist_roll": 0.4
+    },
+    "violin_2": {
+      "wrist_roll": 0.74,
+      "release_impulse_Ns": 0.009,
+      "lateral_shift_m": 0.0045,
+      "depth_relief_m": 0.0015,
+      "sweep_ratio": 0.6,
+      "audition_actor_sha256": "b0a142c0bb68bb25c5d0e4c724426534a1533647e43ed6a4254852028c87f60e"
+    },
+    "viola": {
+      "wrist_roll": 0.74,
+      "release_impulse_Ns": 0.009,
+      "lateral_shift_m": 0.0045,
+      "depth_relief_m": 0.0015,
+      "sweep_ratio": 0.6,
+      "audition_actor_sha256": "dbd3347e01eec4c6be9f1e6be7ac0457dab911affec3abe283aefc4f5774188d"
+    }
+  },
+  "parent_sha256": {
+    "violin_2.npz": "b786b8a07f429adfabb0a13cb489f0a533b4d9bb951793b0869f24dbdc4a58d1",
+    "drums.npz": "3394e5fc0f7d9a19e2c318cab307b9246f79421e7d47b2d76655a287c90778e7",
+    "piano.npz": "91f9309922a4a61b90fa654c64dae5824b2b5e34f9127cedc36ceb6d820a5a5c",
+    "violin_1-bow.npz": "1dc3b374ec1da074e3d0c0c0345744e77bc6c629e256e65f180f93aa7b64cfbb",
+    "cello.npz": "b2a4389fcf736fd84490f4b1ce1419b5423ef9c863f90ed86844cf4c240d3c74",
+    "viola.npz": "d958f183f2d9cc681166e84f9670e90cffa0a6d9d0a219df59af298df8638577",
+    "violin_2-bow.npz": "7f02fb7f317206874574566791d23af0d462322c3f214c79c208e35542afdf90",
+    "violin_1.npz": "752743b8b6b0c4252e1f65154e41f136e4471701eea2f89187293ba550645253"
+  },
+  "actor_sha256": {
+    "violin_1.npz": "6d1401e25dd1ff3a8cb935c17af76077c4ad61185fb6745e4d891c3209373cf8",
+    "violin_2-bow.npz": "7f02fb7f317206874574566791d23af0d462322c3f214c79c208e35542afdf90",
+    "viola.npz": "23fd2e8c962588fbf4c842ede3d66f67b31ee6b0e472d6d4ef7ad48c2aceac69",
+    "cello.npz": "b2a4389fcf736fd84490f4b1ce1419b5423ef9c863f90ed86844cf4c240d3c74",
+    "violin_1-bow.npz": "1dc3b374ec1da074e3d0c0c0345744e77bc6c629e256e65f180f93aa7b64cfbb",
+    "piano.npz": "91f9309922a4a61b90fa654c64dae5824b2b5e34f9127cedc36ceb6d820a5a5c",
+    "drums.npz": "3394e5fc0f7d9a19e2c318cab307b9246f79421e7d47b2d76655a287c90778e7",
+    "violin_2.npz": "c44af1376ab59cffa16283dc33ad5a429be677443f952f42e77094e59bdef247"
+  },
+  "wrist_roll_auditions": [
+    {
+      "roll": null,
+      "instruments": {
+        "piano": {
+          "expected": 6,
+          "matched": 6,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 5.3
+        },
+        "drums": {
+          "expected": 18,
+          "matched": 10,
+          "missed": 8,
+          "extra": 0,
+          "median_abs_onset_ms": 21.4
+        },
+        "violin_1": {
+          "expected": 6,
+          "matched": 6,
+          "missed": 0,
+          "extra": 9,
+          "median_abs_onset_ms": 14.8
+        },
+        "violin_2": {
+          "expected": 6,
+          "matched": 6,
+          "missed": 0,
+          "extra": 6,
+          "median_abs_onset_ms": 8.8
+        },
+        "viola": {
+          "expected": 6,
+          "matched": 6,
+          "missed": 0,
+          "extra": 3,
+          "median_abs_onset_ms": 17.6
+        },
+        "cello": {
+          "expected": 6,
+          "matched": 6,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 21.3
+        }
+      }
+    },
+    {
+      "roll": -0.38,
+      "instruments": {
+        "piano": {
+          "expected": 6,
+          "matched": 5,
+          "missed": 1,
+          "extra": 1,
+          "median_abs_onset_ms": 4.2
+        },
+        "drums": {
+          "expected": 18,
+          "matched": 10,
+          "missed": 8,
+          "extra": 0,
+          "median_abs_onset_ms": 22.3
+        },
+        "violin_1": {
+          "expected": 6,
+          "matched": 4,
+          "missed": 2,
+          "extra": 9,
+          "median_abs_onset_ms": 37.1
+        },
+        "violin_2": {
+          "expected": 6,
+          "matched": 6,
+          "missed": 0,
+          "extra": 7,
+          "median_abs_onset_ms": 22.7
+        },
+        "viola": {
+          "expected": 6,
+          "matched": 6,
+          "missed": 0,
+          "extra": 3,
+          "median_abs_onset_ms": 20.6
+        },
+        "cello": {
+          "expected": 6,
+          "matched": 6,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 20.0
+        }
+      }
+    },
+    {
+      "roll": 0.4,
+      "instruments": {
+        "piano": {
+          "expected": 6,
+          "matched": 5,
+          "missed": 1,
+          "extra": 1,
+          "median_abs_onset_ms": 4.2
+        },
+        "drums": {
+          "expected": 18,
+          "matched": 10,
+          "missed": 8,
+          "extra": 0,
+          "median_abs_onset_ms": 21.8
+        },
+        "violin_1": {
+          "expected": 6,
+          "matched": 6,
+          "missed": 0,
+          "extra": 6,
+          "median_abs_onset_ms": 9.6
+        },
+        "violin_2": {
+          "expected": 6,
+          "matched": 6,
+          "missed": 0,
+          "extra": 6,
+          "median_abs_onset_ms": 16.8
+        },
+        "viola": {
+          "expected": 6,
+          "matched": 6,
+          "missed": 0,
+          "extra": 3,
+          "median_abs_onset_ms": 9.0
+        },
+        "cello": {
+          "expected": 6,
+          "matched": 6,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 18.9
+        }
+      }
+    }
+  ],
+  "release_auditions": [
+    {
+      "lateral_shift_m": 0.0025,
+      "roll_rad": 0.4,
+      "release_impulse_Ns": 0.018,
+      "results": {
+        "piano": {
+          "expected": 6,
+          "matched": 5,
+          "missed": 1,
+          "extra": 3,
+          "median_abs_onset_ms": 2.5
+        },
+        "drums": {
+          "expected": 18,
+          "matched": 18,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 5.8
+        },
+        "violin_1": {
+          "expected": 6,
+          "matched": 4,
+          "missed": 2,
+          "extra": 4,
+          "median_abs_onset_ms": 44.3
+        },
+        "violin_2": {
+          "expected": 6,
+          "matched": 6,
+          "missed": 0,
+          "extra": 2,
+          "median_abs_onset_ms": 13.4
+        },
+        "viola": {
+          "expected": 6,
+          "matched": 6,
+          "missed": 0,
+          "extra": 2,
+          "median_abs_onset_ms": 25.2
+        },
+        "cello": {
+          "expected": 6,
+          "matched": 6,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 9.2
+        }
+      }
+    },
+    {
+      "lateral_shift_m": 0.0045,
+      "roll_rad": 0.74,
+      "release_impulse_Ns": 0.009,
+      "results": {
+        "piano": {
+          "expected": 6,
+          "matched": 5,
+          "missed": 1,
+          "extra": 2,
+          "median_abs_onset_ms": 2.5
+        },
+        "drums": {
+          "expected": 18,
+          "matched": 18,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 5.8
+        },
+        "violin_1": {
+          "expected": 6,
+          "matched": 4,
+          "missed": 2,
+          "extra": 4,
+          "median_abs_onset_ms": 43.9
+        },
+        "violin_2": {
+          "expected": 6,
+          "matched": 6,
+          "missed": 0,
+          "extra": 1,
+          "median_abs_onset_ms": 13.6
+        },
+        "viola": {
+          "expected": 6,
+          "matched": 6,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 21.0
+        },
+        "cello": {
+          "expected": 6,
+          "matched": 6,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 9.2
+        }
+      }
+    }
+  ],
+  "selection": "Retain every qualified target on the six-note synthetic string audition, then minimize extra attacks. Violin I retained the wrist-only action after both tactile variants missed two targets."
+}

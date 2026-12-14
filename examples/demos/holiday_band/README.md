@@ -46,6 +46,8 @@ done
 
 The later search fits velocity-conditioned actions from the players’ own episodes with `refine_free_players.py`. The shared audition and both second-violin qualification phrases are included under `policies/demonstration-free-qualified/exercises`. `qualify_free_players.py` checks the score and actor fingerprints in the recorded auditions before selecting the six desks. The bow qualifier can try multiple stopping-force gains on both MIDI exercises in one run using `--fractions .96 --stop-gains 1 --normal-gains 0 6 14 --scores bow-phrases.mid bow-long-shifts.mid`.
 
+A further pizzicato search used the actual neighboring string struck during each exercise to adjust lateral aim, finger depth and sweep. The release threshold is a learned contact impulse. The controller integrates the force on the intended string and retracts the fingertip when it reaches that threshold. Violin I retained a wrist-angle adjustment because adding an impulse threshold missed two audition notes. Violin II and viola selected force-triggered release. The selected settings, candidates and validation counts are saved in [the release training record](policies/demonstration-free-release/training.json). `fit_free_plucks.py` reproduces the eight frozen files from the preceding ensemble and the two fingerprinted Newton auditions.
+
 ## Earlier demonstration-trained policies
 
 [Watch the full policy-driven Jingle Bells film](media/jingle-bells-policy.mp4) · [Hear the lossless recording](media/policy-jingle-bells.flac) · [Inspect the note-by-note criteria and instrument results](media/policy-concert-evaluation.json)

@@ -304,6 +304,127 @@
     },
     {
       "checkpoint": "qualified",
+      "mode": "three Newton worlds, common clock",
+      "score": "frere-jacques-pedals",
+      "source_score_sha256": "40f98344dcbcdc57907a60d1f2003ac67b238bb5d80351b9db193296a1694505",
+      "normalized_midi_sha256": "40f98344dcbcdc57907a60d1f2003ac67b238bb5d80351b9db193296a1694505",
+      "actor_sha256": {
+        "violin_2-bow.npz": "7f02fb7f317206874574566791d23af0d462322c3f214c79c208e35542afdf90",
+        "violin_1-bow.npz": "1dc3b374ec1da074e3d0c0c0345744e77bc6c629e256e65f180f93aa7b64cfbb",
+        "cello.npz": "b2a4389fcf736fd84490f4b1ce1419b5423ef9c863f90ed86844cf4c240d3c74",
+        "viola.npz": "d958f183f2d9cc681166e84f9670e90cffa0a6d9d0a219df59af298df8638577",
+        "violin_2.npz": "b786b8a07f429adfabb0a13cb489f0a533b4d9bb951793b0869f24dbdc4a58d1",
+        "violin_1.npz": "752743b8b6b0c4252e1f65154e41f136e4471701eea2f89187293ba550645253",
+        "drums.npz": "3394e5fc0f7d9a19e2c318cab307b9246f79421e7d47b2d76655a287c90778e7",
+        "piano.npz": "91f9309922a4a61b90fa654c64dae5824b2b5e34f9127cedc36ceb6d820a5a5c"
+      },
+      "duration_s": 10.4825,
+      "expected": 61,
+      "matched": 59,
+      "measured_extras": 3,
+      "ungraded_extras": [
+        "violin_1",
+        "violin_2"
+      ],
+      "stick_contact_fraction": [
+        1.0,
+        1.0
+      ],
+      "stick_max_grip_drift_mm": [
+        10.85,
+        26.23
+      ],
+      "instruments": {
+        "piano": {
+          "expected": 14,
+          "matched": 14,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 2.3
+        },
+        "drums": {
+          "expected": 23,
+          "matched": 23,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 3.7
+        },
+        "viola": {
+          "expected": 6,
+          "matched": 6,
+          "missed": 0,
+          "extra": 3,
+          "median_abs_onset_ms": 4.2
+        },
+        "cello": {
+          "expected": 5,
+          "matched": 5,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 3.1
+        },
+        "violin_1": {
+          "expected": 7,
+          "matched": 6,
+          "missed": 1,
+          "extra": null,
+          "voiced_majority": 7,
+          "in_tune_majority": 6,
+          "half_level_detected": 7,
+          "correct_pitch": 6,
+          "hand_contact_fraction": 1.0,
+          "max_frog_slip_mm": 12.042910401811788,
+          "median_abs_onset_ms": 18.4
+        },
+        "violin_2": {
+          "expected": 6,
+          "matched": 5,
+          "missed": 1,
+          "extra": null,
+          "voiced_majority": 6,
+          "in_tune_majority": 6,
+          "half_level_detected": 6,
+          "correct_pitch": 6,
+          "hand_contact_fraction": 1.0,
+          "max_frog_slip_mm": 8.860252680715668,
+          "median_abs_onset_ms": 22.5
+        }
+      },
+      "shared_attacks": {
+        "written_groups": 15,
+        "complete_correct_groups": 13,
+        "complete_within_50ms": 12,
+        "complete_p90_all_arrivals_ms": 47.9,
+        "complete_median_spread_ms": 30.9,
+        "complete_p90_spread_ms": 47.9,
+        "detected_groups": 15,
+        "median_spread_ms": 33.2,
+        "p90_spread_ms": 74.7
+      },
+      "piano_pedals": {
+        "sostenuto": {
+          "windows": 1,
+          "pressed_fraction_during_mark": 0.953125,
+          "pressed_fraction_outside_mark": 0.010121654501216545
+        },
+        "sustain": {
+          "windows": 2,
+          "pressed_fraction_during_mark": 0.996882145084182,
+          "pressed_fraction_outside_mark": 0.0
+        }
+      },
+      "audio": {
+        "filename": "qualified-frere-jacques-pedals.flac",
+        "sha256": "711b55a1c9717a0affa4ab3c36481022cda48a85ee83f2d6f9f31fd4d38f5323",
+        "rate_hz": 48000,
+        "channels": 2,
+        "frames": 599160,
+        "linear_gain": 1.0,
+        "verified_max_sample_error": 1.1896736396010965e-07
+      }
+    },
+    {
+      "checkpoint": "qualified",
       "mode": "one Newton world",
       "score": "lightly-row-backbeat",
       "source_score_sha256": "96b4f06b9a16d0554f45a585b7cd36759c3fba385192003fb5e03837001b4258",
@@ -486,6 +607,203 @@
         "frames": 561240,
         "linear_gain": 1.0,
         "verified_max_sample_error": 1.1897327567567118e-07
+      }
+    },
+    {
+      "checkpoint": "qualified",
+      "mode": "one Newton world",
+      "score": "jingle-bells-backbeat-pizzicato",
+      "source_score_sha256": "8e59f3db4e00958aa298592cfc8f9bfc2a5663fa4233d2f27484f820f9d1fa2d",
+      "normalized_midi_sha256": "8e59f3db4e00958aa298592cfc8f9bfc2a5663fa4233d2f27484f820f9d1fa2d",
+      "actor_sha256": {
+        "cello.npz": "b2a4389fcf736fd84490f4b1ce1419b5423ef9c863f90ed86844cf4c240d3c74",
+        "drums.npz": "3394e5fc0f7d9a19e2c318cab307b9246f79421e7d47b2d76655a287c90778e7",
+        "piano.npz": "91f9309922a4a61b90fa654c64dae5824b2b5e34f9127cedc36ceb6d820a5a5c",
+        "viola.npz": "d958f183f2d9cc681166e84f9670e90cffa0a6d9d0a219df59af298df8638577",
+        "violin_1.npz": "752743b8b6b0c4252e1f65154e41f136e4471701eea2f89187293ba550645253",
+        "violin_2.npz": "b786b8a07f429adfabb0a13cb489f0a533b4d9bb951793b0869f24dbdc4a58d1"
+      },
+      "duration_s": 36.486666666666665,
+      "expected": 197,
+      "matched": 179,
+      "measured_extras": 24,
+      "ungraded_extras": [],
+      "stick_contact_fraction": [
+        1.0,
+        1.0
+      ],
+      "stick_max_grip_drift_mm": [
+        10.79,
+        15.13
+      ],
+      "instruments": {
+        "piano": {
+          "expected": 51,
+          "matched": 51,
+          "missed": 0,
+          "extra": 5,
+          "median_abs_onset_ms": 4.4
+        },
+        "drums": {
+          "expected": 79,
+          "matched": 65,
+          "missed": 14,
+          "extra": 0,
+          "median_abs_onset_ms": 6.0
+        },
+        "violin_1": {
+          "expected": 16,
+          "matched": 12,
+          "missed": 4,
+          "extra": 14,
+          "median_abs_onset_ms": 9.7
+        },
+        "violin_2": {
+          "expected": 16,
+          "matched": 16,
+          "missed": 0,
+          "extra": 2,
+          "median_abs_onset_ms": 7.4
+        },
+        "viola": {
+          "expected": 16,
+          "matched": 16,
+          "missed": 0,
+          "extra": 3,
+          "median_abs_onset_ms": 3.9
+        },
+        "cello": {
+          "expected": 19,
+          "matched": 19,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 9.1
+        }
+      },
+      "shared_attacks": {
+        "written_groups": 47,
+        "complete_correct_groups": 35,
+        "complete_within_50ms": 34,
+        "complete_p90_all_arrivals_ms": 32.9,
+        "complete_median_spread_ms": 17.0,
+        "complete_p90_spread_ms": 32.6,
+        "detected_groups": 47,
+        "median_spread_ms": 18.2,
+        "p90_spread_ms": 34.7
+      },
+      "piano_pedals": {
+        "sostenuto": {
+          "windows": 2,
+          "pressed_fraction_during_mark": 0.9556748161399324,
+          "pressed_fraction_outside_mark": 0.005341521946687998
+        },
+        "sustain": {
+          "windows": 6,
+          "pressed_fraction_during_mark": 0.9979412572055998,
+          "pressed_fraction_outside_mark": 0.002362042996029029
+        }
+      },
+      "audio": {
+        "filename": "qualified-jingle-bells-backbeat-pizzicato.flac",
+        "sha256": "80edcdd127c392ea020edd0f770e3ce1c2daa966b0ad6756298272dca2b2640a",
+        "rate_hz": 48000,
+        "channels": 2,
+        "frames": 1847360,
+        "linear_gain": 0.8292321793708542,
+        "verified_max_sample_error": 1.1897509466507472e-07
+      }
+    },
+    {
+      "checkpoint": "release",
+      "mode": "one Newton world",
+      "score": "saints-backbeat",
+      "source_score_sha256": "b1aa9af053c9f889eceebe36f250d08a561974022bfafd7cae43420e89657a8c",
+      "normalized_midi_sha256": "b1aa9af053c9f889eceebe36f250d08a561974022bfafd7cae43420e89657a8c",
+      "actor_sha256": {
+        "cello.npz": "b2a4389fcf736fd84490f4b1ce1419b5423ef9c863f90ed86844cf4c240d3c74",
+        "drums.npz": "3394e5fc0f7d9a19e2c318cab307b9246f79421e7d47b2d76655a287c90778e7",
+        "piano.npz": "91f9309922a4a61b90fa654c64dae5824b2b5e34f9127cedc36ceb6d820a5a5c",
+        "viola.npz": "23fd2e8c962588fbf4c842ede3d66f67b31ee6b0e472d6d4ef7ad48c2aceac69",
+        "violin_1.npz": "6d1401e25dd1ff3a8cb935c17af76077c4ad61185fb6745e4d891c3209373cf8",
+        "violin_2.npz": "c44af1376ab59cffa16283dc33ad5a429be677443f952f42e77094e59bdef247"
+      },
+      "duration_s": 9.6925,
+      "expected": 56,
+      "matched": 56,
+      "measured_extras": 9,
+      "ungraded_extras": [],
+      "stick_contact_fraction": [
+        1.0,
+        1.0
+      ],
+      "stick_max_grip_drift_mm": [
+        10.74,
+        13.57
+      ],
+      "instruments": {
+        "piano": {
+          "expected": 8,
+          "matched": 8,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 2.2
+        },
+        "drums": {
+          "expected": 16,
+          "matched": 16,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 7.8
+        },
+        "violin_1": {
+          "expected": 8,
+          "matched": 8,
+          "missed": 0,
+          "extra": 9,
+          "median_abs_onset_ms": 11.0
+        },
+        "violin_2": {
+          "expected": 8,
+          "matched": 8,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 10.5
+        },
+        "viola": {
+          "expected": 8,
+          "matched": 8,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 13.4
+        },
+        "cello": {
+          "expected": 8,
+          "matched": 8,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 5.9
+        }
+      },
+      "shared_attacks": {
+        "written_groups": 20,
+        "complete_correct_groups": 20,
+        "complete_within_50ms": 20,
+        "complete_p90_all_arrivals_ms": 22.3,
+        "complete_median_spread_ms": 14.7,
+        "complete_p90_spread_ms": 22.3,
+        "detected_groups": 20,
+        "median_spread_ms": 14.7,
+        "p90_spread_ms": 22.3
+      },
+      "piano_pedals": {},
+      "audio": {
+        "filename": "release-saints-backbeat.flac",
+        "sha256": "04c982ef792f1f1d9c9faa00c9644db12ef17a43cbf97b44385b5be29dc9d772",
+        "rate_hz": 48000,
+        "channels": 2,
+        "frames": 561240,
+        "linear_gain": 1.0,
+        "verified_max_sample_error": 1.189691829495132e-07
       }
     }
   ],
