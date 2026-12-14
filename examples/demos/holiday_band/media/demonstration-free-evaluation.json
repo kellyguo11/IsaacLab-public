@@ -1,5 +1,6 @@
 {
   "criteria": {
+    "dynamics": "Median 100 ms microphone RMS for written dynamics below 0.42 and above 0.72 on matched strikes of the same voice; positive dB indicates the strong group was louder.",
     "strikes": "Distinct physical excitation of the scored instrument port, including microphone propagation, within 120 ms.",
     "bows": "Median measured pitch within 50 cents and a detected half-level attack within 120 ms. Unwritten bow sounds are ungraded.",
     "groups": "Every written attack on a shared beat must qualify. Spread is the difference between the latest and earliest median arrival by desk.",
@@ -703,6 +704,99 @@
           "pressed_fraction_outside_mark": 0.002362042996029029
         }
       },
+      "strike_dynamics": {
+        "E4": {
+          "soft_strikes": 12,
+          "strong_strikes": 7,
+          "median_impulse_Ns": [
+            0.011234539548556011,
+            0.014379449089368184
+          ],
+          "median_mic_rms": [
+            0.060019172064704265,
+            0.08471905397339666
+          ],
+          "strong_minus_soft_dB": 2.9938219454074053
+        },
+        "snare": {
+          "soft_strikes": 16,
+          "strong_strikes": 3,
+          "median_impulse_Ns": [
+            0.04823472001900275,
+            0.2493431731685996
+          ],
+          "median_mic_rms": [
+            0.002880950670471614,
+            0.009437239061093474
+          ],
+          "strong_minus_soft_dB": 10.306182690532237
+        },
+        "kick": {
+          "soft_strikes": 4,
+          "strong_strikes": 7,
+          "median_impulse_Ns": [
+            2.8268157259623212,
+            2.455004030863444
+          ],
+          "median_mic_rms": [
+            0.15223437210927784,
+            0.1375356165963299
+          ],
+          "strong_minus_soft_dB": -0.8819508302237605
+        },
+        "violin_1_76": {
+          "soft_strikes": 2,
+          "strong_strikes": 1,
+          "median_impulse_Ns": [
+            0.0029785263754033534,
+            0.6074874382485856
+          ],
+          "median_mic_rms": [
+            0.0036540705031087245,
+            0.11680356343955073
+          ],
+          "strong_minus_soft_dB": 30.093583397424087
+        },
+        "violin_2_55": {
+          "soft_strikes": 6,
+          "strong_strikes": 3,
+          "median_impulse_Ns": [
+            0.010780914666368248,
+            0.035910188340529385
+          ],
+          "median_mic_rms": [
+            0.005097234938138972,
+            0.01729117324197841
+          ],
+          "strong_minus_soft_dB": 10.609796216238614
+        },
+        "viola_48": {
+          "soft_strikes": 6,
+          "strong_strikes": 1,
+          "median_impulse_Ns": [
+            0.03431943143678408,
+            0.14460551884936285
+          ],
+          "median_mic_rms": [
+            0.01272652745925893,
+            0.03589206739696779
+          ],
+          "strong_minus_soft_dB": 9.005771113833326
+        },
+        "cello_36": {
+          "soft_strikes": 5,
+          "strong_strikes": 4,
+          "median_impulse_Ns": [
+            0.08463980665066942,
+            0.148018002705532
+          ],
+          "median_mic_rms": [
+            0.014173085186944323,
+            0.018536113307730726
+          ],
+          "strong_minus_soft_dB": 2.3310855620421878
+        }
+      },
       "audio": {
         "filename": "qualified-jingle-bells-backbeat-pizzicato.flac",
         "sha256": "80edcdd127c392ea020edd0f770e3ce1c2daa966b0ad6756298272dca2b2640a",
@@ -822,6 +916,86 @@
           "windows": 6,
           "pressed_fraction_during_mark": 0.9982157562448531,
           "pressed_fraction_outside_mark": 0.002601670546350815
+        }
+      },
+      "strike_dynamics": {
+        "E4": {
+          "soft_strikes": 12,
+          "strong_strikes": 7,
+          "median_impulse_Ns": [
+            0.01138793741663297,
+            0.014410506089528402
+          ],
+          "median_mic_rms": [
+            0.06157373158767769,
+            0.08342693400005521
+          ],
+          "strong_minus_soft_dB": 2.6382161811754483
+        },
+        "snare": {
+          "soft_strikes": 16,
+          "strong_strikes": 3,
+          "median_impulse_Ns": [
+            0.05058971414187302,
+            0.25252018180365365
+          ],
+          "median_mic_rms": [
+            0.0029847827185629557,
+            0.009523076530878707
+          ],
+          "strong_minus_soft_dB": 10.07729105900192
+        },
+        "hi_hat": {
+          "soft_strikes": 1,
+          "strong_strikes": 2,
+          "median_impulse_Ns": [
+            9.904893736044566e-05,
+            0.019671728039781254
+          ],
+          "median_mic_rms": [
+            8.23804780258606e-05,
+            0.00511083291694022
+          ],
+          "strong_minus_soft_dB": 35.85334751132099
+        },
+        "kick": {
+          "soft_strikes": 4,
+          "strong_strikes": 7,
+          "median_impulse_Ns": [
+            2.8572900454203287,
+            2.4713431549072267
+          ],
+          "median_mic_rms": [
+            0.15341354741664967,
+            0.13819408517739318
+          ],
+          "strong_minus_soft_dB": -0.9074851414567746
+        },
+        "viola_48": {
+          "soft_strikes": 6,
+          "strong_strikes": 1,
+          "median_impulse_Ns": [
+            0.034281397534228646,
+            0.1446011053341241
+          ],
+          "median_mic_rms": [
+            0.012726979913131726,
+            0.035890440957334964
+          ],
+          "strong_minus_soft_dB": 9.005068710590464
+        },
+        "cello_36": {
+          "soft_strikes": 5,
+          "strong_strikes": 4,
+          "median_impulse_Ns": [
+            0.08459643831805984,
+            0.14752602952831423
+          ],
+          "median_mic_rms": [
+            0.01418121243644192,
+            0.018514932404195907
+          ],
+          "strong_minus_soft_dB": 2.3161753594186063
         }
       },
       "audio": {
@@ -1049,6 +1223,99 @@
           "pressed_fraction_outside_mark": 0.0019854854169519378
         }
       },
+      "strike_dynamics": {
+        "E4": {
+          "soft_strikes": 12,
+          "strong_strikes": 7,
+          "median_impulse_Ns": [
+            0.011486580943067868,
+            0.014531160791714987
+          ],
+          "median_mic_rms": [
+            0.06214734094015299,
+            0.08526624306903766
+          ],
+          "strong_minus_soft_dB": 2.7470915278683594
+        },
+        "snare": {
+          "soft_strikes": 16,
+          "strong_strikes": 3,
+          "median_impulse_Ns": [
+            0.04695191588718444,
+            0.25004432995803655
+          ],
+          "median_mic_rms": [
+            0.0028284267832305605,
+            0.009455659113872646
+          ],
+          "strong_minus_soft_dB": 10.482937320082746
+        },
+        "kick": {
+          "soft_strikes": 4,
+          "strong_strikes": 7,
+          "median_impulse_Ns": [
+            2.8735654385884604,
+            2.6707620747884113
+          ],
+          "median_mic_rms": [
+            0.15404313180816193,
+            0.14613552453632672
+          ],
+          "strong_minus_soft_dB": -0.4577307360921111
+        },
+        "violin_1_76": {
+          "soft_strikes": 1,
+          "strong_strikes": 1,
+          "median_impulse_Ns": [
+            0.00034150359666996013,
+            0.4231708990659217
+          ],
+          "median_mic_rms": [
+            0.0008633670026398152,
+            0.10939127115296159
+          ],
+          "strong_minus_soft_dB": 42.05574445602825
+        },
+        "violin_2_55": {
+          "soft_strikes": 6,
+          "strong_strikes": 3,
+          "median_impulse_Ns": [
+            0.003681345517226253,
+            0.01472782202051237
+          ],
+          "median_mic_rms": [
+            0.003595568603989803,
+            0.00757768006884107
+          ],
+          "strong_minus_soft_dB": 6.475373715084923
+        },
+        "viola_48": {
+          "soft_strikes": 6,
+          "strong_strikes": 1,
+          "median_impulse_Ns": [
+            0.021268434683344682,
+            0.09383141577056466
+          ],
+          "median_mic_rms": [
+            0.01254005404570873,
+            0.03562218292084146
+          ],
+          "strong_minus_soft_dB": 9.068422423752992
+        },
+        "cello_36": {
+          "soft_strikes": 5,
+          "strong_strikes": 4,
+          "median_impulse_Ns": [
+            0.0849744324806328,
+            0.1480347030752528
+          ],
+          "median_mic_rms": [
+            0.01423548462604383,
+            0.018570381502139202
+          ],
+          "strong_minus_soft_dB": 2.3089713829332337
+        }
+      },
       "audio": {
         "filename": "release-jingle-bells-backbeat-pizzicato.flac",
         "sha256": "e894293cd4a826a200709e8bdb25a1f5915e906014c894c8ad4d543aae3bd3fb",
@@ -1168,6 +1435,73 @@
           "windows": 6,
           "pressed_fraction_during_mark": 0.9978040076859731,
           "pressed_fraction_outside_mark": 0.0023278104888402027
+        }
+      },
+      "strike_dynamics": {
+        "E4": {
+          "soft_strikes": 12,
+          "strong_strikes": 7,
+          "median_impulse_Ns": [
+            0.011440771172444025,
+            0.014566439588864645
+          ],
+          "median_mic_rms": [
+            0.06230094308914877,
+            0.08649217935040387
+          ],
+          "strong_minus_soft_dB": 2.8496443859398495
+        },
+        "snare": {
+          "soft_strikes": 16,
+          "strong_strikes": 3,
+          "median_impulse_Ns": [
+            0.04572673021505276,
+            0.2526562229792277
+          ],
+          "median_mic_rms": [
+            0.002775493673120081,
+            0.009527422577505917
+          ],
+          "strong_minus_soft_dB": 10.71270373175821
+        },
+        "kick": {
+          "soft_strikes": 4,
+          "strong_strikes": 7,
+          "median_impulse_Ns": [
+            2.880569750467936,
+            2.596175130208333
+          ],
+          "median_mic_rms": [
+            0.15431245665504106,
+            0.14318536844115082
+          ],
+          "strong_minus_soft_dB": -0.6500468784091378
+        },
+        "viola_48": {
+          "soft_strikes": 6,
+          "strong_strikes": 1,
+          "median_impulse_Ns": [
+            0.021319771181937758,
+            0.09384233512850457
+          ],
+          "median_mic_rms": [
+            0.012548657520337389,
+            0.035618170911239214
+          ],
+          "strong_minus_soft_dB": 9.061486937467329
+        },
+        "cello_36": {
+          "soft_strikes": 5,
+          "strong_strikes": 4,
+          "median_impulse_Ns": [
+            0.08508082360393635,
+            0.14814572639797774
+          ],
+          "median_mic_rms": [
+            0.014240592827196065,
+            0.018593749042633348
+          ],
+          "strong_minus_soft_dB": 2.3167779191156885
         }
       },
       "audio": {
@@ -1364,6 +1698,207 @@
         "frames": 561240,
         "linear_gain": 1.0,
         "verified_max_sample_error": 1.189691829495132e-07
+      }
+    },
+    {
+      "checkpoint": "soft-dynamics",
+      "mode": "three Newton worlds, common clock",
+      "score": "jingle-bells-bowed-backbeat",
+      "source_score_sha256": "31444d536c060dabcff3dfe1d20f3cea7f1d9ce3cd60a7e3ab149a75fee10a70",
+      "normalized_midi_sha256": "31444d536c060dabcff3dfe1d20f3cea7f1d9ce3cd60a7e3ab149a75fee10a70",
+      "actor_sha256": {
+        "piano.npz": "91f9309922a4a61b90fa654c64dae5824b2b5e34f9127cedc36ceb6d820a5a5c",
+        "drums.npz": "1962c70804785eb342c23a916bd76d8ba2582cd3d05aac092a788e2b7b15f0cf",
+        "violin_1.npz": "6d1401e25dd1ff3a8cb935c17af76077c4ad61185fb6745e4d891c3209373cf8",
+        "violin_2.npz": "c44af1376ab59cffa16283dc33ad5a429be677443f952f42e77094e59bdef247",
+        "viola.npz": "23fd2e8c962588fbf4c842ede3d66f67b31ee6b0e472d6d4ef7ad48c2aceac69",
+        "cello.npz": "b2a4389fcf736fd84490f4b1ce1419b5423ef9c863f90ed86844cf4c240d3c74",
+        "violin_1-bow.npz": "1dc3b374ec1da074e3d0c0c0345744e77bc6c629e256e65f180f93aa7b64cfbb",
+        "violin_2-bow.npz": "7f02fb7f317206874574566791d23af0d462322c3f214c79c208e35542afdf90"
+      },
+      "duration_s": 36.486666666666665,
+      "expected": 231,
+      "matched": 226,
+      "measured_extras": 5,
+      "ungraded_extras": [
+        "violin_1",
+        "violin_2"
+      ],
+      "stick_contact_fraction": [
+        1.0,
+        1.0
+      ],
+      "stick_max_grip_drift_mm": [
+        11.03,
+        15.14
+      ],
+      "instruments": {
+        "piano": {
+          "expected": 51,
+          "matched": 51,
+          "missed": 0,
+          "extra": 5,
+          "median_abs_onset_ms": 4.3
+        },
+        "drums": {
+          "expected": 79,
+          "matched": 79,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 8.8
+        },
+        "viola": {
+          "expected": 16,
+          "matched": 16,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 19.4
+        },
+        "cello": {
+          "expected": 19,
+          "matched": 19,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 8.9
+        },
+        "violin_1": {
+          "expected": 33,
+          "matched": 28,
+          "missed": 5,
+          "extra": null,
+          "voiced_majority": 33,
+          "in_tune_majority": 33,
+          "half_level_detected": 32,
+          "correct_pitch": 33,
+          "hand_contact_fraction": 1.0,
+          "max_frog_slip_mm": 20.054678907669338,
+          "median_abs_onset_ms": 42.5
+        },
+        "violin_2": {
+          "expected": 33,
+          "matched": 33,
+          "missed": 0,
+          "extra": null,
+          "voiced_majority": 33,
+          "in_tune_majority": 33,
+          "half_level_detected": 33,
+          "correct_pitch": 33,
+          "hand_contact_fraction": 1.0,
+          "max_frog_slip_mm": 18.5309750577313,
+          "median_abs_onset_ms": 22.5
+        }
+      },
+      "shared_attacks": {
+        "written_groups": 47,
+        "complete_correct_groups": 42,
+        "complete_within_50ms": 24,
+        "complete_p90_all_arrivals_ms": 95.8,
+        "complete_median_spread_ms": 35.5,
+        "complete_p90_spread_ms": 90.9,
+        "detected_groups": 47,
+        "median_spread_ms": 40.0,
+        "p90_spread_ms": 131.0
+      },
+      "piano_pedals": {
+        "sostenuto": {
+          "windows": 2,
+          "pressed_fraction_during_mark": 0.9546809779367919,
+          "pressed_fraction_outside_mark": 0.005341521946687998
+        },
+        "sustain": {
+          "windows": 6,
+          "pressed_fraction_during_mark": 0.9978726324457864,
+          "pressed_fraction_outside_mark": 0.002601670546350815
+        }
+      },
+      "strike_dynamics": {
+        "E4": {
+          "soft_strikes": 12,
+          "strong_strikes": 7,
+          "median_impulse_Ns": [
+            0.011613476326068243,
+            0.014679237604141235
+          ],
+          "median_mic_rms": [
+            0.06369506609384043,
+            0.08628077690619629
+          ],
+          "strong_minus_soft_dB": 2.636165088164306
+        },
+        "snare": {
+          "soft_strikes": 16,
+          "strong_strikes": 3,
+          "median_impulse_Ns": [
+            0.04730432705643276,
+            0.25346407218525807
+          ],
+          "median_mic_rms": [
+            0.0028420531016533465,
+            0.009549282075254314
+          ],
+          "strong_minus_soft_dB": 10.526770679449374
+        },
+        "hi_hat": {
+          "soft_strikes": 14,
+          "strong_strikes": 2,
+          "median_impulse_Ns": [
+            0.019755894302700958,
+            0.020339024161609508
+          ],
+          "median_mic_rms": [
+            0.005133556549765836,
+            0.0052374947235030184
+          ],
+          "strong_minus_soft_dB": 0.17410495999744985
+        },
+        "kick": {
+          "soft_strikes": 4,
+          "strong_strikes": 7,
+          "median_impulse_Ns": [
+            3.05773286819458,
+            2.572686958312988
+          ],
+          "median_mic_rms": [
+            0.16102980216388024,
+            0.1422514413540962
+          ],
+          "strong_minus_soft_dB": -1.0769916763769989
+        },
+        "viola_48": {
+          "soft_strikes": 6,
+          "strong_strikes": 1,
+          "median_impulse_Ns": [
+            0.021266045751399888,
+            0.09382123478530796
+          ],
+          "median_mic_rms": [
+            0.012544186051592852,
+            0.03562024322338242
+          ],
+          "strong_minus_soft_dB": 9.06508787777633
+        },
+        "cello_36": {
+          "soft_strikes": 5,
+          "strong_strikes": 4,
+          "median_impulse_Ns": [
+            0.0846874860827269,
+            0.1480144717497356
+          ],
+          "median_mic_rms": [
+            0.01418473561280858,
+            0.018580656183135376
+          ],
+          "strong_minus_soft_dB": 2.344796035023994
+        }
+      },
+      "audio": {
+        "filename": "soft-dynamics-jingle-bells-bowed-backbeat.flac",
+        "sha256": "d2c74add2f72ca13d7dcc1a4fb26a14ae0ec7618f230b99470a278899d20b53d",
+        "rate_hz": 48000,
+        "channels": 2,
+        "frames": 1847360,
+        "linear_gain": 1.0,
+        "verified_max_sample_error": 1.1897611784661422e-07
       }
     },
     {

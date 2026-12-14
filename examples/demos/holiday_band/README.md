@@ -6,7 +6,7 @@ Six fixture-mounted Unitree G1 humanoids fitted with first-generation Wuji hands
 
 ## Demonstration-free ensemble
 
-The score runner loads six frozen musicians from `policies/demonstration-free-release`. Both violinists have a plucking policy and a bowing policy. All eight sets of weights descend from searches initialized from actuator limits and bounded playing parameters. The targets were randomized MIDI exercises. The training inputs contained **zero demonstrations**. Human motion, the earlier demonstration-trained weights and the concert performances were excluded from the training set. [Grasp and policy training](policies/demonstration-free/training.json) · [Ensemble qualification](policies/demonstration-free-qualified/audition.json) · [Tactile release training](policies/demonstration-free-release/training.json)
+The score runner loads six frozen musicians from `policies/demonstration-free-soft-dynamics`. Both violinists have a plucking policy and a bowing policy. All eight sets of weights descend from searches initialized from actuator limits and bounded playing parameters. The targets were randomized MIDI exercises. The training inputs contained **zero demonstrations**. Human motion, the earlier demonstration-trained weights and the concert performances were excluded from the training set. [Grasp and policy training](policies/demonstration-free/training.json) · [Ensemble qualification](policies/demonstration-free-qualified/audition.json) · [Tactile release training](policies/demonstration-free-release/training.json) · [Soft drum training](policies/demonstration-free-soft-dynamics/training.json)
 
 * **Learning.** Episodic policy search varies the finger joints, contact depth, lateral position, speed and timing. Newton rollouts provide the reward through attack times, sounding pitch, unintended contacts, grasp retention and agreement on shared beats. Each desk has its own parameters. A common synthetic audition selected the checkpoint for each desk and estimated its attack latency.
 * **Grasping and playing.** Each 20-joint Wuji hand closes on a free stick or bow. The tools start aligned inside the hands, with the fingers partly closed. The drum policy tracks the moving stick head during cross-kit travel. The bowed policies use the measured stop and bow-hair contact. On two randomized fourteen-note exercises, the second violinist matched 18 notes initially, 23 after phrase training and 27 after adjusting stopping force from fingertip feedback.
@@ -28,13 +28,12 @@ Each recording below used the same frozen checkpoint. A plucked or struck note m
 
 | Arrangement and lossless recording | Notes matched / written | Extra attacks | Shared entrances within 50 ms / written | Median spread on complete entrances |
 | --- | ---: | ---: | ---: | ---: |
-| [When the Saints Go Marching In, pizzicato](media/release-saints-backbeat.flac) | 56 / 56 | 9 | 20 / 20 | 14.7 ms |
-| [Lightly Row, pizzicato](media/release-lightly-row-backbeat.flac) | 61 / 61 | 10 | 21 / 21 | 18.4 ms |
-| [Frère Jacques, bowed violins and piano pedals](media/release-frere-jacques-pedals.flac) | 60 / 61 | 0† | 12 / 15 | 28.4 ms |
-| [Jingle Bells, pizzicato backbeat](media/release-jingle-bells-backbeat-pizzicato.flac) | 178 / 197 | 14 | 33 / 47 | 18.6 ms |
-| [Jingle Bells, bowed backbeat](media/release-jingle-bells-bowed-backbeat.flac) | 214 / 231 | 5† | 23 / 47 | 34.9 ms |
+| [When the Saints Go Marching In, pizzicato](media/soft-dynamics-saints-backbeat.flac) | 56 / 56 | 9 | 20 / 20 | 15.6 ms |
+| [Jingle Bells, bowed backbeat](media/soft-dynamics-jingle-bells-bowed-backbeat.flac) | 226 / 231 | 5† | 24 / 47 | 35.5 ms |
 
 † Unwritten bowed attacks are ungraded. The figure counts extras on piano, drums and plucked strings. The release and timing baselines, all six individual grades, physical pedal travel, grasp measurements, and score, weight and audio fingerprints are available in the [evaluation report](media/demonstration-free-evaluation.json). Each FLAC uses one playback gain for the entire stereo recording.
+
+In the bowed *Jingle Bells* take, the drummer sounded all 79 kit notes and both stick hands and both bow hands maintained contact. The snare's strong group was 10.5 dB louder than its soft group. The hi-hat difference was 0.17 dB and the kick difference was −1.08 dB. The targets for note timing and note loudness are graded independently.
 
 The original full-kit *Jingle Bells* requires the drummer to move between hi-hat, rack tom, snare, floor tom and ride. The first independent checkpoint stopped at 25.59 s of 36.49 s. With the revised wrist controller, the drummer lost both sticks and Newton stopped at 19.38 s. The backbeat arrangements keep the note times and replace the traveling tom and ride attacks with hi-hat and snare. The four-bar *Frère Jacques* retains traveling right-stick parts.
 
@@ -59,6 +58,8 @@ done
 The later search fits velocity-conditioned actions from the players’ own episodes with `refine_free_players.py`. The shared audition and both second-violin qualification phrases are included under `policies/demonstration-free-qualified/exercises`. `qualify_free_players.py` checks the score and actor fingerprints in the recorded auditions before selecting the six desks. The bow qualifier can try multiple stopping-force gains on both MIDI exercises in one run using `--fractions .96 --stop-gains 1 --normal-gains 0 6 14 --scores bow-phrases.mid bow-long-shifts.mid`.
 
 A further pizzicato search used the actual neighboring string struck during each exercise to adjust lateral aim, finger depth and sweep. The release threshold is a learned contact impulse. The controller integrates the force on the intended string and retracts the fingertip when it reaches that threshold. Violin I retained a wrist-angle adjustment because adding an impulse threshold missed two audition notes. Violin II and viola selected force-triggered release. The selected settings, candidates and validation counts are saved in [the release training record](policies/demonstration-free-release/training.json). `fit_free_plucks.py` reproduces the eight frozen files from the preceding ensemble and the two fingerprinted Newton auditions.
+
+The final drummer auditioned three strike depths at each of four velocities in randomized order. A depth correction that tapers out at medium velocity raised its synthetic hi-hat result from one of four to four of four. Run `train_free_dynamics.py --parent policies/demonstration-free-release --output logs/quiet-drummer` from this demo directory to repeat the search. The final checkpoint differs from the preceding ensemble only in the drummer's left-hand velocity response.
 
 ## Earlier demonstration-trained policies
 

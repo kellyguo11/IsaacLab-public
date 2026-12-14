@@ -39,7 +39,7 @@ def perform(args):
     bowed = args.strings == "bowed" and any(notation[desk] for desk in QUARTET[:2])
     if bowed and any(n.pitch not in (62, 64, 65, 67) for desk in QUARTET[:2] for n in notation[desk]):
         raise ValueError("Bowed tracks must fit the learned D4, E4, F4 and G4 vocabulary")
-    policy_dir = args.policies or demo / "policies" / "demonstration-free-release"
+    policy_dir = args.policies or demo / "policies" / "demonstration-free-soft-dynamics"
     frozen = take / "policies"
     frozen.mkdir()
     filenames = [desk + ".npz" for desk in DESKS]
