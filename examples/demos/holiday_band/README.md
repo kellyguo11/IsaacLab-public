@@ -29,6 +29,9 @@ Each recording below used the same frozen checkpoint. A plucked or struck note m
 | Arrangement and lossless recording | Notes matched / written | Extra attacks | Shared entrances within 50 ms / written | Median spread on complete entrances |
 | --- | ---: | ---: | ---: | ---: |
 | [When the Saints Go Marching In, pizzicato](media/soft-dynamics-saints-backbeat.flac) | 56 / 56 | 9 | 20 / 20 | 15.6 ms |
+| [Lightly Row, pizzicato](media/soft-dynamics-lightly-row-backbeat.flac) | 61 / 61 | 10 | 21 / 21 | 19.6 ms |
+| [Frère Jacques, bowed violins and piano pedals](media/soft-dynamics-frere-jacques-pedals.flac) | 60 / 61 | 0† | 11 / 15 | 26.3 ms |
+| [Jingle Bells, pizzicato backbeat](media/soft-dynamics-jingle-bells-backbeat-pizzicato.flac) | 192 / 197 | 16 | 39 / 47 | 19.0 ms |
 | [Jingle Bells, bowed backbeat](media/soft-dynamics-jingle-bells-bowed-backbeat.flac) | 226 / 231 | 5† | 24 / 47 | 35.5 ms |
 
 † Unwritten bowed attacks are ungraded. The figure counts extras on piano, drums and plucked strings. The release and timing baselines, all six individual grades, physical pedal travel, grasp measurements, and score, weight and audio fingerprints are available in the [evaluation report](media/demonstration-free-evaluation.json). Each FLAC uses one playback gain for the entire stereo recording.

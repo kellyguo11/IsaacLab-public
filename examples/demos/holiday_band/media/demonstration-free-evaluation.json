@@ -1703,6 +1703,337 @@
     {
       "checkpoint": "soft-dynamics",
       "mode": "three Newton worlds, common clock",
+      "score": "frere-jacques-pedals",
+      "source_score_sha256": "40f98344dcbcdc57907a60d1f2003ac67b238bb5d80351b9db193296a1694505",
+      "normalized_midi_sha256": "40f98344dcbcdc57907a60d1f2003ac67b238bb5d80351b9db193296a1694505",
+      "actor_sha256": {
+        "piano.npz": "91f9309922a4a61b90fa654c64dae5824b2b5e34f9127cedc36ceb6d820a5a5c",
+        "drums.npz": "1962c70804785eb342c23a916bd76d8ba2582cd3d05aac092a788e2b7b15f0cf",
+        "violin_1.npz": "6d1401e25dd1ff3a8cb935c17af76077c4ad61185fb6745e4d891c3209373cf8",
+        "violin_2.npz": "c44af1376ab59cffa16283dc33ad5a429be677443f952f42e77094e59bdef247",
+        "viola.npz": "23fd2e8c962588fbf4c842ede3d66f67b31ee6b0e472d6d4ef7ad48c2aceac69",
+        "cello.npz": "b2a4389fcf736fd84490f4b1ce1419b5423ef9c863f90ed86844cf4c240d3c74",
+        "violin_1-bow.npz": "1dc3b374ec1da074e3d0c0c0345744e77bc6c629e256e65f180f93aa7b64cfbb",
+        "violin_2-bow.npz": "7f02fb7f317206874574566791d23af0d462322c3f214c79c208e35542afdf90"
+      },
+      "duration_s": 10.4825,
+      "expected": 61,
+      "matched": 60,
+      "measured_extras": 0,
+      "ungraded_extras": [
+        "violin_1",
+        "violin_2"
+      ],
+      "stick_contact_fraction": [
+        1.0,
+        1.0
+      ],
+      "stick_max_grip_drift_mm": [
+        10.88,
+        28.6
+      ],
+      "instruments": {
+        "piano": {
+          "expected": 14,
+          "matched": 14,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 2.4
+        },
+        "drums": {
+          "expected": 23,
+          "matched": 23,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 4.3
+        },
+        "viola": {
+          "expected": 6,
+          "matched": 6,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 13.7
+        },
+        "cello": {
+          "expected": 5,
+          "matched": 5,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 3.1
+        },
+        "violin_1": {
+          "expected": 7,
+          "matched": 6,
+          "missed": 1,
+          "extra": null,
+          "voiced_majority": 7,
+          "in_tune_majority": 6,
+          "half_level_detected": 7,
+          "correct_pitch": 6,
+          "hand_contact_fraction": 1.0,
+          "max_frog_slip_mm": 12.260899771474456,
+          "median_abs_onset_ms": 17.5
+        },
+        "violin_2": {
+          "expected": 6,
+          "matched": 6,
+          "missed": 0,
+          "extra": null,
+          "voiced_majority": 6,
+          "in_tune_majority": 6,
+          "half_level_detected": 6,
+          "correct_pitch": 6,
+          "hand_contact_fraction": 1.0,
+          "max_frog_slip_mm": 8.758882844436153,
+          "median_abs_onset_ms": 17.5
+        }
+      },
+      "shared_attacks": {
+        "written_groups": 15,
+        "complete_correct_groups": 14,
+        "complete_within_50ms": 11,
+        "complete_p90_all_arrivals_ms": 54.6,
+        "complete_median_spread_ms": 26.3,
+        "complete_p90_spread_ms": 54.6,
+        "detected_groups": 15,
+        "median_spread_ms": 27.0,
+        "p90_spread_ms": 64.4
+      },
+      "piano_pedals": {
+        "sostenuto": {
+          "windows": 1,
+          "pressed_fraction_during_mark": 0.9557291666666666,
+          "pressed_fraction_outside_mark": 0.010413625304136254
+        },
+        "sustain": {
+          "windows": 2,
+          "pressed_fraction_during_mark": 0.996882145084182,
+          "pressed_fraction_outside_mark": 0.0
+        }
+      },
+      "audio": {
+        "filename": "soft-dynamics-frere-jacques-pedals.flac",
+        "sha256": "0126bec8c84ffe8dcb765941d81b73e362cc1cf2db29bd0774308aba13c3aed3",
+        "rate_hz": 48000,
+        "channels": 2,
+        "frames": 599160,
+        "linear_gain": 1.0,
+        "verified_max_sample_error": 1.189691829495132e-07
+      }
+    },
+    {
+      "checkpoint": "soft-dynamics",
+      "mode": "one Newton world",
+      "score": "jingle-bells-backbeat-pizzicato",
+      "source_score_sha256": "8e59f3db4e00958aa298592cfc8f9bfc2a5663fa4233d2f27484f820f9d1fa2d",
+      "normalized_midi_sha256": "8e59f3db4e00958aa298592cfc8f9bfc2a5663fa4233d2f27484f820f9d1fa2d",
+      "actor_sha256": {
+        "piano.npz": "91f9309922a4a61b90fa654c64dae5824b2b5e34f9127cedc36ceb6d820a5a5c",
+        "drums.npz": "1962c70804785eb342c23a916bd76d8ba2582cd3d05aac092a788e2b7b15f0cf",
+        "violin_1.npz": "6d1401e25dd1ff3a8cb935c17af76077c4ad61185fb6745e4d891c3209373cf8",
+        "violin_2.npz": "c44af1376ab59cffa16283dc33ad5a429be677443f952f42e77094e59bdef247",
+        "viola.npz": "23fd2e8c962588fbf4c842ede3d66f67b31ee6b0e472d6d4ef7ad48c2aceac69",
+        "cello.npz": "b2a4389fcf736fd84490f4b1ce1419b5423ef9c863f90ed86844cf4c240d3c74"
+      },
+      "duration_s": 36.486666666666665,
+      "expected": 197,
+      "matched": 192,
+      "measured_extras": 16,
+      "ungraded_extras": [],
+      "stick_contact_fraction": [
+        1.0,
+        1.0
+      ],
+      "stick_max_grip_drift_mm": [
+        11.0,
+        15.21
+      ],
+      "instruments": {
+        "piano": {
+          "expected": 51,
+          "matched": 51,
+          "missed": 0,
+          "extra": 5,
+          "median_abs_onset_ms": 4.4
+        },
+        "drums": {
+          "expected": 79,
+          "matched": 79,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 8.8
+        },
+        "violin_1": {
+          "expected": 16,
+          "matched": 11,
+          "missed": 5,
+          "extra": 11,
+          "median_abs_onset_ms": 3.7
+        },
+        "violin_2": {
+          "expected": 16,
+          "matched": 16,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 13.0
+        },
+        "viola": {
+          "expected": 16,
+          "matched": 16,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 19.4
+        },
+        "cello": {
+          "expected": 19,
+          "matched": 19,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 9.1
+        }
+      },
+      "shared_attacks": {
+        "written_groups": 47,
+        "complete_correct_groups": 42,
+        "complete_within_50ms": 39,
+        "complete_p90_all_arrivals_ms": 45.0,
+        "complete_median_spread_ms": 19.0,
+        "complete_p90_spread_ms": 45.0,
+        "detected_groups": 47,
+        "median_spread_ms": 19.8,
+        "p90_spread_ms": 42.6
+      },
+      "piano_pedals": {
+        "sostenuto": {
+          "windows": 2,
+          "pressed_fraction_during_mark": 0.9546809779367919,
+          "pressed_fraction_outside_mark": 0.005341521946687998
+        },
+        "sustain": {
+          "windows": 6,
+          "pressed_fraction_during_mark": 0.9977353829261597,
+          "pressed_fraction_outside_mark": 0.0022935779816513763
+        }
+      },
+      "strike_dynamics": {
+        "E4": {
+          "soft_strikes": 12,
+          "strong_strikes": 7,
+          "median_impulse_Ns": [
+            0.011549606323242187,
+            0.014914902846018473
+          ],
+          "median_mic_rms": [
+            0.06216870342856398,
+            0.08856169723124932
+          ],
+          "strong_minus_soft_dB": 3.0734824198203574
+        },
+        "snare": {
+          "soft_strikes": 16,
+          "strong_strikes": 3,
+          "median_impulse_Ns": [
+            0.04689867432384441,
+            0.25490116166571775
+          ],
+          "median_mic_rms": [
+            0.002824952448329811,
+            0.009588399138327224
+          ],
+          "strong_minus_soft_dB": 10.61469924705182
+        },
+        "hi_hat": {
+          "soft_strikes": 14,
+          "strong_strikes": 2,
+          "median_impulse_Ns": [
+            0.01848929436256488,
+            0.017533369216447076
+          ],
+          "median_mic_rms": [
+            0.004882729745928855,
+            0.004673758833580542
+          ],
+          "strong_minus_soft_dB": -0.37992776400558065
+        },
+        "kick": {
+          "soft_strikes": 4,
+          "strong_strikes": 7,
+          "median_impulse_Ns": [
+            2.854380690256755,
+            2.7480333455403647
+          ],
+          "median_mic_rms": [
+            0.15330096183122338,
+            0.14916763313430473
+          ],
+          "strong_minus_soft_dB": -0.23740561839871097
+        },
+        "violin_1_76": {
+          "soft_strikes": 1,
+          "strong_strikes": 1,
+          "median_impulse_Ns": [
+            0.0003437985548471851,
+            0.41830040808648034
+          ],
+          "median_mic_rms": [
+            0.0008605979277350835,
+            0.12856622113910343
+          ],
+          "strong_minus_soft_dB": 43.486531663403255
+        },
+        "violin_2_55": {
+          "soft_strikes": 6,
+          "strong_strikes": 3,
+          "median_impulse_Ns": [
+            0.0036430516294174275,
+            0.014710188361948186
+          ],
+          "median_mic_rms": [
+            0.003568664855427009,
+            0.0075697970320668375
+          ],
+          "strong_minus_soft_dB": 6.53156942143109
+        },
+        "viola_48": {
+          "soft_strikes": 6,
+          "strong_strikes": 1,
+          "median_impulse_Ns": [
+            0.021280059815452695,
+            0.09387140735852824
+          ],
+          "median_mic_rms": [
+            0.012547459180205115,
+            0.03562738820093123
+          ],
+          "strong_minus_soft_dB": 9.064563888787681
+        },
+        "cello_36": {
+          "soft_strikes": 5,
+          "strong_strikes": 4,
+          "median_impulse_Ns": [
+            0.08472345987288073,
+            0.1477549901547372
+          ],
+          "median_mic_rms": [
+            0.014184689265584026,
+            0.018542235232586485
+          ],
+          "strong_minus_soft_dB": 2.326845198616793
+        }
+      },
+      "audio": {
+        "filename": "soft-dynamics-jingle-bells-backbeat-pizzicato.flac",
+        "sha256": "0eb1fbc9a4b009b8e16e60cb0b666f5c17ac99c7448ae864950fff94987a9d7f",
+        "rate_hz": 48000,
+        "channels": 2,
+        "frames": 1847360,
+        "linear_gain": 0.8138707261884008,
+        "verified_max_sample_error": 1.189760041597765e-07
+      }
+    },
+    {
+      "checkpoint": "soft-dynamics",
+      "mode": "three Newton worlds, common clock",
       "score": "jingle-bells-bowed-backbeat",
       "source_score_sha256": "31444d536c060dabcff3dfe1d20f3cea7f1d9ce3cd60a7e3ab149a75fee10a70",
       "normalized_midi_sha256": "31444d536c060dabcff3dfe1d20f3cea7f1d9ce3cd60a7e3ab149a75fee10a70",
@@ -1899,6 +2230,99 @@
         "frames": 1847360,
         "linear_gain": 1.0,
         "verified_max_sample_error": 1.1897611784661422e-07
+      }
+    },
+    {
+      "checkpoint": "soft-dynamics",
+      "mode": "one Newton world",
+      "score": "lightly-row-backbeat",
+      "source_score_sha256": "96b4f06b9a16d0554f45a585b7cd36759c3fba385192003fb5e03837001b4258",
+      "normalized_midi_sha256": "96b4f06b9a16d0554f45a585b7cd36759c3fba385192003fb5e03837001b4258",
+      "actor_sha256": {
+        "piano.npz": "91f9309922a4a61b90fa654c64dae5824b2b5e34f9127cedc36ceb6d820a5a5c",
+        "drums.npz": "1962c70804785eb342c23a916bd76d8ba2582cd3d05aac092a788e2b7b15f0cf",
+        "violin_1.npz": "6d1401e25dd1ff3a8cb935c17af76077c4ad61185fb6745e4d891c3209373cf8",
+        "violin_2.npz": "c44af1376ab59cffa16283dc33ad5a429be677443f952f42e77094e59bdef247",
+        "viola.npz": "23fd2e8c962588fbf4c842ede3d66f67b31ee6b0e472d6d4ef7ad48c2aceac69",
+        "cello.npz": "b2a4389fcf736fd84490f4b1ce1419b5423ef9c863f90ed86844cf4c240d3c74"
+      },
+      "duration_s": 10.344166666666666,
+      "expected": 61,
+      "matched": 61,
+      "measured_extras": 10,
+      "ungraded_extras": [],
+      "stick_contact_fraction": [
+        1.0,
+        1.0
+      ],
+      "stick_max_grip_drift_mm": [
+        10.68,
+        13.55
+      ],
+      "instruments": {
+        "piano": {
+          "expected": 13,
+          "matched": 13,
+          "missed": 0,
+          "extra": 1,
+          "median_abs_onset_ms": 2.2
+        },
+        "drums": {
+          "expected": 16,
+          "matched": 16,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 8.2
+        },
+        "violin_1": {
+          "expected": 8,
+          "matched": 8,
+          "missed": 0,
+          "extra": 9,
+          "median_abs_onset_ms": 10.1
+        },
+        "violin_2": {
+          "expected": 8,
+          "matched": 8,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 11.4
+        },
+        "viola": {
+          "expected": 8,
+          "matched": 8,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 14.5
+        },
+        "cello": {
+          "expected": 8,
+          "matched": 8,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 5.5
+        }
+      },
+      "shared_attacks": {
+        "written_groups": 21,
+        "complete_correct_groups": 21,
+        "complete_within_50ms": 21,
+        "complete_p90_all_arrivals_ms": 26.6,
+        "complete_median_spread_ms": 19.6,
+        "complete_p90_spread_ms": 26.6,
+        "detected_groups": 21,
+        "median_spread_ms": 19.6,
+        "p90_spread_ms": 26.6
+      },
+      "piano_pedals": {},
+      "audio": {
+        "filename": "soft-dynamics-lightly-row-backbeat.flac",
+        "sha256": "c306e91be8876a145fb24ca91d330eef896e6b517aa76d13ac6830eaa12455d8",
+        "rate_hz": 48000,
+        "channels": 2,
+        "frames": 592520,
+        "linear_gain": 1.0,
+        "verified_max_sample_error": 1.1897282092832029e-07
       }
     },
     {
