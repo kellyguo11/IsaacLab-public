@@ -243,8 +243,8 @@ def prepare_playback(policy, paths, player, builder, joints, source):
         initial = target(0)
     else:
         initial = player.rest.copy()
-        initial[source] = policy.home([builder.joint_label[j] for j in joints])
         policy.bind(player, source)
+        initial[source] = policy.home([builder.joint_label[j] for j in joints])
     return initial, target
 
 

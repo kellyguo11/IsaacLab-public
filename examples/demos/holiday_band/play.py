@@ -116,9 +116,9 @@ def load_performance(args):
         raise ValueError("The demonstration teacher needs at least one note per playing lane.")
     actors = None
     if args.policies:
-        from ensemble_policy import Players
+        from free_players import load_players
 
-        actors = Players(args.policies, parts, duration, CONTROL_HZ, phrases)
+        actors = load_players(args.policies, parts, duration, CONTROL_HZ, phrases)
     return parts, phrases, duration, score_tempi, actors
 
 
@@ -133,6 +133,8 @@ def register_players(builder, hands, parts, phrases, voices, actors):
                 joint = hand.joints[0]
                 builder.joint_q[joint] = builder.joint_target_q[joint] = actors.ankles[pedal][0]
             continue
+        if hasattr(actors, "bind"):
+            actors.bind(i, hand, voices)
         up = actors.home(i, hand.names)[: len(hand.joints)] if actors else hand.prepare(part, voices)
         for idx, q in zip(hand.joints, up, strict=True):
             builder.joint_q[idx] = builder.joint_target_q[idx] = float(q)
@@ -140,9 +142,12 @@ def register_players(builder, hands, parts, phrases, voices, actors):
         place_drumstick(builder, hand)
     if actors and "grasp" in actors.lanes[1]:
         _, opening = wuji_axes(builder, ["drums"])
-        for j in opening:
-            builder.joint_q[j] *= 1.0 - float(actors.lanes[1]["opening"])
-            builder.joint_target_q[j] = builder.joint_q[j]
+        if hasattr(actors, "bind"):
+            initial = np.concatenate([actors.lanes[i]["fraction"] * actors.lanes[i]["grasp"] for i in (1, 2)])
+        else:
+            initial = np.asarray(builder.joint_q)[opening] * (1.0 - float(actors.lanes[1]["opening"]))
+        for j, q in zip(opening, initial, strict=True):
+            builder.joint_q[j] = builder.joint_target_q[j] = float(q)
 
 
 def describe_players(hands, parts, phrases, actors):
@@ -158,7 +163,7 @@ def describe_players(hands, parts, phrases, actors):
     return records
 
 
-def command_policies(actors, hands, lane_count, tick, last_force, target, drum_axes):
+def command_policies(actors, hands, lane_count, tick, last_force, target, drum_axes, body_state):
     """Write learned joint targets and finger commands into the Newton control buffer."""
     for i, hand in enumerate(hands[:lane_count]):
         command = actors.command(i, tick, last_force[i])
@@ -167,6 +172,15 @@ def command_policies(actors, hands, lane_count, tick, last_force, target, drum_a
             target[drum_axes[(i - 1) * 20 : i * 20]] = command[len(hand.joints) :]
     for pedal, trajectory in actors.ankles.items():
         target[hands[lane_count + pedal].joints] = trajectory[tick]
+
+    correction = np.zeros((2, 7))
+    if hasattr(actors, "bind"):
+        for side, hand in enumerate(hands[1:3]):
+            q = target[hand.joints]
+            tracked = hand.aim_stick(q, body_state[hand.wrist_body], body_state[hand.tool], 1 / CONTROL_HZ)
+            correction[side] = tracked - q
+            target[hand.joints] = tracked
+    return correction
 
 
 def perform(args):
@@ -476,8 +490,10 @@ def perform(args):
                     finger_positions.append(state[finger_coords])
                 if actors:
                     tick = step // (HZ // CONTROL_HZ)
-                    command_policies(actors, hands, len(parts), tick, last_force, target, drum_axes)
-                    stick_arm_trim.append(np.zeros((2, 7)))
+                    correction = command_policies(
+                        actors, hands, len(parts), tick, last_force, target, drum_axes, body_state
+                    )
+                    stick_arm_trim.append(correction)
                 else:
                     stick_arm_trim.append(
                         command_players(hands, step / HZ, last_force, body_state, target, args.release_sticks_at)
@@ -518,17 +534,18 @@ def perform(args):
             kick_status[step] = beater_skin.status.numpy()[0]
             mask = kick_status[step] & int(SensorTactile.Status.HIT | SensorTactile.Status.DEPTH_LIMIT) != 0
             kick_force[step] = KICK_KH * pitch**2 * kick_touch[step, mask].sum()
-            for bank in witnesses.values():
-                bank.read(backend.state_0, step)
             pick_force = picks.read(backend.state_0, step)
             toe_force = soles.read(backend.state_0, step)
-            digit.update(backend.state_0, backend.contacts, observables=mgr.get_solver_observables())
-            normal_force[step] = digit.force_matrix.numpy()[0, :, 2].sum()
             impacts.update(backend.state_0, backend.contacts, observables=mgr.get_solver_observables())
-            heel_sensor.update(backend.state_0, backend.contacts, observables=mgr.get_solver_observables())
-            heel_load[step] = np.abs(heel_sensor.force_matrix.numpy()[heel_rows, 0, 2])
-            support.update(backend.state_0, backend.contacts, observables=mgr.get_solver_observables())
-            support_load[step] = np.abs(support.force_matrix.numpy()[support_rows, 0, 2].sum(axis=1))
+            if not args.learning_rollout:
+                for bank in witnesses.values():
+                    bank.read(backend.state_0, step)
+                digit.update(backend.state_0, backend.contacts, observables=mgr.get_solver_observables())
+                normal_force[step] = digit.force_matrix.numpy()[0, :, 2].sum()
+                heel_sensor.update(backend.state_0, backend.contacts, observables=mgr.get_solver_observables())
+                heel_load[step] = np.abs(heel_sensor.force_matrix.numpy()[heel_rows, 0, 2])
+                support.update(backend.state_0, backend.contacts, observables=mgr.get_solver_observables())
+                support_load[step] = np.abs(support.force_matrix.numpy()[support_rows, 0, 2].sum(axis=1))
             matrix = impacts.force_matrix.numpy()
             head_load[step] = np.linalg.norm(matrix[drum_rows[:, None, None], drum_cols].sum(axis=0), axis=-1)
             drum_force[step] = mallet_feedback(drum_pressure[step], head_load[step], args.drum_part)
@@ -609,6 +626,41 @@ def perform(args):
                 *(bank.force[:n] for bank in [*witnesses.values(), picks, soles]),
             ),
         )
+        from acoustics import describe_pedals, describe_touch, pedal_comparison, render
+
+        microphone_sources = {
+            v.name: np.asarray(source_track[:pose_count])[:, i // 4] for i, v in enumerate(voices[string_start:])
+        }
+        if args.learning_rollout:
+            # All dynamics, controller feedback, tool contacts and acoustic propagation still run at stage rates.
+            # Only the display and diagnostic sensor recordings are omitted from the training return.
+            report = render(
+                args.output,
+                voices,
+                forces[:n],
+                positions[:n],
+                HZ,
+                args.listener,
+                parts,
+                dampers[:n],
+                surface_velocity[:n],
+                moving_sources=microphone_sources,
+            )
+            report.update(
+                solver_failure=solver_failure, completed_score=n >= math.ceil(duration * HZ), duration_s=n / HZ
+            )
+            (args.output / "performance.json").write_text(json.dumps(report, indent=2) + "\n")
+            np.savez_compressed(
+                args.output / "telemetry.npz",
+                dt=1 / HZ,
+                pedal_down=pedal_active[:n],
+                voices=[v.name for v in voices],
+                stick_hand_contact_N=shaft_loads[:n],
+                stick_and_wrist_xyzw=stick_poses[:pose_count],
+                stick_grip_local_m=[h.grip for h in hands[1:3]],
+            )
+            return
+
         if camera_poses:
             from waves import SURFACE_HZ
 
@@ -712,8 +764,6 @@ def perform(args):
             drum_fixture_y_m=drum_y,
         )
         (args.output / "controller.json").write_text(json.dumps(plan, indent=2) + "\n")
-        from acoustics import describe_pedals, describe_touch, pedal_comparison, render
-
         report = render(
             args.output,
             voices,
@@ -724,9 +774,7 @@ def perform(args):
             parts,
             dampers[:n],
             surface_velocity[:n],
-            moving_sources={
-                v.name: np.asarray(source_track[:pose_count])[:, i // 4] for i, v in enumerate(voices[string_start:])
-            },
+            moving_sources=microphone_sources,
         )
         resolved = int(SensorTactile.Status.HIT)
         describe_touch(
@@ -825,6 +873,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Leave both violin stations silent for separately recorded bowed parts.",
     )
+    parser.add_argument(
+        "--learning-rollout",
+        action="store_true",
+        help="Write a compact policy-training return from the physical performance.",
+    )
     parser.add_argument("--policies", type=Path, help="Directory of six trained score-conditioned actors.")
     parser.add_argument("--midi", type=Path, help="Play a multitrack MIDI ensemble score.")
     parser.add_argument("--robot-dir", type=Path, help="Local MuJoCo Menagerie unitree_g1 directory.")
@@ -859,6 +912,8 @@ if __name__ == "__main__":
     parser.add_argument("--wuji-dir", type=Path, help="First-generation Wuji description's hand directory.")
     add_launcher_args(parser)
     args = parser.parse_args()
+    if args.learning_rollout and (not args.policies or args.movie or args.capture_stage):
+        parser.error("A learning rollout requires score policies and headless recording")
     if args.bowed_desks and not args.policies:
         parser.error("--bowed-desks requires policy playback")
     if args.policies and (not args.midi or args.release_sticks_at is not None):

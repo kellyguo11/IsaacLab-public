@@ -174,9 +174,18 @@ def record(desk, bpm, destination, device, release_at=None, *, nominal_timing=Fa
             raise ValueError("This bowed-string controller supports D4, E4, F4 and G4.")
         score = notes, duration
     if policies:
-        from bow_servo import BowServo
+        from free_players import FAMILY
 
-        part = BowServo(policies / (desk + "-bow.npz"), score)
+        path = policies / (desk + "-bow.npz")
+        with np.load(path, allow_pickle=False) as data:
+            if str(data.get("family")) == FAMILY:
+                from free_bow import FreeBow
+
+                part = FreeBow(data, score)
+            else:
+                from bow_servo import BowServo
+
+                part = BowServo(path, score)
     else:
         part = BowPart(desk, bpm, nominal_timing=nominal_timing, score=score)
     if release_at is not None and not 0 <= release_at < part.duration:

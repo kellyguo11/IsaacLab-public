@@ -1,0 +1,117 @@
+# Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+"""Select a moving bow handover using held-out synthetic notes, sound and measured slip."""
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+from bowed_film import measure
+from free_players import FAMILY
+from scipy.io import wavfile
+from train_free_bows import exercise
+
+
+def qualify(args):
+    root = args.output.resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    midi = root / "qualification.mid"
+    previous = midi.read_bytes() if midi.exists() else None
+    exercise(midi, args.desk, np.random.default_rng(args.seed), args.notes)
+    if previous is not None and previous != midi.read_bytes():
+        midi.write_bytes(previous)
+        raise ValueError("Existing qualification uses a different exercise")
+    file = args.desk + "-bow.npz"
+    with np.load(args.actor, allow_pickle=False) as data:
+        if str(data.get("family")) != FAMILY or "explore" in data:
+            raise ValueError("Use a frozen demonstration-free actor")
+        actor = dict(data)
+    candidates = []
+    for path in args.grips:
+        grip = json.loads(path.read_text())
+        if grip["search_initialization"] != "joint limits":
+            raise ValueError("Use a demonstration-free grasp")
+        for fraction in args.fractions:
+            run = root / f"trial-{len(candidates):02}"
+            run.mkdir(exist_ok=True)
+            actor.update(grip=grip["finger_rad"], initial_fraction=fraction)
+            if (run / file).is_file():
+                with np.load(run / file, allow_pickle=False) as old:
+                    if set(old) != set(actor) or any(not np.array_equal(old[k], v) for k, v in actor.items()):
+                        raise ValueError("Existing qualification uses different actions")
+            else:
+                np.savez(run / file, **actor)
+            if not (run / (args.desk + "-poses.npz")).is_file():
+                with (run / "newton.log").open("w") as out:
+                    subprocess.run(
+                        [
+                            sys.executable,
+                            str(Path(__file__).with_name("concert_bows.py")),
+                            args.desk,
+                            "--midi",
+                            str(midi),
+                            "--policies",
+                            str(run),
+                            "--output",
+                            str(run),
+                            "--device",
+                            args.device,
+                        ],
+                        stdout=out,
+                        stderr=subprocess.STDOUT,
+                        check=True,
+                    )
+            rate, dry = wavfile.read(run / (args.desk + ".wav"))
+            mic = run / "stereo.wav"
+            wavfile.write(mic, rate, np.column_stack((dry, dry)))
+            audit = measure(run, args.desk, mic)
+            matched = sum(
+                n["pitch_error_cents"] is not None
+                and abs(n["pitch_error_cents"]) <= 50
+                and n["half_level_error_ms"] is not None
+                and abs(n["half_level_error_ms"]) <= 120
+                for n in audit["notes"]
+            )
+            matched = int(matched)
+            contact = audit["hand_contact"]
+            slip = audit["peak_shift_mm"]
+            good_hand = slip <= 25 and contact >= 0.98
+            grade = (good_hand, matched, sum(n["in_tune_frames"] for n in audit["notes"]), -slip)
+            candidates.append(
+                dict(
+                    source_seed=grip["seed"],
+                    initial_fraction=fraction,
+                    matched=matched,
+                    peak_shift_mm=slip,
+                    contact=contact,
+                    grade=grade,
+                )
+            )
+            best = max(range(len(candidates)), key=lambda i: candidates[i]["grade"])
+            (root / file).write_bytes((root / f"trial-{best:02}" / file).read_bytes())
+            (root / "qualification.json").write_text(
+                json.dumps(dict(seed=args.seed, selected=best, trials=candidates), indent=2) + "\n"
+            )
+            print(args.desk, candidates[-1], flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("desk", choices=("violin_1", "violin_2"))
+    parser.add_argument("--actor", type=Path, required=True)
+    parser.add_argument("--grips", nargs="+", type=Path, required=True)
+    parser.add_argument("--fractions", type=float, nargs="+", default=[0.9, 0.96, 1.0])
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--notes", type=int, default=8)
+    parser.add_argument("--seed", type=int, default=3829)
+    parser.add_argument("--device", default="cuda:0")
+    args = parser.parse_args()
+    if not all(0 <= f <= 1 for f in args.fractions):
+        parser.error("Handover fractions must be between zero and one")
+    qualify(args)
