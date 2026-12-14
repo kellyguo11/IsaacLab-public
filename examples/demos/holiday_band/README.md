@@ -6,7 +6,7 @@ Six fixture-mounted Unitree G1 humanoids fitted with first-generation Wuji hands
 
 ## Demonstration-free ensemble
 
-The score runner uses six frozen musicians. Both violinists have a plucking policy and a bowing policy. All eight sets of weights descend from searches initialized from actuator limits and bounded playing parameters. The targets were randomized MIDI exercises. The training inputs contained **zero demonstrations**. Human motion, the earlier demonstration-trained weights and the concert performances were excluded from the training set. [Training provenance](policies/demonstration-free-qualified/audition.json)
+The score runner loads six frozen musicians from `policies/demonstration-free-release`. Both violinists have a plucking policy and a bowing policy. All eight sets of weights descend from searches initialized from actuator limits and bounded playing parameters. The targets were randomized MIDI exercises. The training inputs contained **zero demonstrations**. Human motion, the earlier demonstration-trained weights and the concert performances were excluded from the training set. [Grasp and policy training](policies/demonstration-free/training.json) · [Ensemble qualification](policies/demonstration-free-qualified/audition.json) · [Tactile release training](policies/demonstration-free-release/training.json)
 
 * **Learning.** Episodic policy search varies the finger joints, contact depth, lateral position, speed and timing. Newton rollouts provide the reward through attack times, sounding pitch, unintended contacts, grasp retention and agreement on shared beats. Each desk has its own parameters. A common synthetic audition selected the checkpoint for each desk and estimated its attack latency.
 * **Grasping and playing.** Each 20-joint Wuji hand closes on a free stick or bow. The tools start aligned inside the hands, with the fingers partly closed. The drum policy tracks the moving stick head during cross-kit travel. The bowed policies use the measured stop and bow-hair contact. On two randomized fourteen-note exercises, the second violinist matched 18 notes initially, 23 after phrase training and 27 after adjusting stopping force from fingertip feedback.
@@ -24,9 +24,19 @@ run=(uv run --extra video --with 'mido==1.3.3' python)
 
 ### Recorded ensemble evaluations
 
-The frozen backbeat ensemble played all 56 written notes of *When the Saints Go Marching In* and all 61 in *Lightly Row*. Every shared entrance in both takes fell within 50 ms. The recordings also include 25 and 26 extra attacks, respectively. The revised cross-kit wrist controller completed its short training exercise, but the original full-kit *Jingle Bells* lost both sticks and Newton stopped at 19.38 s of 36.49 s. [Saints recording](media/qualified-saints-backbeat.flac) · [Lightly Row recording](media/qualified-lightly-row-backbeat.flac) · [Per-instrument measurements](media/demonstration-free-evaluation.json)
+Each recording below used the same frozen checkpoint. A plucked or struck note must excite the intended instrument voice within 120 ms of the written onset at the microphones. A bowed note must also have a measured median pitch within 50 cents. The shared-entrance column counts beats on which every written attack qualified and the first and last arrivals were within 50 ms.
 
-The initial checkpoint matched 52 of 71 notes in the four-bar bowed *Ode to Joy*. Its full-kit *Jingle Bells* stopped at 25.59 s of 36.49 s with an invalid Newton body pose. A later checkpoint matched all 56 notes in the four-bar *When the Saints Go Marching In* and all 61 in *Lightly Row*. For those recordings, respectively, 8 of 20 and 9 of 21 shared entrances were within 50 ms. [First Ode recording](media/demonstration-free-ode.flac) · [Earlier Saints recording](media/demonstration-free-saints-backbeat.flac) · [Earlier Lightly Row recording](media/demonstration-free-lightly-row-backbeat.flac)
+| Arrangement and lossless recording | Notes matched / written | Extra attacks | Shared entrances within 50 ms / written | Median spread on complete entrances |
+| --- | ---: | ---: | ---: | ---: |
+| [When the Saints Go Marching In, pizzicato](media/release-saints-backbeat.flac) | 56 / 56 | 9 | 20 / 20 | 14.7 ms |
+| [Lightly Row, pizzicato](media/release-lightly-row-backbeat.flac) | 61 / 61 | 10 | 21 / 21 | 18.4 ms |
+| [Frère Jacques, bowed violins and piano pedals](media/release-frere-jacques-pedals.flac) | 60 / 61 | 0† | 12 / 15 | 28.4 ms |
+
+† Unwritten bowed attacks are ungraded. The figure counts extras on piano, drums and plucked strings. The release and timing baselines, all six individual grades, physical pedal travel, grasp measurements, and score, weight and audio fingerprints are available in the [evaluation report](media/demonstration-free-evaluation.json). Each FLAC uses one playback gain for the entire stereo recording.
+
+The original full-kit *Jingle Bells* requires the drummer to move between hi-hat, rack tom, snare, floor tom and ride. The first independent checkpoint stopped at 25.59 s of 36.49 s. With the revised wrist controller, the drummer lost both sticks and Newton stopped at 19.38 s. The backbeat arrangements keep the note times and replace the traveling tom and ride attacks with hi-hat and snare. The four-bar *Frère Jacques* retains traveling right-stick parts.
+
+The first independently trained actors matched 52 of 71 notes in the bowed *Ode to Joy*. The first velocity-dependent players matched all notes in both *Saints* and *Lightly Row*, with 8 of 20 and 9 of 21 shared entrances within 50 ms. The next ensemble brought those counts to 20 of 20 and 21 of 21, with 25 and 26 extra attacks. [First Ode recording](media/demonstration-free-ode.flac) · [Earlier Saints recording](media/qualified-saints-backbeat.flac) · [Earlier Lightly Row recording](media/qualified-lightly-row-backbeat.flac)
 
 To train fresh policies, use the following sequence in the Newton CUDA environment. The `--parent` and `--proposal` options can also continue a previous demonstration-free search. Use a new output directory for a new experiment.
 
