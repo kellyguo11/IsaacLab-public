@@ -26,6 +26,8 @@ class FreeBow:
         self.grip = np.array(data["grip"])
         self.hold_gap = float(data.get("hold_gap", 0.0))
         self.stop_gain = float(data.get("stop_gain", 0.0))
+        self.normal_gain = float(data.get("normal_gain", 0.0))
+        self.force_bias = 0.0
         self.initial_fraction = float(data["initial_fraction"]) if "initial_fraction" in data else float(data["seated"])
         self.params = np.array(data["params"])
         self.explore = np.array(data["explore"]) if "explore" in data else None
@@ -138,6 +140,18 @@ class FreeBow:
 
     def command(self, tick, sensors):
         action = self.actions[tick]
+        if self.normal_gain:
+            # Close the loop on the measured stopping force after large shifts and finger lifts.
+            # The speaking length still comes exclusively from the simulated pressure centroid.
+            requested = action[-2]
+            if requested > 0.6:
+                error = max(requested, 1.45) - sensors[0]
+                self.force_bias = np.clip(self.force_bias + self.normal_gain * error / 200, 0.0, 2.2)
+            else:
+                self.force_bias = 0.0
+            if self.force_bias:
+                action = action.copy()
+                action[-2] = min(4.0, requested + self.force_bias)
         if not self.stop_gain:
             return action
         goal = self.goal[tick]

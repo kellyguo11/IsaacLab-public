@@ -5,6 +5,9 @@
 
 """Score-conditioned contact policies learned from the instrument's own Newton rollouts."""
 
+import hashlib
+import io
+
 import numpy as np
 from posture import QUARTET
 from scipy.optimize import least_squares
@@ -95,12 +98,22 @@ class ContactPlayers:
         self.last_event = {}
         self.contact_integral = {}
         self.lift = {}
+        self.actor_sha256 = {}
         for desk in DESKS:
-            with np.load(directory / (desk + ".npz"), allow_pickle=False) as data:
+            file = directory / (desk + ".npz")
+            payload = file.read_bytes()
+            self.actor_sha256[file.name] = hashlib.sha256(payload).hexdigest()
+            with np.load(io.BytesIO(payload), allow_pickle=False) as data:
                 if str(data.get("family")) != FAMILY:
                     raise ValueError(f"Incompatible {desk} policy in {directory}")
                 self.actors[desk] = dict(data)
         for i in (1, 2):
+            drum = self.actors["drums"]
+            if len({n.voice for n in parts[i]}) > 1 and f"transfer_params_{i}" in drum:
+                drum[f"params_{i}"] = drum[f"transfer_params_{i}"]
+                drum[f"grip_{i}"] = drum[f"transfer_grip_{i}"]
+                drum[f"grip_initial_{i}"] = drum[f"transfer_fraction_{i}"]
+                drum.pop(f"velocity_knots_{i}", None)
             self.lanes[i].update(
                 grasp=self.actors["drums"][f"grip_{i}"],
                 fraction=float(self.actors["drums"].get(f"grip_initial_{i}", 0.0)),

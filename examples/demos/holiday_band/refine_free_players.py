@@ -116,6 +116,18 @@ def fit(parent, episodes, output, kit=None):
     )
 
 
+def verify_inputs(take, midi, policy):
+    """Verify the score and all six frozen actors against the actual Newton take."""
+    data = json.loads((take / "inputs.json").read_text())
+    same_score = data["midi_sha256"] == hashlib.sha256(midi.read_bytes()).hexdigest()
+    same_actors = all(
+        data["actors"].get(d + ".npz") == hashlib.sha256((policy / (d + ".npz")).read_bytes()).hexdigest()
+        for d in DESKS
+    )
+    if data["family"] != FAMILY or not same_score or not same_actors:
+        raise ValueError(f"Audition input hashes or policy family differ from {take}")
+
+
 def fit_stationary_kit(actors, midi, take, parent):
     """Fit approach depth by velocity from a physical stationary-tool calibration exercise."""
     from policy_review import review
@@ -123,16 +135,8 @@ def fit_stationary_kit(actors, midi, take, parent):
     review(take, midi)
     score, _, _ = read_score(midi)
     report = json.loads((take / "performance.json").read_text())
-    family = report.get("policy_family")
-    if family is None and (take / "inputs.json").is_file():
-        inputs = json.loads((take / "inputs.json").read_text())
-        same_score = inputs["midi_sha256"] == hashlib.sha256(midi.read_bytes()).hexdigest()
-        same_actors = all(
-            inputs["actors"].get(d + ".npz") == hashlib.sha256((parent / (d + ".npz")).read_bytes()).hexdigest()
-            for d in DESKS
-        )
-        family = inputs["family"] if same_score and same_actors else None
-    if not report["completed_score"] or report.get("control_source") != "policy" or family != FAMILY:
+    verify_inputs(take, midi, parent)
+    if not report["completed_score"] or report.get("control_source") != "policy":
         raise ValueError("Kit calibration requires a complete policy rollout")
     with np.load(take / "telemetry.npz") as data:
         names = data["voices"].tolist()

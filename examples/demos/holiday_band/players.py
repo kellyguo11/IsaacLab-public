@@ -499,6 +499,7 @@ class Hand:
             self.aim_correction *= np.exp(-dt / 0.12)
             return np.clip(command + self.aim_correction, *self.limits)
         self.measured_offset += (1 - np.exp(-dt / 0.045)) * (offset - self.measured_offset)
+        nominal = command
         if head_target is not None:
             if not hasattr(self, "servo_angles"):
                 self.servo_angles = command.copy()
@@ -523,7 +524,8 @@ class Hand:
             velocity *= min(1.0, 1.3 / max(np.linalg.norm(velocity), 1e-8))
             rotation = (self.transfer_orientation * Rotation.from_matrix(frame).inv()).as_rotvec()
             task = np.vstack([arm_jac, 0.044 * angular[:, self.dofidx], 0.022 * np.eye(len(command))])
-            desired = np.r_[velocity, 0.044 * 3 * rotation, np.zeros(len(command))]
+            posture_rate = np.clip(4 * (nominal - command), -3.0, 3.0)
+            desired = np.r_[velocity, 0.044 * 3 * rotation, 0.022 * posture_rate]
             rate = np.clip(np.linalg.lstsq(task, desired, rcond=None)[0], -4.5, 4.5)
             self.servo_velocity += np.clip(rate - self.servo_velocity, -55 * dt, 55 * dt)
             self.servo_angles = np.clip(command + dt * self.servo_velocity, *self.limits)

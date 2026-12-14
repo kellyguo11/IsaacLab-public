@@ -1,0 +1,483 @@
+{
+  "score_sha256": "9d7c202477c0c9a0e0c5e99800565c42b2b888536af1666d92f51e9a6e7eeec9",
+  "selection": {
+    "piano": {
+      "candidate": "demonstration-free",
+      "actor_sha256": "7998feade31afbdd18ceb28a770cc5006f94d11292061464cfbfc7012acf37f7",
+      "results": {
+        "expected": 6,
+        "matched": 6,
+        "missed": 0,
+        "extra": 0,
+        "median_abs_onset_ms": 5.3
+      },
+      "latencies_s": {
+        "C4": 0.0038153747288336426,
+        "D4": 0.027448042965747693,
+        "E4": -0.00088255436781004,
+        "F4": -0.002111856503334527,
+        "G4": -0.001401307319620256
+      }
+    },
+    "drums": {
+      "candidate": "reward-fit",
+      "actor_sha256": "63290da893a65ec61fe1d5c09a36b92c939c3c1e8af32f9a81698d6c5bcfa1c7",
+      "results": {
+        "expected": 18,
+        "matched": 14,
+        "missed": 4,
+        "extra": 0,
+        "median_abs_onset_ms": 10.5
+      },
+      "latencies_s": {
+        "hi_hat": -0.00653917208578525,
+        "snare": 0.02404934933534486,
+        "kick": 0.0022224926681767565
+      },
+      "physical_depth_calibration": {
+        "hi_hat": {
+          "expected": 6,
+          "matched": 2,
+          "hand_contact": 1.0
+        },
+        "snare": {
+          "expected": 6,
+          "matched": 6,
+          "hand_contact": 1.0
+        }
+      },
+      "cross_kit_actor_sha256": "ee6ab209bd0273a51343f6982ea56cb30e8116420e1b9a1be46b3e8ea5cd7e5e"
+    },
+    "violin_1": {
+      "candidate": "demonstration-free",
+      "actor_sha256": "1e2860bb5f25f68f1bc3e23488b2cdabc9de483b05e5569ac867b49ad6687aea",
+      "results": {
+        "expected": 6,
+        "matched": 6,
+        "missed": 0,
+        "extra": 9,
+        "median_abs_onset_ms": 14.8
+      },
+      "latencies_s": {
+        "violin_1_62": -0.0038335982526226664,
+        "violin_1_69": 0.0054401284997789845,
+        "violin_1_76": 0.014866839448333058
+      },
+      "bow_actor_sha256": "1dc3b374ec1da074e3d0c0c0345744e77bc6c629e256e65f180f93aa7b64cfbb"
+    },
+    "violin_2": {
+      "candidate": "reward-fit",
+      "actor_sha256": "b0a142c0bb68bb25c5d0e4c724426534a1533647e43ed6a4254852028c87f60e",
+      "results": {
+        "expected": 6,
+        "matched": 6,
+        "missed": 0,
+        "extra": 5,
+        "median_abs_onset_ms": 9.2
+      },
+      "latencies_s": {
+        "violin_2_55": 0.0024588695481478685,
+        "violin_2_69": -0.009663777577248478
+      },
+      "bow_actor_sha256": "b6454e89ee69ccaa9a57582f86fd5559be11b1ec505a499cb962a31718710336"
+    },
+    "viola": {
+      "candidate": "reward-fit",
+      "actor_sha256": "dbd3347e01eec4c6be9f1e6be7ac0457dab911affec3abe283aefc4f5774188d",
+      "results": {
+        "expected": 6,
+        "matched": 6,
+        "missed": 0,
+        "extra": 3,
+        "median_abs_onset_ms": 4.5
+      },
+      "latencies_s": {
+        "viola_48": -0.001968680973375325,
+        "viola_55": -0.00921928033874413
+      }
+    },
+    "cello": {
+      "candidate": "demonstration-free",
+      "actor_sha256": "627e96a5ec465cbf12c47d74de6894651efdbaafa8956c84ea51652b9223d6d8",
+      "results": {
+        "expected": 6,
+        "matched": 6,
+        "missed": 0,
+        "extra": 0,
+        "median_abs_onset_ms": 21.3
+      },
+      "latencies_s": {
+        "cello_36": 0.01683078448196427,
+        "cello_43": -0.0069194767502554376
+      }
+    }
+  },
+  "actor_sha256": {
+    "cello.npz": "b2a4389fcf736fd84490f4b1ce1419b5423ef9c863f90ed86844cf4c240d3c74",
+    "drums.npz": "3394e5fc0f7d9a19e2c318cab307b9246f79421e7d47b2d76655a287c90778e7",
+    "piano.npz": "91f9309922a4a61b90fa654c64dae5824b2b5e34f9127cedc36ceb6d820a5a5c",
+    "viola.npz": "d958f183f2d9cc681166e84f9670e90cffa0a6d9d0a219df59af298df8638577",
+    "violin_1-bow.npz": "1dc3b374ec1da074e3d0c0c0345744e77bc6c629e256e65f180f93aa7b64cfbb",
+    "violin_1.npz": "752743b8b6b0c4252e1f65154e41f136e4471701eea2f89187293ba550645253",
+    "violin_2-bow.npz": "b6454e89ee69ccaa9a57582f86fd5559be11b1ec505a499cb962a31718710336",
+    "violin_2.npz": "b786b8a07f429adfabb0a13cb489f0a533b4d9bb951793b0869f24dbdc4a58d1"
+  },
+  "demos": 0,
+  "initial_checkpoint": "de56b3f88c78969293042eed2b8aceaaeac173d5",
+  "strike_experiments": {
+    "contact": [
+      {
+        "episode": "round-00",
+        "score_sha256": "59e3d5d031dd8d5331598239e29f62e9e653af9b59111c18b86219ed8d4806fd",
+        "completed": false,
+        "duration_s": 4.925833333333333,
+        "solver_failure": "Newton returned an invalid body pose at 4.9267 s."
+      },
+      {
+        "episode": "round-01",
+        "score_sha256": "7dbe97a0956871a64acf2ab669520a7056eccb1e30d51737f36a9537e1d419b7",
+        "completed": false,
+        "duration_s": 0.9083333333333333,
+        "solver_failure": "Newton returned an invalid body pose at 0.9092 s."
+      },
+      {
+        "episode": "round-02",
+        "score_sha256": "1349021b6464be480d67d8d895b8489e8a7a50d370865794973cdefdc46ab7a6",
+        "completed": true,
+        "duration_s": 6.7908333333333335,
+        "solver_failure": null
+      }
+    ],
+    "moving-training": [
+      {
+        "episode": "round-00",
+        "score_sha256": "3ba879d1d6b2b4c101ccc95aa60789461e6377edaddac67a666287526bc9b501",
+        "completed": true,
+        "duration_s": 5.645,
+        "solver_failure": null
+      },
+      {
+        "episode": "round-01",
+        "score_sha256": "b19a17e0814e45a9a2946dbbb3f0adcefbe172d7d35fe35949966c2eb6e0eec2",
+        "completed": true,
+        "duration_s": 5.645,
+        "solver_failure": null
+      }
+    ],
+    "stage-training": [
+      {
+        "episode": "round-00",
+        "score_sha256": "52b489e708709ec12438eaf9e15a6e672f6ebfe1682695af0252aa07cbbcdebb",
+        "completed": true,
+        "duration_s": 4.9525,
+        "solver_failure": null
+      },
+      {
+        "episode": "round-01",
+        "score_sha256": "8d285d8551e7d6aca8563e616cddeb0c3e1785f5468e2bace7f427b5fc24425e",
+        "completed": false,
+        "duration_s": 2.4975,
+        "solver_failure": "Newton returned an invalid body pose at 2.4983 s."
+      },
+      {
+        "episode": "round-02",
+        "score_sha256": "07e8f4c6193a99d549bc4cdb949808d4d80696dc203d957da637efc63d5d2349",
+        "completed": true,
+        "duration_s": 4.629166666666666,
+        "solver_failure": null
+      },
+      {
+        "episode": "round-03",
+        "score_sha256": "71c9ef34af73021a4555373a3d355b4a44e112a2b743a45191af0fb45705537f",
+        "completed": false,
+        "duration_s": 2.930833333333333,
+        "solver_failure": "Newton returned an invalid body pose at 2.9317 s."
+      },
+      {
+        "episode": "round-04",
+        "score_sha256": "14e3d206a7483cd81576e0803c26cc8237a10da82f6f897ebd7e6f9a8be183ed",
+        "completed": false,
+        "duration_s": 0.9758333333333333,
+        "solver_failure": "Newton returned an invalid body pose at 0.9767 s."
+      }
+    ],
+    "pluck-training": [
+      {
+        "episode": "round-00",
+        "score_sha256": "934063e05bea79ae4e560deb40d5b8086750488905631cbf8cfe6d95bbdc7ea9",
+        "completed": false,
+        "duration_s": 3.3108333333333335,
+        "solver_failure": "Newton returned an invalid body pose at 3.3117 s."
+      },
+      {
+        "episode": "round-01",
+        "score_sha256": "aa0d4f5600d6273e2f585e057fa4370ce3fa4bfc2ab36d70e48f6e23ff4db73e",
+        "completed": false,
+        "duration_s": 2.388333333333333,
+        "solver_failure": "Newton returned an invalid body pose at 2.3892 s."
+      },
+      {
+        "episode": "round-02",
+        "score_sha256": "5a86f1c20f14796a9bc254ec619a8c32eb6f4f7654555ea4c661d69b8ad7b855",
+        "completed": false,
+        "duration_s": 4.985,
+        "solver_failure": "Newton returned an invalid body pose at 4.9858 s."
+      },
+      {
+        "episode": "round-03",
+        "score_sha256": "955ee0e902311fff5a15bfd01620c4d4f787d4e3b86ebd0d07f7624d85578e57",
+        "completed": false,
+        "duration_s": 4.808333333333334,
+        "solver_failure": "Newton returned an invalid body pose at 4.8092 s."
+      }
+    ],
+    "transfer-search": [
+      {
+        "episode": "round-00",
+        "score_sha256": "ddad41f1a9bcb512185010f43eaf6ea34115afe33a3803504b357c11b228361f",
+        "completed": false,
+        "duration_s": 1.6183333333333334,
+        "solver_failure": "Newton returned an invalid body pose at 1.6192 s."
+      },
+      {
+        "episode": "round-01",
+        "score_sha256": "6d2f5568c17bf7a0c87bb2550fa7347e8d1d05d12703ba1ea0e33725963492e5",
+        "completed": false,
+        "duration_s": 0.9825,
+        "solver_failure": "Newton returned an invalid body pose at 0.9833 s."
+      },
+      {
+        "episode": "round-02",
+        "score_sha256": "43fcdf933c068171116a6063434fd70043e5356cb2c8bba4b1904c0fde452cd7",
+        "completed": true,
+        "duration_s": 5.614166666666667,
+        "solver_failure": null
+      }
+    ]
+  },
+  "stationary_calibration": {
+    "actors": {
+      "cello.npz": "c74a0e38b4dbbe8fe23ee5a19054a95f60e7dd1456a917065d03042dc4e93912",
+      "viola.npz": "dbd3347e01eec4c6be9f1e6be7ac0457dab911affec3abe283aefc4f5774188d",
+      "violin_2.npz": "b0a142c0bb68bb25c5d0e4c724426534a1533647e43ed6a4254852028c87f60e",
+      "violin_1.npz": "a3db7f6cd4bd79593b76773890927ae07a1d059bd3fee1d669f7d7deac015aa5",
+      "drums.npz": "63290da893a65ec61fe1d5c09a36b92c939c3c1e8af32f9a81698d6c5bcfa1c7",
+      "piano.npz": "c23f318ba84c3bb3b42399b5c47efbea8f23d149e2f5a9a035003790f21b04ed"
+    },
+    "midi_sha256": "9d7c202477c0c9a0e0c5e99800565c42b2b888536af1666d92f51e9a6e7eeec9",
+    "family": "contact-search-v1"
+  },
+  "cross_kit_handover": {
+    "kind": "stick-left",
+    "search_initialization": "joint limits",
+    "opening_fraction": 1.0,
+    "cad_proposals": false,
+    "moving_wrist": true,
+    "contact_pipeline": "stage",
+    "parent_seed": 3601,
+    "initial_fraction": 0.85,
+    "initial_fingers": "candidate",
+    "seed": 4271,
+    "finger_rad": [
+      0.04749999940395355,
+      0.5521107969874358,
+      0.9086862479449476,
+      1.009614824606075,
+      0.8021711345893308,
+      -0.3685871947320288,
+      0.31949090628654814,
+      0.804015094265276,
+      0.3790152745984764,
+      -0.3191900763011846,
+      0.3824479088455774,
+      0.6047703791492378,
+      0.3421831274323876,
+      0.03970301176483301,
+      0.23767389201787148,
+      0.9766836181928739,
+      1.5088870698036445,
+      -0.3523918389751247,
+      -0.3069800941134993,
+      -0.4683000147342682
+    ],
+    "generations": 8,
+    "return_history": [
+      -0.00920514857012707,
+      -0.007246920616674595,
+      -0.008623274630304737,
+      -0.007556691919164143,
+      -0.008156688725040495,
+      -0.007484713468219759,
+      -0.006902665847058608,
+      -0.007811031686555173
+    ],
+    "learned": {
+      "retained": 8,
+      "worlds": 8,
+      "median_worst_gap_mm": 6.034588922314323,
+      "median_worst_angle_deg": 7.000607863345601
+    },
+    "open_control": {
+      "retained": 0,
+      "worlds": 8,
+      "median_worst_gap_mm": 1889.5530372857886,
+      "median_worst_angle_deg": 169.55126140373136
+    }
+  },
+  "cross_kit_exercise": {
+    "score_sha256": "ddad41f1a9bcb512185010f43eaf6ea34115afe33a3803504b357c11b228361f",
+    "previous_solver_failure_s": 1.6183333333333334,
+    "completed_duration_s": 5.944166666666667,
+    "contact_fraction": [
+      0.9995794195990467,
+      1.0
+    ],
+    "grip_drift_mm": [
+      9.01,
+      24.68
+    ],
+    "left_correct": 1,
+    "left_expected": 8,
+    "scope": "Continuous wrist servo qualification before adding a null-space posture objective. Final models are graded on the concert recordings."
+  },
+  "bow_II_training": {
+    "seed": 6463,
+    "initial_grip_fraction": 0.96,
+    "episodes": [
+      {
+        "score_sha256": "933589dfd9766db652d6fc5c22178a366673285950e69aedef97371decb1c45a",
+        "notes": 12
+      },
+      {
+        "score_sha256": "45c41666332b0ca3666c4826ff213e85414b3d510682e913437c63283ca3e34a",
+        "notes": 12
+      },
+      {
+        "score_sha256": "8f09c081f0ef1e925f23ed1fe076c82fd0d8222bfd0945e70afbadd7a3794e33",
+        "notes": 12
+      },
+      {
+        "score_sha256": "7603d1d50089e7d775bf90ec4aebefdfefea08b804bc3c2ea707f86126fd89b4",
+        "notes": 12
+      },
+      {
+        "score_sha256": "10f110491b636cfc3c937a203482464322e62bfe6eb1614de17216dc61c53091",
+        "notes": 12
+      }
+    ],
+    "validation": [
+      {
+        "score_sha256": "754e75d7becd0ac8235ea1ae457502d9a57f3560e6c13bbafb20af90956c2050",
+        "results": [
+          {
+            "candidate": "frozen",
+            "correct": 12,
+            "notes": 14,
+            "in_tune_frames": 287,
+            "slip_mm": 15.337416325428462,
+            "contact": 1.0
+          },
+          {
+            "candidate": "finger-servo",
+            "correct": 10,
+            "notes": 14,
+            "in_tune_frames": 250,
+            "slip_mm": 15.321137121971491,
+            "contact": 1.0
+          },
+          {
+            "candidate": "trained",
+            "correct": 11,
+            "notes": 14,
+            "in_tune_frames": 255,
+            "slip_mm": 17.009729873364545,
+            "contact": 1.0
+          }
+        ]
+      },
+      {
+        "score_sha256": "8028b8774048bbd4b1a20bf7186870c43086407be19a552cd48bef2efad0cec6",
+        "results": [
+          {
+            "candidate": "frozen",
+            "correct": 6,
+            "notes": 14,
+            "contact": 1.0,
+            "slip_mm": 12.678731608333857,
+            "by_pitch": {
+              "62": [
+                1,
+                2
+              ],
+              "64": [
+                3,
+                3
+              ],
+              "65": [
+                1,
+                3
+              ],
+              "67": [
+                1,
+                6
+              ]
+            },
+            "in_tune_frames": 70
+          },
+          {
+            "candidate": "finger-servo",
+            "correct": 11,
+            "notes": 14,
+            "contact": 1.0,
+            "slip_mm": 12.74390501185876,
+            "by_pitch": {
+              "62": [
+                2,
+                2
+              ],
+              "64": [
+                3,
+                3
+              ],
+              "65": [
+                3,
+                3
+              ],
+              "67": [
+                3,
+                6
+              ]
+            },
+            "in_tune_frames": 146
+          },
+          {
+            "candidate": "trained",
+            "correct": 12,
+            "notes": 14,
+            "contact": 1.0,
+            "slip_mm": 11.67996637519795,
+            "by_pitch": {
+              "62": [
+                2,
+                2
+              ],
+              "64": [
+                3,
+                3
+              ],
+              "65": [
+                3,
+                3
+              ],
+              "67": [
+                4,
+                6
+              ]
+            },
+            "in_tune_frames": 133
+          }
+        ]
+      }
+    ]
+  }
+}

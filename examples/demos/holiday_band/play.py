@@ -6,6 +6,7 @@
 """Perform Jingle Bells with a G1 chamber ensemble in Isaac Lab's Newton backend."""
 
 import argparse
+import hashlib
 import json
 import math
 from contextlib import ExitStack
@@ -189,6 +190,18 @@ def command_policies(actors, hands, lane_count, tick, last_force, target, drum_a
             correction[side] = tracked - q
             target[hand.joints] = tracked
     return correction
+
+
+def prepare_recording(args, actors):
+    """Record stable score and actor fingerprints at the start of each physical take."""
+    args.output.mkdir(exist_ok=True, parents=True)
+    if hasattr(actors, "actor_sha256"):
+        inputs = dict(
+            family=actors.family,
+            actors=actors.actor_sha256,
+            midi_sha256=hashlib.sha256(args.midi.read_bytes()).hexdigest(),
+        )
+        (args.output / "inputs.json").write_text(json.dumps(inputs, indent=2) + "\n")
 
 
 def perform(args):
@@ -415,7 +428,7 @@ def perform(args):
         feedback_force = np.zeros(ticks)
         joint_ids = np.concatenate([h.joints for h in hands])
         index_force = 0
-        args.output.mkdir(exist_ok=True, parents=True)
+        prepare_recording(args, actors)
         film = None
         if args.movie:
             if not sim.visualizers:

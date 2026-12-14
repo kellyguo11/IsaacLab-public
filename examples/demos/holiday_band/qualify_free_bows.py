@@ -38,10 +38,14 @@ def qualify(args):
         grip = json.loads(path.read_text())
         if grip["search_initialization"] != "joint limits":
             raise ValueError("Use a demonstration-free grasp")
-        for fraction, gain in product(args.fractions, args.stop_gains):
+        for fraction, gain, normal_gain in product(args.fractions, args.stop_gains, args.normal_gains):
             run = root / f"trial-{len(candidates):02}"
             run.mkdir(exist_ok=True)
             actor.update(grip=grip["finger_rad"], initial_fraction=fraction, stop_gain=gain)
+            if normal_gain:
+                actor["normal_gain"] = normal_gain
+            else:
+                actor.pop("normal_gain", None)
             if (run / file).is_file():
                 with np.load(run / file, allow_pickle=False) as old:
                     if set(old) != set(actor) or any(not np.array_equal(old[k], v) for k, v in actor.items()):
@@ -88,6 +92,7 @@ def qualify(args):
                 dict(
                     source_seed=grip["seed"],
                     stop_gain=gain,
+                    normal_gain=normal_gain,
                     initial_fraction=fraction,
                     matched=matched,
                     peak_shift_mm=slip,
@@ -114,6 +119,13 @@ if __name__ == "__main__":
         nargs="+",
         default=[0.0],
         help="Audition fingertip feedback gains on the same physical exercise.",
+    )
+    parser.add_argument(
+        "--normal-gains",
+        type=float,
+        nargs="+",
+        default=[0.0],
+        help="Audition integral gains for measured fingerboard force.",
     )
     parser.add_argument("--fractions", type=float, nargs="+", default=[0.9, 0.96, 1.0])
     parser.add_argument("--output", type=Path, required=True)
