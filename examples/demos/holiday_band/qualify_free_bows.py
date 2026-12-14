@@ -6,6 +6,7 @@
 """Select a moving bow handover using held-out synthetic notes, sound and measured slip."""
 
 import argparse
+import hashlib
 import json
 import subprocess
 import sys
@@ -19,15 +20,77 @@ from scipy.io import wavfile
 from train_free_bows import exercise
 
 
+def audition(args, run, midi, take):
+    take.mkdir(exist_ok=True)
+    if not (take / (args.desk + "-poses.npz")).is_file():
+        with (take / "newton.log").open("w") as out:
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(Path(__file__).with_name("concert_bows.py")),
+                    args.desk,
+                    "--midi",
+                    str(midi),
+                    "--policies",
+                    str(run),
+                    "--output",
+                    str(take),
+                    "--device",
+                    args.device,
+                ],
+                stdout=out,
+                stderr=subprocess.STDOUT,
+                check=True,
+            )
+    rate, dry = wavfile.read(take / (args.desk + ".wav"))
+    mic = take / "stereo.wav"
+    wavfile.write(mic, rate, np.column_stack((dry, dry)))
+    audit = measure(take, args.desk, mic)
+    matched = sum(
+        n["pitch_error_cents"] is not None
+        and abs(n["pitch_error_cents"]) <= 50
+        and n["half_level_error_ms"] is not None
+        and abs(n["half_level_error_ms"]) <= 120
+        for n in audit["notes"]
+    )
+    matched = int(matched)
+    contact = audit["hand_contact"]
+    slip = audit["peak_shift_mm"]
+    return dict(
+        matched=matched,
+        notes=len(audit["notes"]),
+        tuned_frames=sum(n["in_tune_frames"] for n in audit["notes"]),
+        peak_shift_mm=slip,
+        contact=contact,
+    )
+
+
 def qualify(args):
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
-    midi = root / "qualification.mid"
-    previous = midi.read_bytes() if midi.exists() else None
-    exercise(midi, args.desk, np.random.default_rng(args.seed), args.notes, phrases=args.phrases)
-    if previous is not None and previous != midi.read_bytes():
-        midi.write_bytes(previous)
-        raise ValueError("Existing qualification uses a different exercise")
+    if args.scores:
+        scores = []
+        for i, source in enumerate(args.scores):
+            midi = root / f"qualification-{i:02}.mid"
+            data = source.read_bytes()
+            if midi.exists() and midi.read_bytes() != data:
+                raise ValueError("Existing qualification uses a different exercise")
+            midi.write_bytes(data)
+            scores.append(midi)
+    else:
+        midi = root / "qualification.mid"
+        previous = midi.read_bytes() if midi.exists() else None
+        exercise(midi, args.desk, np.random.default_rng(args.seed), args.notes, phrases=args.phrases)
+        if previous is not None and previous != midi.read_bytes():
+            midi.write_bytes(previous)
+            raise ValueError("Existing qualification uses a different exercise")
+        scores = [midi]
+    manifest = [hashlib.sha256(m.read_bytes()).hexdigest() for m in scores]
+    previous = root / "qualification.json"
+    if previous.is_file():
+        prior = json.loads(previous.read_text()).get("score_sha256")
+        if prior != manifest and (prior is not None or args.scores):
+            raise ValueError("Stored rollouts were collected on a different score set")
     file = args.desk + "-bow.npz"
     with np.load(args.actor, allow_pickle=False) as data:
         if str(data.get("family")) != FAMILY or "explore" in data:
@@ -52,42 +115,14 @@ def qualify(args):
                         raise ValueError("Existing qualification uses different actions")
             else:
                 np.savez(run / file, **actor)
-            if not (run / (args.desk + "-poses.npz")).is_file():
-                with (run / "newton.log").open("w") as out:
-                    subprocess.run(
-                        [
-                            sys.executable,
-                            str(Path(__file__).with_name("concert_bows.py")),
-                            args.desk,
-                            "--midi",
-                            str(midi),
-                            "--policies",
-                            str(run),
-                            "--output",
-                            str(run),
-                            "--device",
-                            args.device,
-                        ],
-                        stdout=out,
-                        stderr=subprocess.STDOUT,
-                        check=True,
-                    )
-            rate, dry = wavfile.read(run / (args.desk + ".wav"))
-            mic = run / "stereo.wav"
-            wavfile.write(mic, rate, np.column_stack((dry, dry)))
-            audit = measure(run, args.desk, mic)
-            matched = sum(
-                n["pitch_error_cents"] is not None
-                and abs(n["pitch_error_cents"]) <= 50
-                and n["half_level_error_ms"] is not None
-                and abs(n["half_level_error_ms"]) <= 120
-                for n in audit["notes"]
-            )
-            matched = int(matched)
-            contact = audit["hand_contact"]
-            slip = audit["peak_shift_mm"]
-            good_hand = slip <= 25 and contact >= 0.98
-            grade = (good_hand, matched, sum(n["in_tune_frames"] for n in audit["notes"]), -slip)
+            observations = [
+                audition(args, run, midi, run if len(scores) == 1 else run / f"score-{i:02}")
+                for i, midi in enumerate(scores)
+            ]
+            contact = min(obs["contact"] for obs in observations)
+            slip = max(obs["peak_shift_mm"] for obs in observations)
+            matched = sum(obs["matched"] for obs in observations)
+            grade = (slip <= 25 and contact >= 0.98, matched, sum(obs["tuned_frames"] for obs in observations), -slip)
             candidates.append(
                 dict(
                     source_seed=grip["seed"],
@@ -98,12 +133,22 @@ def qualify(args):
                     peak_shift_mm=slip,
                     contact=contact,
                     grade=grade,
+                    observations=observations,
                 )
             )
             best = max(range(len(candidates)), key=lambda i: candidates[i]["grade"])
             (root / file).write_bytes((root / f"trial-{best:02}" / file).read_bytes())
             (root / "qualification.json").write_text(
-                json.dumps(dict(seed=args.seed, selected=best, trials=candidates), indent=2) + "\n"
+                json.dumps(
+                    dict(
+                        seed=args.seed if not args.scores else None,
+                        score_sha256=manifest,
+                        selected=best,
+                        trials=candidates,
+                    ),
+                    indent=2,
+                )
+                + "\n"
             )
             print(args.desk, candidates[-1], flush=True)
 
@@ -132,6 +177,9 @@ if __name__ == "__main__":
     parser.add_argument("--notes", type=int, default=8)
     parser.add_argument(
         "--phrases", action="store_true", help="Qualify on repeated pitches, soft dynamics and varied lengths."
+    )
+    parser.add_argument(
+        "--scores", type=Path, nargs="+", help="Audition every candidate on the same set of MIDI exercises."
     )
     parser.add_argument("--seed", type=int, default=3829)
     parser.add_argument("--device", default="cuda:0")

@@ -79,7 +79,7 @@
         "violin_2_55": 0.0024588695481478685,
         "violin_2_69": -0.009663777577248478
       },
-      "bow_actor_sha256": "b6454e89ee69ccaa9a57582f86fd5559be11b1ec505a499cb962a31718710336"
+      "bow_actor_sha256": "7f02fb7f317206874574566791d23af0d462322c3f214c79c208e35542afdf90"
     },
     "viola": {
       "candidate": "reward-fit",
@@ -119,7 +119,7 @@
     "viola.npz": "d958f183f2d9cc681166e84f9670e90cffa0a6d9d0a219df59af298df8638577",
     "violin_1-bow.npz": "1dc3b374ec1da074e3d0c0c0345744e77bc6c629e256e65f180f93aa7b64cfbb",
     "violin_1.npz": "752743b8b6b0c4252e1f65154e41f136e4471701eea2f89187293ba550645253",
-    "violin_2-bow.npz": "b6454e89ee69ccaa9a57582f86fd5559be11b1ec505a499cb962a31718710336",
+    "violin_2-bow.npz": "7f02fb7f317206874574566791d23af0d462322c3f214c79c208e35542afdf90",
     "violin_2.npz": "b786b8a07f429adfabb0a13cb489f0a533b4d9bb951793b0869f24dbdc4a58d1"
   },
   "demos": 0,
@@ -478,6 +478,68 @@
           }
         ]
       }
-    ]
+    ],
+    "normal_force_qualification": {
+      "selection": "Maximize retained grasps in both random phrases, then pitch-and-onset matches, then voiced in-tune frames.",
+      "source_actor_sha256": "b6454e89ee69ccaa9a57582f86fd5559be11b1ec505a499cb962a31718710336",
+      "audition_scores": {
+        "exercises/bow-phrases.mid": "754e75d7becd0ac8235ea1ae457502d9a57f3560e6c13bbafb20af90956c2050",
+        "exercises/bow-long-shifts.mid": "8028b8774048bbd4b1a20bf7186870c43086407be19a552cd48bef2efad0cec6"
+      },
+      "candidates": {
+        "0": [
+          {
+            "matched": 11,
+            "notes": 14,
+            "tuned_frames": 255,
+            "contact": 1.0,
+            "drift_mm": 17.009729873364545
+          },
+          {
+            "matched": 12,
+            "notes": 14,
+            "tuned_frames": 133,
+            "contact": 1.0,
+            "drift_mm": 11.67996637519795
+          }
+        ],
+        "6.0": [
+          {
+            "matched": 12,
+            "notes": 14,
+            "tuned_frames": 288,
+            "contact": 1.0,
+            "drift_mm": 16.95514349264025
+          },
+          {
+            "matched": 14,
+            "notes": 14,
+            "tuned_frames": 156,
+            "contact": 1.0,
+            "drift_mm": 11.524344435209178
+          }
+        ],
+        "14.0": [
+          {
+            "matched": 13,
+            "notes": 14,
+            "tuned_frames": 272,
+            "contact": 1.0,
+            "drift_mm": 16.94980799694956
+          },
+          {
+            "matched": 14,
+            "notes": 14,
+            "tuned_frames": 154,
+            "contact": 1.0,
+            "drift_mm": 11.543895397502961
+          }
+        ]
+      },
+      "winner": {
+        "normal_gain": 14.0,
+        "actor_sha256": "7f02fb7f317206874574566791d23af0d462322c3f214c79c208e35542afdf90"
+      }
+    }
   }
 }

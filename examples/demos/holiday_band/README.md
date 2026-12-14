@@ -2,34 +2,31 @@
 
 Six fixture-mounted Unitree G1 humanoids fitted with first-generation Wuji hands play the sixteen-bar Christmas refrain in C major at 112 BPM. The piano carries the melody. The drummer moves between the hi-hat, snare, toms and ride while keeping time with the kick pedal. Two violins, a viola and a cello complete the quartet. The bass shares the kick downbeat, the upper strings answer the piano, and all six players resolve together on the last downbeat. The original full-kit take simulates all six in one Newton scene with the quartet playing pizzicato. The original two-player performance is preserved on `demo/newton-holiday-band` at `5885f73a02`.
 
-[Watch the full 38.5-second performance](media/jingle-bells-ensemble-phrasing.mp4) · [Earlier recital staging](media/jingle-bells-recital.mp4) · [Compare frames from the two films](media/recital-comparison.jpg) · [Original bowed concert](media/jingle-bells-bowed-concert.mp4) · [All-pizzicato arrangement](media/jingle-bells-full-kit.mp4)
+[Earlier conducted performance, 38.5 seconds](media/jingle-bells-ensemble-phrasing.mp4) · [Earlier recital staging](media/jingle-bells-recital.mp4) · [Compare frames from the two films](media/recital-comparison.jpg) · [Original bowed concert](media/jingle-bells-bowed-concert.mp4) · [All-pizzicato arrangement](media/jingle-bells-full-kit.mp4)
 
 ## Demonstration-free ensemble
 
-The default score runner on this branch loads six instrument policies from `policies/demonstration-free-qualified`. The first fully independent checkpoint is preserved under `policies/demonstration-free`. Its training inputs are newly generated MIDI exercises, the instrument and robot geometry, and rewards from Newton rollouts. Each playing action is evaluated on the physical instrument. The training entry points accept no performer recordings, expert joint sequences, behavior-cloning targets or recital-specific motor offsets. Every player reads the same conductor clock. No MIDI synthesizer participates in the performance.
+The score runner uses six frozen musicians. Both violinists have a plucking policy and a bowing policy. All eight sets of weights descend from searches initialized from actuator limits and bounded playing parameters. The targets were randomized MIDI exercises. The training inputs contained **zero demonstrations**. Human motion, the earlier demonstration-trained weights and the concert performances were excluded from the training set. [Training provenance](policies/demonstration-free-qualified/audition.json)
+
+* **Learning.** Episodic policy search varies the finger joints, contact depth, lateral position, speed and timing. Newton rollouts provide the reward through attack times, sounding pitch, unintended contacts, grasp retention and agreement on shared beats. Each desk has its own parameters. A common synthetic audition selected the checkpoint for each desk and estimated its attack latency.
+* **Grasping and playing.** Each 20-joint Wuji hand closes on a free stick or bow. The tools start aligned inside the hands, with the fingers partly closed. The drum policy tracks the moving stick head during cross-kit travel. The bowed policies use the measured stop and bow-hair contact. On two randomized fourteen-note exercises, the second violinist matched 18 notes initially, 23 after phrase training and 27 after adjusting stopping force from fingertip feedback.
+* **What is provided.** MIDI and MusicXML decoding, a common clock, pelvis fixtures, a score-relative movement basis, inverse kinematics and joint servos are engineered. A score sets the musical targets. Measured key, hammer, beater, string and bow motion generate the sound. The policies cover the playing ranges below. Score reading from an image, balance, picking tools up from a table, listening and adapting to another musician, and transfer to hardware have yet to be validated.
+* **Ensemble physics.** All six robots and instruments share one Newton world for the pizzicato arrangements. In the bowed arrangements, the accompaniment and each bowed violin run in three Newton worlds on the same clock. Their physical recordings are mixed at the audience microphones.
+
+From the repository root, play the sixteen-bar refrain with either string arrangement. Both commands use hi-hat, snare and kick, preserve the respective original string parts and pedal markings, and load the same frozen checkpoint. The first plays two bowed violins. The second has all four string players pluck in one world.
 
 ```bash
 band=examples/demos/holiday_band
 run=(uv run --extra video --with 'mido==1.3.3' python)
-"${run[@]}" "$band/perform_score.py" "$band/scores/jingle-bells.mid"
-"${run[@]}" "$band/perform_score.py" "$band/scores/hot-cross-buns-pizzicato.mid" --strings pizzicato
+"${run[@]}" "$band/perform_score.py" "$band/scores/jingle-bells-bowed-backbeat.mid" --compact-audio
+"${run[@]}" "$band/perform_score.py" "$band/scores/jingle-bells-backbeat-pizzicato.mid" --strings pizzicato --compact-audio
 ```
 
-* The piano, drum kit, and pizzicato policies search over per-voice movement parameters. Examples include preparation height, approach depth, timing, lateral placement and sweep. The score-conditioned movement basis, inverse kinematics, torque-limited position servos and a load-relief response are provided. The drummer also observes the free stick's pose to correct its aim. Piano pedal commands are selected by comparing measured tread travel with the written pedal marks.
-* The violinists search over finger position and pressure, bow travel speed, contact height and pressure, and the lead time of each draw direction. The physical relationship between pitch and speaking length supplies a starting target. The measured fingertip contact determines the sounding length. Bow hair speed and load excite the string model. The training return uses pitch, voiced frames, and attack time measured from the resulting audio.
-* The grasp search commands the twenty Wuji joints and measures motion of the independent tool relative to the hand under gravity. The tools start at registered handover locations. The training and qualification records include the initial fraction of the learned grasp used in each experiment. Starting at a fraction of one tests retention of an already seated grasp.
-* The final checkpoint selects each instrument on a shared synthetic exercise, using retained grasps, correct notes, extra attacks and onset error. A regularized per-voice correction estimates timing from the audition. The drummer selects a separately trained left-hand grasp for cross-kit transfers. The second violinist learned from five more randomized twelve-note phrases with repeated pitches and variable dynamics. On two synthetic fourteen-note validations it matched 23 of 28 pitch-and-time targets, compared with 18 of 28 for its first checkpoint. The saved audition lists the score and actor hashes.
-* Each desk has a finite playable vocabulary described below. The pelvis fixtures, string support posture, MIDI parser, clock, alternating bow direction and task-space action representation are supplied. There is no learned score reader, balance, tabletop pickup, live listening between robots or hardware validation. Pizzicato performances run in one Newton world. Bowed performances run the accompanying desks and each bowed desk in separate Newton worlds on the same clock.
+### Recorded ensemble evaluations
 
-Two recordings illustrate the difference between hitting written notes and playing a clean ensemble entrance. The first frozen checkpoint matched 52 of the 71 written notes in *Ode to Joy*. A second search over the players’ own Newton experience conditioned the actions on written velocity. All six robots played the four-bar *When the Saints Go Marching In* backbeat arrangement in one world. They matched 56 of 56 written notes and all 20 shared entrances. The strings also made 29 extra attacks. The median spread on a complete shared entrance was 50.5 ms. The 90th percentile was 131.3 ms.
+The frozen backbeat ensemble played all 56 written notes of *When the Saints Go Marching In* and all 61 in *Lightly Row*. Every shared entrance in both takes fell within 50 ms. The recordings also include 25 and 26 extra attacks, respectively. The revised cross-kit wrist controller completed its short training exercise, but the original full-kit *Jingle Bells* lost both sticks and Newton stopped at 19.38 s of 36.49 s. [Saints recording](media/qualified-saints-backbeat.flac) · [Lightly Row recording](media/qualified-lightly-row-backbeat.flac) · [Per-instrument measurements](media/demonstration-free-evaluation.json)
 
-[Hear the Saints performance](media/demonstration-free-saints-backbeat.flac) · [Hear the first Ode performance](media/demonstration-free-ode.flac) · [Read the per-instrument assessment and audio gains](media/demonstration-free-evaluation.json)
-
-Produce the Saints recording with its frozen weights and the full acoustic simulation.
-
-```bash
-"${run[@]}" "$band/perform_score.py" "$band/scores/saints-backbeat.mid" --strings pizzicato --compact-audio --policies "$band/policies/demonstration-free-reward-fit"
-```
+The initial checkpoint matched 52 of 71 notes in the four-bar bowed *Ode to Joy*. Its full-kit *Jingle Bells* stopped at 25.59 s of 36.49 s with an invalid Newton body pose. A later checkpoint matched all 56 notes in the four-bar *When the Saints Go Marching In* and all 61 in *Lightly Row*. For those recordings, respectively, 8 of 20 and 9 of 21 shared entrances were within 50 ms. [First Ode recording](media/demonstration-free-ode.flac) · [Earlier Saints recording](media/demonstration-free-saints-backbeat.flac) · [Earlier Lightly Row recording](media/demonstration-free-lightly-row-backbeat.flac)
 
 To train fresh policies, use the following sequence in the Newton CUDA environment. The `--parent` and `--proposal` options can also continue a previous demonstration-free search. Use a new output directory for a new experiment.
 
@@ -47,8 +44,9 @@ done
 "${run[@]}" "$band/perform_score.py" "$band/scores/ode.mid" --policies logs/free-strikes/weights
 ```
 
-## Earlier demonstration-trained policies
+The later search fits velocity-conditioned actions from the players’ own episodes with `refine_free_players.py`. The shared audition and both second-violin qualification phrases are included under `policies/demonstration-free-qualified/exercises`. `qualify_free_players.py` checks the score and actor fingerprints in the recorded auditions before selecting the six desks. The bow qualifier can try multiple stopping-force gains on both MIDI exercises in one run using `--fractions .96 --stop-gains 1 --normal-gains 0 6 14 --scores bow-phrases.mid bow-long-shifts.mid`.
 
+## Earlier demonstration-trained policies
 
 [Watch the full policy-driven Jingle Bells film](media/jingle-bells-policy.mp4) · [Hear the lossless recording](media/policy-jingle-bells.flac) · [Inspect the note-by-note criteria and instrument results](media/policy-concert-evaluation.json)
 
