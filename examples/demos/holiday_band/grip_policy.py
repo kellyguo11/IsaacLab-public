@@ -15,7 +15,7 @@ import numpy as np
 import warp as wp
 from concert_bows import concert_instrument
 from newton.examples import download_external_git_folder
-from players import DRUM_HOME, REVISION, add_drumstick, add_robot, place_drumstick
+from players import ARM_JOINTS, DRUM_HOME, REVISION, add_drumstick, add_robot, place_drumstick
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
 from wuji import REVISION as HAND_REVISION
@@ -121,7 +121,7 @@ def sample_bow_grasps(count, rng):
 
 
 class Handover:
-    def __init__(self, kind, count, opening, stage_contacts=False):
+    def __init__(self, kind, count, opening, stage_contacts=False, moving=False):
         env, self.tool, self.palm, self.local, self.free, self.axes, self.closed = handover(
             kind, opening, stage_contacts
         )
@@ -134,6 +134,11 @@ class Handover:
             if sum(env.joint_dof_dim[j]) == 1
         }
         self.coords = [coord_by_dof[a] for a in self.axes]
+        side = "left" if kind == "stick-left" else "right"
+        joints = {name.rsplit("/", 1)[-1]: j for j, name in enumerate(env.joint_label)}
+        self.arm = [env.joint_qd_start[joints[f"{side}_{name}_joint"]] for name in ARM_JOINTS]
+        self.arm_bounds = np.asarray([env.joint_limit_lower, env.joint_limit_upper])[:, self.arm]
+        self.moving = moving
         self.count = count
         self.model = b.finalize()
         self.pipeline = None
@@ -185,6 +190,14 @@ class Handover:
         self.ctrl.joint_target_q.assign(drives.ravel())
         tail = []
         for frame in range(70):
+            if self.moving and frame >= 15:
+                # Independent joint-space disturbances challenge both translation and rotation of the free tool.
+                # No trajectory is used as an action target for the learned finger policy.
+                phase = (frame - 15) / 55
+                amplitude = np.sin(2 * np.pi * phase) * np.sin(np.pi * phase) ** 2
+                shake = np.array([0.32, -0.28, 0.26, 0.42, -0.20, 0.22, -0.20]) * amplitude
+                drives[:, self.arm] = np.clip(self.drives[:, self.arm] + shake, *self.arm_bounds)
+                self.ctrl.joint_target_q.assign(drives.ravel())
             wp.capture_launch(self.graph)
             if frame >= 39 and frame % 5 == 4:
                 bodies = self.state.body_q.numpy().reshape(self.count, -1, 7)
@@ -218,9 +231,10 @@ def train(
     cad_search=False,
     proposal=None,
     stage_contacts=False,
+    moving=False,
 ):
     rng = np.random.default_rng(seed)
-    env = Handover(kind, count, opening, stage_contacts)
+    env = Handover(kind, count, opening, stage_contacts, moving)
     mean = np.clip(np.zeros(20), *env.bounds) if from_limits else env.closed.copy()
     if proposal is not None:
         prior = json.loads(proposal.read_text())
@@ -267,6 +281,7 @@ def train(
         search_initialization="joint limits" if from_limits else "registered grip",
         opening_fraction=opening,
         cad_proposals=cad_search,
+        moving_wrist=moving,
         contact_pipeline="stage" if stage_contacts else "mujoco",
         parent_seed=prior["seed"] if proposal else None,
         initial_fraction=float(seated),
@@ -287,7 +302,9 @@ def qualify_handover(grip, output, worlds, seed):
     result = json.loads(grip.read_text())
     if result["search_initialization"] != "joint limits":
         raise ValueError("Use an independently searched grasp")
-    env = Handover(result["kind"], worlds, 1.0)
+    env = Handover(
+        result["kind"], worlds, 1.0, result.get("contact_pipeline") == "stage", result.get("moving_wrist", False)
+    )
     commands = np.tile(result["finger_rad"], (worlds, 1))
     rng = np.random.default_rng(seed)
     offset = rng.uniform(-0.002, 0.002, (worlds, 3))
@@ -355,6 +372,9 @@ if __name__ == "__main__":
     parser.add_argument(
         "--stage-contacts", action="store_true", help="Use the stage Newton collision pipeline and 1200 Hz time step."
     )
+    parser.add_argument(
+        "--moving-wrist", action="store_true", help="Train grip retention while the arm accelerates and reverses."
+    )
     parser.add_argument("--seed", type=int, default=317)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -383,4 +403,5 @@ if __name__ == "__main__":
         args.cad_search,
         args.proposal,
         args.stage_contacts,
+        args.moving_wrist,
     )

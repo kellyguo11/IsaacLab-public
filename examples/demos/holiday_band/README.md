@@ -4,16 +4,49 @@ Six fixture-mounted Unitree G1 humanoids fitted with first-generation Wuji hands
 
 [Watch the full 38.5-second performance](media/jingle-bells-ensemble-phrasing.mp4) · [Earlier recital staging](media/jingle-bells-recital.mp4) · [Compare frames from the two films](media/recital-comparison.jpg) · [Original bowed concert](media/jingle-bells-bowed-concert.mp4) · [All-pizzicato arrangement](media/jingle-bells-full-kit.mp4)
 
-## Score-conditioned robot policies
+## Demonstration-free ensemble
+
+The default score runner on this branch loads six independently trained instrument policies from `policies/demonstration-free`. Its training inputs are newly generated MIDI exercises, the instrument and robot geometry, and rewards from Newton rollouts. Each playing action is evaluated on the physical instrument. The training entry points accept no performer recordings, expert joint sequences, behavior-cloning targets or recital-specific motor offsets. Every player reads the same conductor clock. No MIDI synthesizer participates in the performance.
+
+```bash
+band=examples/demos/holiday_band
+run=(uv run --extra video --with 'mido==1.3.3' python)
+"${run[@]}" "$band/perform_score.py" "$band/scores/jingle-bells.mid"
+"${run[@]}" "$band/perform_score.py" "$band/scores/hot-cross-buns-pizzicato.mid" --strings pizzicato
+```
+
+* The piano, drum kit, and pizzicato policies search over per-voice movement parameters. Examples include preparation height, approach depth, timing, lateral placement and sweep. The score-conditioned movement basis, inverse kinematics, torque-limited position servos and a load-relief response are provided. The drummer also observes the free stick's pose to correct its aim. Piano pedal commands are selected by comparing measured tread travel with the written pedal marks.
+* The violinists search over finger position and pressure, bow travel speed, contact height and pressure, and the lead time of each draw direction. The physical relationship between pitch and speaking length supplies a starting target. The measured fingertip contact determines the sounding length. Bow hair speed and load excite the string model. The training return uses pitch, voiced frames, and attack time measured from the resulting audio.
+* The grasp search commands the twenty Wuji joints and measures motion of the independent tool relative to the hand under gravity. The tools start at registered handover locations. The training and qualification records include the initial fraction of the learned grasp used in each experiment. Starting at a fraction of one tests retention of an already seated grasp.
+* Each desk has a finite playable vocabulary described below. The pelvis fixtures, string support posture, MIDI parser, clock, alternating bow direction and task-space action representation are supplied. There is no learned score reader, balance, tabletop pickup, live listening between robots or hardware validation. Pizzicato performances run in one Newton world. Bowed performances run the accompanying desks and each bowed desk in separate Newton worlds on the same clock.
+
+To train fresh policies, use the following sequence in the Newton CUDA environment. The `--parent` and `--proposal` options can also continue a previous demonstration-free search. Use a new output directory for a new experiment.
+
+```bash
+for side in stick-left stick-right; do
+    "${run[@]}" "$band/grip_policy.py" "$side" --from-limits --stage-contacts --worlds 12 --generations 28 --output logs/free-grips
+done
+"${run[@]}" "$band/grip_policy.py" bow --from-limits --seated --worlds 48 --generations 52 --seed 971 --output logs/free-grips
+"${run[@]}" "$band/train_free_players.py" --grips logs/free-grips --output logs/free-strikes
+for desk in violin_1 violin_2; do
+    "${run[@]}" "$band/train_free_bows.py" "$desk" --grip logs/free-grips/bow.json --output "logs/free-$desk"
+    "${run[@]}" "$band/qualify_free_bows.py" "$desk" --actor "logs/free-$desk/$desk-bow.npz" --grips logs/free-grips/bow.json --output "logs/qualify-$desk"
+    cp "logs/qualify-$desk/$desk-bow.npz" logs/free-strikes/weights/
+done
+"${run[@]}" "$band/perform_score.py" "$band/scores/ode.mid" --policies logs/free-strikes/weights
+```
+
+## Earlier demonstration-trained policies
+
 
 [Watch the full policy-driven Jingle Bells film](media/jingle-bells-policy.mp4) · [Hear the lossless recording](media/policy-jingle-bells.flac) · [Inspect the note-by-note criteria and instrument results](media/policy-concert-evaluation.json)
 
 The previous recital is preserved at [checkpoint/holiday-ensemble-phrasing-v1](https://github.com/kellyguo11/IsaacLab-public/tree/checkpoint/holiday-ensemble-phrasing-v1). The learned playback path accepts multitrack MIDI, MusicXML and compressed MXL. Each of the six players has its own frozen parameters. All players follow one conductor clock. A score can change their actions, but it cannot directly trigger a sound. Audio comes from Newton contact, key and tread travel, string motion, bridge force and the stage microphones.
 
-Play a new score with one command below. Each run creates its own take directory with the input score, physics recordings, stereo WAV and an independent assessment. Add `--film` to render the actual robot performance with Blender 4.5 LTS. For a six-player all-pizzicato score add `--strings pizzicato`. The default runner selects the full-length concert weights for bowed violins and the acoustic-timing weights for a plucked performance.
+Play a new score with one command below. Each run creates its own take directory with the input score, physics recordings, stereo WAV and an independent assessment. Add `--film` to render the actual robot performance with Blender 4.5 LTS. For a six-player all-pizzicato score add `--strings pizzicato`. To reproduce the earlier demonstration-trained recordings, explicitly select `--policies examples/demos/holiday_band/policies/concert` for bowed violins or `--policies examples/demos/holiday_band/policies/acoustic-timing` for pizzicato.
 
 ```bash
-uv run --extra video --with 'mido==1.3.3' python examples/demos/holiday_band/perform_score.py examples/demos/holiday_band/scores/jingle-bells.mid
+uv run --extra video --with 'mido==1.3.3' python examples/demos/holiday_band/perform_score.py examples/demos/holiday_band/scores/jingle-bells.mid --policies examples/demos/holiday_band/policies/concert
 ```
 
 Run from the repository root in the Newton CUDA environment. The video extra supplies the recording dependencies. Mido decodes Standard MIDI Files. Scores can change tempo between bars. Note-offs, velocity, simultaneous parts on separate effectors and the sustain and sostenuto controllers are supported.

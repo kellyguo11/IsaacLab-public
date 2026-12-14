@@ -1,0 +1,544 @@
+{
+  "algorithm": "Episodic reward-weighted parameter search. Handover uses cross-entropy search over 20 finger joints.",
+  "demonstration_count": 0,
+  "initialization": "Task-space exploration bounds, registered instruments, neutral instrument postures, equal temperament and geometry-based inverse kinematics.",
+  "evaluation_uses_frozen_weights": true,
+  "policy_family": "contact-search-v1",
+  "actor_sha256": {
+    "cello.npz": "627e96a5ec465cbf12c47d74de6894651efdbaafa8956c84ea51652b9223d6d8",
+    "drums.npz": "0ee7cd38ce9f622c11284d424c0aed4546db3c207024d4bae40c1732dfe834a6",
+    "piano.npz": "7998feade31afbdd18ceb28a770cc5006f94d11292061464cfbfc7012acf37f7",
+    "viola.npz": "5b4d1c44fd93c7b69a515f6bdd020d2f18d13765a871688616bae895e66be47c",
+    "violin_1-bow.npz": "1dc3b374ec1da074e3d0c0c0345744e77bc6c629e256e65f180f93aa7b64cfbb",
+    "violin_1.npz": "1e2860bb5f25f68f1bc3e23488b2cdabc9de483b05e5569ac867b49ad6687aea",
+    "violin_2-bow.npz": "3b209910ba569cb10a5ce13d692b0f4cdeab909d89074004e92a143703051131",
+    "violin_2.npz": "461f570e9a60780a6c90e8d7bfc8847b501a8a689bdebadc91f81c407f37921a"
+  },
+  "grasp_search": {
+    "grips/bow": {
+      "seed": 719,
+      "opening_fraction": 1.0,
+      "generations": 28,
+      "search_initialization": "joint limits",
+      "learned": {
+        "retained": 0,
+        "worlds": 24,
+        "median_worst_gap_mm": 43.61473208709432,
+        "median_worst_angle_deg": 20.170002488129192
+      },
+      "open_control": {
+        "retained": 0,
+        "worlds": 24,
+        "median_worst_gap_mm": 1130.9565531774551,
+        "median_worst_angle_deg": 107.61228327682161
+      }
+    },
+    "grips/stick-left": {
+      "seed": 716,
+      "opening_fraction": 1.0,
+      "generations": 28,
+      "search_initialization": "joint limits",
+      "learned": {
+        "retained": 23,
+        "worlds": 24,
+        "median_worst_gap_mm": 4.1298571959417885,
+        "median_worst_angle_deg": 8.299663538993888
+      },
+      "open_control": {
+        "retained": 0,
+        "worlds": 24,
+        "median_worst_gap_mm": 1964.26215623407,
+        "median_worst_angle_deg": 173.87150356082586
+      }
+    },
+    "grips/stick-right": {
+      "seed": 714,
+      "opening_fraction": 1.0,
+      "generations": 28,
+      "search_initialization": "joint limits",
+      "learned": {
+        "retained": 23,
+        "worlds": 24,
+        "median_worst_gap_mm": 2.800205723735646,
+        "median_worst_angle_deg": 8.484324004555708
+      },
+      "open_control": {
+        "retained": 0,
+        "worlds": 24,
+        "median_worst_gap_mm": 7128.3547104581,
+        "median_worst_angle_deg": 169.30083196817586
+      }
+    },
+    "moving-sticks/stick-left": {
+      "seed": 3401,
+      "parent_seed": 716,
+      "opening_fraction": 1.0,
+      "initial_fraction": 0.78,
+      "initial_fingers": "candidate",
+      "generations": 32,
+      "search_initialization": "joint limits",
+      "learned": {
+        "retained": 32,
+        "worlds": 32,
+        "median_worst_gap_mm": 2.394069880113037,
+        "median_worst_angle_deg": 2.702960461575092
+      },
+      "open_control": {
+        "retained": 0,
+        "worlds": 32,
+        "median_worst_gap_mm": 1986.2294199263963,
+        "median_worst_angle_deg": 169.3963872617402
+      },
+      "cad_proposals": false
+    },
+    "moving-sticks/stick-right": {
+      "seed": 3402,
+      "parent_seed": 714,
+      "opening_fraction": 1.0,
+      "initial_fraction": 0.78,
+      "initial_fingers": "candidate",
+      "generations": 32,
+      "search_initialization": "joint limits",
+      "learned": {
+        "retained": 32,
+        "worlds": 32,
+        "median_worst_gap_mm": 1.0912638346020427,
+        "median_worst_angle_deg": 4.543270502635993
+      },
+      "open_control": {
+        "retained": 0,
+        "worlds": 32,
+        "median_worst_gap_mm": 5193.59750594046,
+        "median_worst_angle_deg": 168.05426177481363
+      },
+      "cad_proposals": false
+    },
+    "bow-search-0/bow": {
+      "seed": 971,
+      "opening_fraction": 1.0,
+      "initial_fingers": "candidate",
+      "generations": 52,
+      "search_initialization": "joint limits",
+      "learned": {
+        "retained": 48,
+        "worlds": 48,
+        "median_worst_gap_mm": 1.8946090201694614,
+        "median_worst_angle_deg": 2.555213774228166
+      },
+      "open_control": {
+        "retained": 0,
+        "worlds": 48,
+        "median_worst_gap_mm": 1130.9489896779564,
+        "median_worst_angle_deg": 109.17772384972794
+      }
+    }
+  },
+  "training_scores": {
+    "contact": [
+      {
+        "round": "round-00",
+        "score_sha256": "59e3d5d031dd8d5331598239e29f62e9e653af9b59111c18b86219ed8d4806fd"
+      },
+      {
+        "round": "round-01",
+        "score_sha256": "7dbe97a0956871a64acf2ab669520a7056eccb1e30d51737f36a9537e1d419b7"
+      },
+      {
+        "round": "round-02",
+        "score_sha256": "1349021b6464be480d67d8d895b8489e8a7a50d370865794973cdefdc46ab7a6"
+      }
+    ],
+    "moving-training": [
+      {
+        "round": "round-00",
+        "score_sha256": "3ba879d1d6b2b4c101ccc95aa60789461e6377edaddac67a666287526bc9b501"
+      },
+      {
+        "round": "round-01",
+        "score_sha256": "b19a17e0814e45a9a2946dbbb3f0adcefbe172d7d35fe35949966c2eb6e0eec2"
+      }
+    ],
+    "bows-1": [
+      {
+        "round": "round-00",
+        "score_sha256": "34f5d141b1377cb0364b8cbc1c52995c3d4024cd0f88014980b49e1cb1002bd0"
+      },
+      {
+        "round": "round-01",
+        "score_sha256": "83234f0b66fdd0983206d71a75c7c87264d06cd2df26b9a388f4260c8917c7a1"
+      },
+      {
+        "round": "round-02",
+        "score_sha256": "8c39763bcdc5164d48a4264a2f5576a171b6121beec4b31f9fe6e66afd5bece0"
+      },
+      {
+        "round": "round-03",
+        "score_sha256": "8ba461e78d0ed1dffc1002467d48842f901dd84d20457ee6b456bec1314992c0"
+      },
+      {
+        "round": "round-04",
+        "score_sha256": "0a042e3d58b6a781e79ed320132ee4147d216fef0b74b3f2a12424744abd87cd"
+      },
+      {
+        "round": "round-05",
+        "score_sha256": "895944805cbb7bef5d66ce01b35dde2b385b91a509cb4f3ec8d443e1ccd5a6a4"
+      }
+    ],
+    "bows-2": [
+      {
+        "round": "round-00",
+        "score_sha256": "3dddfdea48f69d4e2939ec7e290119691d1e57d922be9d35d557720132811af1"
+      },
+      {
+        "round": "round-01",
+        "score_sha256": "f7e9ed0e628e872b61cc08d5bcc6fe028fba692d75d9234a89bc4ab36b94230e"
+      },
+      {
+        "round": "round-02",
+        "score_sha256": "551e2d842aa4bab8ada37f2183214c08ed15d0475acab580c4eba9e1c8ecae2a"
+      },
+      {
+        "round": "round-03",
+        "score_sha256": "3c803105885ae5814b26fd476862dbddbe996b37e356088425a90c37adb8d62e"
+      },
+      {
+        "round": "round-04",
+        "score_sha256": "5c898686be8739607b2ced93de5d3bfe2a3069fbedea1e03677684a7f30b5023"
+      },
+      {
+        "round": "round-05",
+        "score_sha256": "afd2c11d3e02ec6799aeae69e2c43846f3408d38fe57ffc010ef209ccdbfd2db"
+      }
+    ]
+  },
+  "strike_episodes": {
+    "contact": [
+      {
+        "round": 0,
+        "lanes": [
+          {
+            "lane": 0,
+            "matched": 7,
+            "expected": 10,
+            "extra": 3
+          },
+          {
+            "lane": 1,
+            "matched": 2,
+            "expected": 10,
+            "extra": 4
+          },
+          {
+            "lane": 2,
+            "matched": 4,
+            "expected": 10,
+            "extra": 2
+          },
+          {
+            "lane": 3,
+            "matched": 3,
+            "expected": 10,
+            "extra": 0
+          },
+          {
+            "lane": 4,
+            "matched": 6,
+            "expected": 10,
+            "extra": 12
+          },
+          {
+            "lane": 5,
+            "matched": 6,
+            "expected": 10,
+            "extra": 4
+          },
+          {
+            "lane": 6,
+            "matched": 4,
+            "expected": 10,
+            "extra": 9
+          },
+          {
+            "lane": 7,
+            "matched": 6,
+            "expected": 10,
+            "extra": 5
+          }
+        ],
+        "completed": false,
+        "duration_s": 4.925833333333333,
+        "solver_failure": "Newton returned an invalid body pose at 4.9267 s."
+      },
+      {
+        "round": 1,
+        "lanes": [
+          {
+            "lane": 0,
+            "matched": 0,
+            "expected": 10,
+            "extra": 1
+          },
+          {
+            "lane": 1,
+            "matched": 0,
+            "expected": 10,
+            "extra": 1
+          },
+          {
+            "lane": 2,
+            "matched": 0,
+            "expected": 10,
+            "extra": 1
+          },
+          {
+            "lane": 3,
+            "matched": 0,
+            "expected": 10,
+            "extra": 0
+          },
+          {
+            "lane": 4,
+            "matched": 0,
+            "expected": 10,
+            "extra": 3
+          },
+          {
+            "lane": 5,
+            "matched": 0,
+            "expected": 10,
+            "extra": 1
+          },
+          {
+            "lane": 6,
+            "matched": 0,
+            "expected": 10,
+            "extra": 2
+          },
+          {
+            "lane": 7,
+            "matched": 0,
+            "expected": 10,
+            "extra": 1
+          }
+        ],
+        "completed": false,
+        "duration_s": 0.9083333333333333,
+        "solver_failure": "Newton returned an invalid body pose at 0.9092 s."
+      }
+    ],
+    "moving-training": [
+      {
+        "round": 0,
+        "lanes": [
+          {
+            "lane": 0,
+            "matched": 8,
+            "expected": 8,
+            "extra": 2
+          },
+          {
+            "lane": 1,
+            "matched": 2,
+            "expected": 8,
+            "extra": 1
+          },
+          {
+            "lane": 2,
+            "matched": 8,
+            "expected": 8,
+            "extra": 1
+          },
+          {
+            "lane": 3,
+            "matched": 7,
+            "expected": 8,
+            "extra": 0
+          },
+          {
+            "lane": 4,
+            "matched": 6,
+            "expected": 8,
+            "extra": 6
+          },
+          {
+            "lane": 5,
+            "matched": 6,
+            "expected": 8,
+            "extra": 3
+          },
+          {
+            "lane": 6,
+            "matched": 8,
+            "expected": 8,
+            "extra": 5
+          },
+          {
+            "lane": 7,
+            "matched": 7,
+            "expected": 8,
+            "extra": 2
+          }
+        ],
+        "completed": true,
+        "duration_s": 5.645,
+        "solver_failure": null
+      },
+      {
+        "round": 1,
+        "lanes": [
+          {
+            "lane": 0,
+            "matched": 8,
+            "expected": 8,
+            "extra": 1
+          },
+          {
+            "lane": 1,
+            "matched": 4,
+            "expected": 8,
+            "extra": 0
+          },
+          {
+            "lane": 2,
+            "matched": 8,
+            "expected": 8,
+            "extra": 0
+          },
+          {
+            "lane": 3,
+            "matched": 2,
+            "expected": 8,
+            "extra": 0
+          },
+          {
+            "lane": 4,
+            "matched": 6,
+            "expected": 8,
+            "extra": 11
+          },
+          {
+            "lane": 5,
+            "matched": 8,
+            "expected": 8,
+            "extra": 1
+          },
+          {
+            "lane": 6,
+            "matched": 8,
+            "expected": 8,
+            "extra": 5
+          },
+          {
+            "lane": 7,
+            "matched": 7,
+            "expected": 8,
+            "extra": 1
+          }
+        ],
+        "completed": true,
+        "duration_s": 5.645,
+        "solver_failure": null
+      }
+    ]
+  },
+  "bow_qualification": {
+    "violin_1": {
+      "training_seed": 928,
+      "qualification_score_sha256": "ff4e78f74345b0a0f96b637bf5d22aa0ab4171eaf2eb3ce19a0c2ccd8c2a437f",
+      "seed": 3830,
+      "selected": 0,
+      "trials": [
+        {
+          "source_seed": 971,
+          "initial_fraction": 0.96,
+          "matched": 6,
+          "peak_shift_mm": 13.500926346470065,
+          "contact": 1.0,
+          "grade": [
+            true,
+            6,
+            147,
+            -13.500926346470065
+          ]
+        },
+        {
+          "source_seed": 971,
+          "initial_fraction": 0.9,
+          "matched": 0,
+          "peak_shift_mm": 32803.09485615269,
+          "contact": 0.04940304652120214,
+          "grade": [
+            false,
+            0,
+            37,
+            -32803.09485615269
+          ]
+        },
+        {
+          "source_seed": 971,
+          "initial_fraction": 1.0,
+          "matched": 6,
+          "peak_shift_mm": 10.52457060157718,
+          "contact": 1.0,
+          "grade": [
+            true,
+            6,
+            134,
+            -10.52457060157718
+          ]
+        }
+      ]
+    },
+    "violin_2": {
+      "training_seed": 929,
+      "qualification_score_sha256": "d4a8ed4b2a45d20a21e344847cb58938702e1771bb96d5f37d33434347108196",
+      "seed": 3831,
+      "selected": 0,
+      "trials": [
+        {
+          "source_seed": 971,
+          "initial_fraction": 0.96,
+          "matched": 7,
+          "peak_shift_mm": 12.487648339866686,
+          "contact": 1.0,
+          "grade": [
+            true,
+            7,
+            146,
+            -12.487648339866686
+          ]
+        },
+        {
+          "source_seed": 971,
+          "initial_fraction": 0.9,
+          "matched": 0,
+          "peak_shift_mm": 3903809.920500552,
+          "contact": 0.05172779308882765,
+          "grade": [
+            false,
+            0,
+            33,
+            -3903809.920500552
+          ]
+        },
+        {
+          "source_seed": 971,
+          "initial_fraction": 1.0,
+          "matched": 6,
+          "peak_shift_mm": 8.318392431078129,
+          "contact": 1.0,
+          "grade": [
+            true,
+            6,
+            142,
+            -8.318392431078129
+          ]
+        }
+      ]
+    }
+  },
+  "final_initial_closure_fraction": {
+    "sticks": 0.78,
+    "bows": 0.96
+  }
+}

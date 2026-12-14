@@ -370,7 +370,10 @@ def simulate(sim, xml, player, paths, out, name, device, release_at=None, *, con
             desired_q = target(t) + close_bias
         else:
             if step % (HZ // 200) == 0:
-                action = policy.command(step // (HZ // 200), [*sensors[:-1], stop, sensors[-1]])
+                observed = [*sensors[:-1], stop, sensors[-1]]
+                if getattr(policy, "stop_gain", 0.0):
+                    observed.extend([left[1] - Y, left[0] - NUT])
+                action = policy.command(step // (HZ // 200), observed)
             stop_load, bow_load = action[-2:]
             desired_q = initial.copy()
             desired_q[source] = action[:-2]

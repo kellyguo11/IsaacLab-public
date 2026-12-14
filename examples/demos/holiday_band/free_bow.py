@@ -24,6 +24,7 @@ class FreeBow:
             raise ValueError("Incompatible bow actor")
         self.notes, self.duration = score
         self.grip = np.array(data["grip"])
+        self.stop_gain = float(data.get("stop_gain", 0.0))
         self.initial_fraction = float(data["initial_fraction"]) if "initial_fraction" in data else float(data["seated"])
         self.params = np.array(data["params"])
         self.explore = np.array(data["explore"]) if "explore" in data else None
@@ -44,6 +45,7 @@ class FreeBow:
         starts, ends, pitches, accents = np.array(notes).T
         finger_idx = np.clip(np.searchsorted((ends[:-1] + starts[1:]) / 2, ts), 0, len(notes) - 1)
         charts = []
+        tangents = []
         for (start, end, pitch, _), p in zip(notes, parameters, strict=True):
             # Equal temperament gives a desired speaking length. The measured touch sets the actual stop.
             x = LENGTH * (1 - 2 ** (-(pitch - 62) / 12)) + p[0] if pitch > 62 else 0.025
@@ -51,6 +53,21 @@ class FreeBow:
             up = player.solve("left", world(xy + [0, 0, 0.010]), rest)
             down = player.solve("left", world(xy + [0, 0, p[1]]), up) if pitch > 62 else up
             charts.append([up, down])
+            if self.stop_gain:
+                center = xy + [0, 0, p[1]]
+                axes = (
+                    [
+                        (
+                            player.solve("left", world(center + 0.001 * axis), down)
+                            - player.solve("left", world(center - 0.001 * axis), down)
+                        )
+                        / 0.002
+                        for axis in np.eye(3)
+                    ]
+                    if pitch > 62
+                    else np.zeros((3, len(rest)))
+                )
+                tangents.append(np.clip(np.asarray(axes)[:, source], -60, 60))
         c = np.asarray(charts)[finger_idx]
         touch = smooth((ts - starts[finger_idx] + 0.24) / 0.12) * smooth((ends[finger_idx] + 0.14 - ts) / 0.10)
         finger = c[:, 0] + (c[:, 1] - c[:, 0]) * touch[:, None]
@@ -94,9 +111,38 @@ class FreeBow:
         stop = parameters[finger_idx, 2] * touch * (pitches[finger_idx] > 62)
         self.actions = np.column_stack([q[:, source], stop, pressure])
         self.initial = self.initial[source]
+        if self.stop_gain:
+            self.tangent = np.asarray(tangents)[finger_idx]
+            self.goal = LENGTH * (1 - 2 ** (-(pitches[finger_idx] - 62) / 12))
+            self.offset = np.zeros(3)
+            self.previous_goal = 0.0
+            limits = {
+                int(j.qposadr[0]): j.range
+                for j in (player.model.joint(i) for i in range(player.model.njnt))
+                if len(j.range) == 2
+            }
+            self.limits = np.asarray([limits[j] for j in source]).T
 
     def home(self, names):
         return self.initial
 
     def command(self, tick, sensors):
-        return self.actions[tick]
+        action = self.actions[tick]
+        if not self.stop_gain:
+            return action
+        goal = self.goal[tick]
+        if self.previous_goal != goal or action[-2] < 0.6:
+            self.offset.fill(0)
+        elif goal > 0:
+            load, stop = sensors[0], sensors[4]
+            across, position = sensors[6:8]
+            error = [goal - (stop if stop > 0 else position), -across, 0.0008 * (load - action[-2])]
+            self.offset = np.clip(
+                self.offset + self.stop_gain * 0.045 * np.clip(error, -0.012, 0.012),
+                [-0.007, -0.006, -0.004],
+                [0.007, 0.006, 0.004],
+            )
+        self.previous_goal = goal
+        adjusted = action.copy()
+        adjusted[:-2] = np.clip(action[:-2] + self.offset @ self.tangent[tick], *self.limits)
+        return adjusted

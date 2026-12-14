@@ -9,6 +9,7 @@ import argparse
 import json
 import subprocess
 import sys
+from itertools import product
 from pathlib import Path
 
 import numpy as np
@@ -37,10 +38,10 @@ def qualify(args):
         grip = json.loads(path.read_text())
         if grip["search_initialization"] != "joint limits":
             raise ValueError("Use a demonstration-free grasp")
-        for fraction in args.fractions:
+        for fraction, gain in product(args.fractions, args.stop_gains):
             run = root / f"trial-{len(candidates):02}"
             run.mkdir(exist_ok=True)
-            actor.update(grip=grip["finger_rad"], initial_fraction=fraction)
+            actor.update(grip=grip["finger_rad"], initial_fraction=fraction, stop_gain=gain)
             if (run / file).is_file():
                 with np.load(run / file, allow_pickle=False) as old:
                     if set(old) != set(actor) or any(not np.array_equal(old[k], v) for k, v in actor.items()):
@@ -86,6 +87,7 @@ def qualify(args):
             candidates.append(
                 dict(
                     source_seed=grip["seed"],
+                    stop_gain=gain,
                     initial_fraction=fraction,
                     matched=matched,
                     peak_shift_mm=slip,
@@ -106,6 +108,13 @@ if __name__ == "__main__":
     parser.add_argument("desk", choices=("violin_1", "violin_2"))
     parser.add_argument("--actor", type=Path, required=True)
     parser.add_argument("--grips", nargs="+", type=Path, required=True)
+    parser.add_argument(
+        "--stop-gains",
+        type=float,
+        nargs="+",
+        default=[0.0],
+        help="Audition fingertip feedback gains on the same physical exercise.",
+    )
     parser.add_argument("--fractions", type=float, nargs="+", default=[0.9, 0.96, 1.0])
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--notes", type=int, default=8)

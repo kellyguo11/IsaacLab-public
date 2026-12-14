@@ -178,7 +178,9 @@ def record(desk, bpm, destination, device, release_at=None, *, nominal_timing=Fa
 
         path = policies / (desk + "-bow.npz")
         with np.load(path, allow_pickle=False) as data:
-            if str(data.get("family")) == FAMILY:
+            if "family" in data and str(data["family"]) != FAMILY:
+                raise ValueError(f"Unknown bow policy family in {path}")
+            if "family" in data:
                 from free_bow import FreeBow
 
                 part = FreeBow(data, score)

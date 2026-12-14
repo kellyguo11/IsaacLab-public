@@ -474,7 +474,7 @@ class Hand:
         phase = np.clip((elapsed - 0.16) / 0.26, 0, 1)
         return start + (end - start) * (0.5 - 0.5 * np.cos(np.pi * phase))
 
-    def aim_stick(self, command, wrist_pose, stick_pose, dt):
+    def aim_stick(self, command, wrist_pose, stick_pose, dt, head_target=None):
         """Correct the arm for the measured location of the freely held striking head."""
         wrist = Rotation.from_quat(wrist_pose[3:])
         stick = Rotation.from_quat(stick_pose[3:])
@@ -494,9 +494,12 @@ class Hand:
         mujoco.mj_jac(self.model, self.data, jac, None, point, self.body)
         arm_jac = jac[:, self.dofidx]
         error = frame @ (self.offset - self.measured_offset)
+        if head_target is not None:
+            error = head_target - point
         delta = arm_jac.T @ np.linalg.solve(arm_jac @ arm_jac.T + 0.0004 * np.eye(3), error)
-        correction = np.clip(delta, -0.18, 0.18)
-        self.aim_correction += np.clip(correction - self.aim_correction, -dt, dt)
+        bound, slew = (0.30, 2.5 * dt) if head_target is not None else (0.18, dt)
+        correction = np.clip(delta, -bound, bound)
+        self.aim_correction += np.clip(correction - self.aim_correction, -slew, slew)
         return np.clip(command + self.aim_correction, *self.limits)
 
     def holding_torques(self, builder):

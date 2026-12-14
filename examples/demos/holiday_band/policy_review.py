@@ -88,6 +88,7 @@ def review(take, midi, bows=None):
 
     results = {}
     arrivals = {}
+    correct_arrivals = {}
     events = {}
     for desk in ("piano", "drums", *QUARTET):
         if bows and desk in QUARTET[:2]:
@@ -108,6 +109,7 @@ def review(take, midi, bows=None):
         pairs = match_attacks(strikes, hits, names)
         for start, actual in pairs:
             arrivals.setdefault(round(start, 5), {}).setdefault(desk, []).append(actual)
+            correct_arrivals.setdefault(round(start, 5), {}).setdefault(desk, []).append(actual)
         errors = [1000 * abs(start - actual) for start, actual in pairs]
         results[desk] = dict(
             expected=expected,
@@ -171,6 +173,11 @@ def review(take, midi, bows=None):
                 if offset is not None:
                     start = note["start_s"]
                     arrivals.setdefault(round(start, 5), {}).setdefault(desk, []).append(start + offset / 1000)
+                    cents = note["pitch_error_cents"]
+                    if abs(offset) <= 120 and cents is not None and abs(cents) <= 50:
+                        correct_arrivals.setdefault(round(start, 5), {}).setdefault(desk, []).append(
+                            start + offset / 1000
+                        )
             timing = [abs(n["half_level_error_ms"]) for n in measured_notes if n["half_level_error_ms"] is not None]
             pitched = [
                 n for n in measured_notes if n["pitch_error_cents"] is not None and abs(n["pitch_error_cents"]) <= 50
@@ -194,7 +201,23 @@ def review(take, midi, bows=None):
                 median_abs_onset_ms=round(float(np.median(timing)), 1) if timing else None,
             )
     spreads = [1000 * np.ptp([np.median(a) for a in chord.values()]) for chord in arrivals.values() if len(chord) > 1]
+    written = {}
+    for lane, notes in notation.items():
+        desk = "piano" if lane.startswith("piano") else "drums" if lane.startswith("drums") else lane
+        for note in notes:
+            group = written.setdefault(round(note.start, 5), {})
+            group[desk] = group.get(desk, 0) + 1
+    shared = {at: group for at, group in written.items() if len(group) > 1}
+    complete = [
+        1000 * np.ptp([np.median(played[d]) for d in group])
+        for at, group in shared.items()
+        if (played := correct_arrivals.get(at, {})) and all(len(played.get(d, [])) == n for d, n in group.items())
+    ]
     output["shared_attacks"] = dict(
+        written_groups=len(shared),
+        complete_correct_groups=len(complete),
+        complete_median_spread_ms=round(float(np.median(complete)), 1) if complete else None,
+        complete_p90_spread_ms=round(float(np.percentile(complete, 90)), 1) if complete else None,
         detected_groups=len(spreads),
         median_spread_ms=round(float(np.median(spreads)), 1) if spreads else None,
         p90_spread_ms=round(float(np.percentile(spreads, 90)), 1) if spreads else None,

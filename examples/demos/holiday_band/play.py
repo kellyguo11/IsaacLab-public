@@ -163,8 +163,10 @@ def describe_players(hands, parts, phrases, actors):
     return records
 
 
-def command_policies(actors, hands, lane_count, tick, last_force, target, drum_axes, body_state):
+def command_policies(actors, hands, lane_count, tick, last_force, target, drum_axes, body_state, recent_forces):
     """Write learned joint targets and finger commands into the Newton control buffer."""
+    if hasattr(actors, "observe_contacts"):
+        actors.observe_contacts(tick, recent_forces, 1 / HZ)
     for i, hand in enumerate(hands[:lane_count]):
         command = actors.command(i, tick, last_force[i])
         target[hand.joints] = command[: len(hand.joints)]
@@ -177,7 +179,13 @@ def command_policies(actors, hands, lane_count, tick, last_force, target, drum_a
     if hasattr(actors, "bind"):
         for side, hand in enumerate(hands[1:3]):
             q = target[hand.joints]
-            tracked = hand.aim_stick(q, body_state[hand.wrist_body], body_state[hand.tool], 1 / CONTROL_HZ)
+            tracked = hand.aim_stick(
+                q,
+                body_state[hand.wrist_body],
+                body_state[hand.tool],
+                1 / CONTROL_HZ,
+                actors.stick_target(side + 1, tick),
+            )
             correction[side] = tracked - q
             target[hand.joints] = tracked
     return correction
@@ -491,7 +499,15 @@ def perform(args):
                 if actors:
                     tick = step // (HZ // CONTROL_HZ)
                     correction = command_policies(
-                        actors, hands, len(parts), tick, last_force, target, drum_axes, body_state
+                        actors,
+                        hands,
+                        len(parts),
+                        tick,
+                        last_force,
+                        target,
+                        drum_axes,
+                        body_state,
+                        forces[max(0, step - HZ // CONTROL_HZ) : step],
                     )
                     stick_arm_trim.append(correction)
                 else:
@@ -647,9 +663,23 @@ def perform(args):
                 moving_sources=microphone_sources,
             )
             report.update(
-                solver_failure=solver_failure, completed_score=n >= math.ceil(duration * HZ), duration_s=n / HZ
+                solver_failure=solver_failure,
+                completed_score=n >= math.ceil(duration * HZ),
+                duration_s=n / HZ,
+                listener_xyz_m=list(args.listener),
+                tempo_bpm=args.bpm,
+                tempo_map=score_tempi,
+                score_file=args.midi.name,
+                control_source="policy",
+                passive_witnesses_recorded=False,
             )
             (args.output / "performance.json").write_text(json.dumps(report, indent=2) + "\n")
+            plan = dict(
+                control_source="policy",
+                fixture_frames=fixture_frames,
+                hands=describe_players(hands, parts, phrases, actors),
+            )
+            (args.output / "controller.json").write_text(json.dumps(plan, indent=2) + "\n")
             np.savez_compressed(
                 args.output / "telemetry.npz",
                 dt=1 / HZ,

@@ -68,7 +68,7 @@ def save(directory, actors, *, immutable=False):
         path = directory / (desk + ".npz")
         if immutable and path.exists():
             with np.load(path, allow_pickle=False) as previous:
-                if previous.keys() != data.keys() or any(not np.array_equal(previous[k], v) for k, v in data.items()):
+                if set(previous) != set(data) or any(not np.array_equal(previous[k], v) for k, v in data.items()):
                     raise ValueError(f"Stored rollout used different actions: {path}")
         else:
             np.savez(path, **data)
@@ -116,6 +116,10 @@ def train(args):
                 if len(voices) != len(PITCHES[i]):
                     raise ValueError("Include every voice at least once in each exercise")
                 limits = np.array(BOUNDS[GROUP[i]])
+                if i in (1, 2) and args.track_sticks:
+                    limits = np.vstack([limits, [0.01, 0.12]])
+                if i >= 4 and args.tactile_release:
+                    limits = np.vstack([limits, [0.016, 0.14]])
                 mean = np.tile(limits.mean(axis=1), (len(voices), 1))
                 if args.parent:
                     with np.load(args.parent / (OWNERS[i] + ".npz"), allow_pickle=False) as parent:
@@ -125,7 +129,9 @@ def train(args):
                             or parent[f"voices_{i}"].tolist() != voices
                         ):
                             raise ValueError("A compatible frozen demonstration-free parent is required")
-                        mean = np.clip(parent[f"params_{i}"], *limits.T)
+                        previous = parent[f"params_{i}"]
+                        columns = min(mean.shape[1], previous.shape[1])
+                        mean[:, :columns] = np.clip(previous[:, :columns], *limits[:columns].T)
                 data.append((voices, limits, mean, {}))
         samples = []
         for i, (voices, limits, mean, pool) in enumerate(data):
@@ -264,6 +270,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--resume", action="store_true", help="Reuse the existing same-seed Newton exercises and continue."
+    )
+    parser.add_argument(
+        "--track-sticks",
+        action="store_true",
+        help="Learn rebound impulse and servo the measured striking head during cross-kit travel.",
+    )
+    parser.add_argument(
+        "--tactile-release", action="store_true", help="Learn a contact impulse for releasing each plucked string."
     )
     parser.add_argument("--parent", type=Path, help="Initialize from an earlier demonstration-free search.")
     parser.add_argument("--grips", type=Path, required=True)
