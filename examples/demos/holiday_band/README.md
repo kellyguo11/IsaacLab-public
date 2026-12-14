@@ -20,6 +20,16 @@ run=(uv run --extra video --with 'mido==1.3.3' python)
 * The grasp search commands the twenty Wuji joints and measures motion of the independent tool relative to the hand under gravity. The tools start at registered handover locations. The training and qualification records include the initial fraction of the learned grasp used in each experiment. Starting at a fraction of one tests retention of an already seated grasp.
 * Each desk has a finite playable vocabulary described below. The pelvis fixtures, string support posture, MIDI parser, clock, alternating bow direction and task-space action representation are supplied. There is no learned score reader, balance, tabletop pickup, live listening between robots or hardware validation. Pizzicato performances run in one Newton world. Bowed performances run the accompanying desks and each bowed desk in separate Newton worlds on the same clock.
 
+Two recordings illustrate the difference between hitting written notes and playing a clean ensemble entrance. The first frozen checkpoint matched 52 of the 71 written notes in *Ode to Joy*. A second search over the players’ own Newton experience conditioned the actions on written velocity. All six robots played the four-bar *When the Saints Go Marching In* backbeat arrangement in one world. They matched 56 of 56 written notes and all 20 shared entrances. The strings also made 29 extra attacks. The median spread on a complete shared entrance was 50.5 ms. The 90th percentile was 131.3 ms.
+
+[Hear the Saints performance](media/demonstration-free-saints-backbeat.flac) · [Hear the first Ode performance](media/demonstration-free-ode.flac) · [Read the per-instrument assessment and audio gains](media/demonstration-free-evaluation.json)
+
+Produce the Saints recording with its frozen weights and the full acoustic simulation.
+
+```bash
+"${run[@]}" "$band/perform_score.py" "$band/scores/saints-backbeat.mid" --strings pizzicato --compact-audio --policies "$band/policies/demonstration-free-reward-fit"
+```
+
 To train fresh policies, use the following sequence in the Newton CUDA environment. The `--parent` and `--proposal` options can also continue a previous demonstration-free search. Use a new output directory for a new experiment.
 
 ```bash

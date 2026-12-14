@@ -78,6 +78,8 @@ def drum_transfers(hand, keys, surfaces, charts, left, right, blend, q):
 class ContactPlayers:
     """A radial basis motor policy in the instrument's local surface coordinates."""
 
+    family = FAMILY
+
     def __init__(self, directory, parts, duration, rate, pedals):
         self.rate = rate
         self.times = np.arange(int(np.ceil(duration * rate)) + 1) / rate
@@ -174,6 +176,8 @@ class ContactPlayers:
         seed = np.array([0.05, 0, 0, 1, 0, 0, 0])
         if hand.pluck:
             seed = hand.pluck_seed
+            if "wrist_roll" in actor:
+                hand.roll_plucking_finger(float(actor["wrist_roll"]))
         if hand.role == "drums":
             seed = np.asarray(DRUM_HOME[hand.side])
             _, hand.transfer_orientation = hand.head_kinematics(seed)

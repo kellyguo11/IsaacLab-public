@@ -30,7 +30,11 @@ def match_attacks(strokes, hits, voices):
         if len(played):
             distance = np.abs(expected[:, None] - played)
             rows, cols = linear_sum_assignment(np.where(distance <= 0.12, distance, 1.0 + len(strokes)))
-            pairs.extend((expected[i], played[j]) for i, j in zip(rows, cols, strict=True) if distance[i, j] <= 0.12)
+            pairs.extend(
+                (float(expected[i]), float(played[j]))
+                for i, j in zip(rows, cols, strict=True)
+                if distance[i, j] <= 0.12
+            )
     return pairs
 
 
@@ -208,14 +212,18 @@ def review(take, midi, bows=None):
             group = written.setdefault(round(note.start, 5), {})
             group[desk] = group.get(desk, 0) + 1
     shared = {at: group for at, group in written.items() if len(group) > 1}
-    complete = [
-        1000 * np.ptp([np.median(played[d]) for d in group])
-        for at, group in shared.items()
-        if (played := correct_arrivals.get(at, {})) and all(len(played.get(d, [])) == n for d, n in group.items())
-    ]
+    complete = []
+    spans = []
+    for at, group in shared.items():
+        played = correct_arrivals.get(at, {})
+        if all(len(played.get(d, [])) == n for d, n in group.items()):
+            complete.append(1000 * np.ptp([np.median(played[d]) for d in group]))
+            spans.append(1000 * np.ptp([t for d in group for t in played[d]]))
     output["shared_attacks"] = dict(
         written_groups=len(shared),
         complete_correct_groups=len(complete),
+        complete_within_50ms=int(np.count_nonzero(np.asarray(spans) <= 50)),
+        complete_p90_all_arrivals_ms=round(float(np.percentile(spans, 90)), 1) if spans else None,
         complete_median_spread_ms=round(float(np.median(complete)), 1) if complete else None,
         complete_p90_spread_ms=round(float(np.percentile(complete, 90)), 1) if complete else None,
         detected_groups=len(spreads),

@@ -19,21 +19,27 @@ from free_players import FAMILY
 from scipy.io import wavfile
 
 
-def exercise(path, desk, rng, count):
+def exercise(path, desk, rng, count, *, phrases=False):
     midi = mido.MidiFile(ticks_per_beat=480)
     track = midi.add_track(desk)
     # Independently cover both draw directions for each pitch.
     pitches = np.stack([rng.permutation(PITCHES) for _ in range(2)], axis=1).ravel().tolist()
     while len(pitches) < count:
         pitches.extend(rng.permutation(PITCHES))
+    if phrases:
+        # Repetition, rests and large interval changes are independent of any recital score.
+        motifs = []
+        while len(motifs) < count:
+            motifs.extend(np.repeat(rng.permutation(PITCHES), rng.integers(1, 4, 4)))
+        pitches = motifs[:count]
     for p in pitches[:count]:
         track.append(
             mido.Message(
                 "note_on",
                 channel=1 if desk == "violin_1" else 2,
                 note=int(p),
-                velocity=int(rng.integers(60, 116)),
-                time=int(rng.integers(210, 400)),
+                velocity=int(rng.integers(18 if phrases else 60, 116)),
+                time=int(rng.integers(100 if phrases else 210, 500 if phrases else 400)),
             )
         )
         track.append(
@@ -42,7 +48,7 @@ def exercise(path, desk, rng, count):
                 channel=1 if desk == "violin_1" else 2,
                 note=int(p),
                 velocity=0,
-                time=int(rng.integers(350, 660)),
+                time=int(rng.integers(190 if phrases else 350, 720 if phrases else 660)),
             )
         )
     midi.save(path)
@@ -69,12 +75,14 @@ def train(args):
         grip=grip["finger_rad"],
         initial_fraction=grip.get("initial_fraction", float(grip.get("initial_fingers") == "candidate")),
         seed=args.seed,
+        stop_gain=args.stop_gain,
+        hold_gap=args.hold_gap,
     )
     for gen in range(args.generations):
         run = root / f"round-{gen:02}"
         run.mkdir()
         midi = run / "exercise.mid"
-        pitches = exercise(midi, args.desk, rng, args.notes)
+        pitches = exercise(midi, args.desk, rng, args.notes, phrases=args.phrases)
         candidates = []
         for j, pitch in enumerate(pitches):
             key = (PITCHES.index(pitch), j % 2)
@@ -142,6 +150,16 @@ if __name__ == "__main__":
     parser.add_argument("--grip", type=Path, required=True)
     parser.add_argument(
         "--parent", type=Path, help="Continue a previously trained instrument policy with a new handover."
+    )
+    parser.add_argument(
+        "--phrases", action="store_true", help="Randomize repeated pitches, soft dynamics and varied note lengths."
+    )
+    parser.add_argument("--stop-gain", type=float, default=0.0)
+    parser.add_argument(
+        "--hold-gap",
+        type=float,
+        default=0.0,
+        help="Retain a repeated left-hand fingering across rests up to this duration.",
     )
     parser.add_argument("--seed", type=int, default=829)
     parser.add_argument("--output", type=Path, required=True)

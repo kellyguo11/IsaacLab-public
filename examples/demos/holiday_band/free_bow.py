@@ -24,6 +24,7 @@ class FreeBow:
             raise ValueError("Incompatible bow actor")
         self.notes, self.duration = score
         self.grip = np.array(data["grip"])
+        self.hold_gap = float(data.get("hold_gap", 0.0))
         self.stop_gain = float(data.get("stop_gain", 0.0))
         self.initial_fraction = float(data["initial_fraction"]) if "initial_fraction" in data else float(data["seated"])
         self.params = np.array(data["params"])
@@ -69,7 +70,16 @@ class FreeBow:
                 )
                 tangents.append(np.clip(np.asarray(axes)[:, source], -60, 60))
         c = np.asarray(charts)[finger_idx]
-        touch = smooth((ts - starts[finger_idx] + 0.24) / 0.12) * smooth((ends[finger_idx] + 0.14 - ts) / 0.10)
+        press_starts, press_ends = starts.copy(), ends.copy()
+        if self.hold_gap > 0:
+            linked = (pitches[:-1] == pitches[1:]) & (starts[1:] - ends[:-1] <= self.hold_gap)
+            for j in np.flatnonzero(linked):
+                press_starts[j + 1] = press_starts[j]
+            for j in np.flatnonzero(linked)[::-1]:
+                press_ends[j] = press_ends[j + 1]
+        touch = smooth((ts - press_starts[finger_idx] + 0.24) / 0.12) * smooth(
+            (press_ends[finger_idx] + 0.14 - ts) / 0.10
+        )
         finger = c[:, 0] + (c[:, 1] - c[:, 0]) * touch[:, None]
         travel = np.full(len(ts), 0.052)
         pressure = np.zeros(len(ts))
@@ -139,8 +149,8 @@ class FreeBow:
             error = [goal - (stop if stop > 0 else position), -across, 0.0008 * (load - action[-2])]
             self.offset = np.clip(
                 self.offset + self.stop_gain * 0.045 * np.clip(error, -0.012, 0.012),
-                [-0.007, -0.006, -0.004],
-                [0.007, 0.006, 0.004],
+                [-0.016, -0.009, -0.006],
+                [0.016, 0.009, 0.006],
             )
         self.previous_goal = goal
         adjusted = action.copy()

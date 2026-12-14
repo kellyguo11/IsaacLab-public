@@ -70,7 +70,7 @@ def collect(root, pool, provenance, actors):
                     pool[lane, voice].append((strokes[j].accent, action, reward))
 
 
-def fit(parent, episodes, output):
+def fit(parent, episodes, output, kit=None):
     actors = {}
     for desk in DESKS:
         with np.load(parent / (desk + ".npz"), allow_pickle=False) as data:
@@ -107,8 +107,68 @@ def fit(parent, episodes, output):
             predicted.append(at_dynamics)
         actor[f"velocity_knots_{lane}"] = dynamics
         actor[f"velocity_params_{lane}"] = predicted
+    calibration = {}
+    if kit:
+        calibration = fit_stationary_kit(actors, *kit, parent)
     save(output, actors)
-    (output / "reward-fit.json").write_text(json.dumps(dict(episodes=provenance, observations=counts), indent=2) + "\n")
+    (output / "reward-fit.json").write_text(
+        json.dumps(dict(episodes=provenance, observations=counts, kit_calibration=calibration), indent=2) + "\n"
+    )
+
+
+def fit_stationary_kit(actors, midi, take, parent):
+    """Fit approach depth by velocity from a physical stationary-tool calibration exercise."""
+    from policy_review import review
+
+    review(take, midi)
+    score, _, _ = read_score(midi)
+    report = json.loads((take / "performance.json").read_text())
+    family = report.get("policy_family")
+    if family is None and (take / "inputs.json").is_file():
+        inputs = json.loads((take / "inputs.json").read_text())
+        same_score = inputs["midi_sha256"] == hashlib.sha256(midi.read_bytes()).hexdigest()
+        same_actors = all(
+            inputs["actors"].get(d + ".npz") == hashlib.sha256((parent / (d + ".npz")).read_bytes()).hexdigest()
+            for d in DESKS
+        )
+        family = inputs["family"] if same_score and same_actors else None
+    if not report["completed_score"] or report.get("control_source") != "policy" or family != FAMILY:
+        raise ValueError("Kit calibration requires a complete policy rollout")
+    with np.load(take / "telemetry.npz") as data:
+        names = data["voices"].tolist()
+        held = (data["stick_hand_contact_N"] > 0.01).mean(axis=0)
+    parts = strike_parts(score)
+    actor = actors["drums"]
+    observations = {}
+    for lane in (1, 2):
+        notes = parts[lane]
+        if len(set(n.voice for n in notes)) != 1 or held[lane - 1] < 0.98:
+            continue
+        voice = notes[0].voice
+        times = np.asarray([n.time for n in notes])
+        strengths = np.asarray([n.accent for n in notes])
+        heard = np.array([h["mic_arrival_s"] for h in report["attacks"] if h["voice"] == names[voice]])
+        distance = abs(times[:, None] - heard)
+        rr, cc = linear_sum_assignment(np.where(distance <= 0.12, distance, 1 + len(notes)))
+        matched = np.zeros(len(notes), dtype=bool)
+        matched[rr[distance[rr, cc] <= 0.12]] = True
+        knots = np.array([0.3, 0.6, 0.9])
+        original = np.asarray(actor[f"params_{lane}"])
+        values = np.asarray(
+            actor.get(f"velocity_params_{lane}", np.repeat(original[:, None, :], len(knots), axis=1))
+        ).copy()
+        row = actor[f"voices_{lane}"].tolist().index(voice)
+        for j, accent in enumerate(knots):
+            nearby = np.exp(-0.5 * ((strengths - accent) / 0.18) ** 2)
+            miss = np.average(~matched, weights=nearby)
+            # A fraction of the compliant striking head radius, learned only from observed misses.
+            values[row, j, 1] = max(-0.014, values[row, j, 1] - 0.006 * miss)
+        actor[f"velocity_knots_{lane}"] = knots
+        actor[f"velocity_params_{lane}"] = values
+        observations[names[voice]] = dict(
+            expected=len(notes), matched=int(matched.sum()), hand_contact=float(held[lane - 1])
+        )
+    return observations
 
 
 if __name__ == "__main__":
@@ -116,5 +176,12 @@ if __name__ == "__main__":
     parser.add_argument("--parent", type=Path, required=True)
     parser.add_argument("--episodes", type=Path, nargs="+", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--kit",
+        nargs=2,
+        type=Path,
+        metavar=("SYNTHETIC_MIDI", "TAKE"),
+        help="Calibrate strike depth using self-generated stationary kit trials.",
+    )
     args = parser.parse_args()
-    fit(args.parent, args.episodes, args.output)
+    fit(args.parent, args.episodes, args.output, args.kit)

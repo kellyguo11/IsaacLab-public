@@ -671,6 +671,7 @@ def perform(args):
                 tempo_map=score_tempi,
                 score_file=args.midi.name,
                 control_source="policy",
+                policy_family=getattr(actors, "family", "legacy"),
                 passive_witnesses_recorded=False,
             )
             (args.output / "performance.json").write_text(json.dumps(report, indent=2) + "\n")
@@ -877,6 +878,7 @@ def perform(args):
             duration_s=n / HZ,
             peak_surface_to_modes_mm=(max_modal_error * 1000).tolist(),
             listener_xyz_m=list(args.listener),
+            policy_family=getattr(actors, "family", "legacy") if actors else None,
             station_spacing_m=args.spacing,
             tempo_bpm=args.bpm,
             tempo_map=score_tempi,

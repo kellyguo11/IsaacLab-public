@@ -1,0 +1,213 @@
+{
+  "criteria": {
+    "strikes": "Distinct physical excitation of the scored instrument port, including microphone propagation, within 120 ms.",
+    "bows": "Median measured pitch within 50 cents and a detected half-level attack within 120 ms. Unwritten bow sounds are ungraded.",
+    "groups": "Every written attack on a shared beat must qualify. Spread is the difference between the latest and earliest median arrival by desk.",
+    "audio": "Lossless FLAC with one listed linear playback gain for the entire stereo take."
+  },
+  "performances": [
+    {
+      "checkpoint": "de56b3f88c",
+      "mode": "three Newton worlds, common clock",
+      "score": "ode",
+      "source_score_sha256": "e606fada6fc5efb95d81850c1f52375c7fb47c3444ea01796990e78607a1459a",
+      "normalized_midi_sha256": "e606fada6fc5efb95d81850c1f52375c7fb47c3444ea01796990e78607a1459a",
+      "actor_sha256": {
+        "violin_2.npz": "461f570e9a60780a6c90e8d7bfc8847b501a8a689bdebadc91f81c407f37921a",
+        "drums.npz": "0ee7cd38ce9f622c11284d424c0aed4546db3c207024d4bae40c1732dfe834a6",
+        "piano.npz": "7998feade31afbdd18ceb28a770cc5006f94d11292061464cfbfc7012acf37f7",
+        "violin_1-bow.npz": "1dc3b374ec1da074e3d0c0c0345744e77bc6c629e256e65f180f93aa7b64cfbb",
+        "cello.npz": "627e96a5ec465cbf12c47d74de6894651efdbaafa8956c84ea51652b9223d6d8",
+        "viola.npz": "5b4d1c44fd93c7b69a515f6bdd020d2f18d13765a871688616bae895e66be47c",
+        "violin_2-bow.npz": "3b209910ba569cb10a5ce13d692b0f4cdeab909d89074004e92a143703051131",
+        "violin_1.npz": "1e2860bb5f25f68f1bc3e23488b2cdabc9de483b05e5569ac867b49ad6687aea"
+      },
+      "duration_s": 10.7175,
+      "expected": 71,
+      "matched": 52,
+      "measured_extras": 5,
+      "ungraded_extras": [
+        "violin_1",
+        "violin_2"
+      ],
+      "stick_contact_fraction": [
+        0.34647383562708967,
+        1.0
+      ],
+      "stick_max_grip_drift_mm": [
+        383.83,
+        32.24
+      ],
+      "instruments": {
+        "piano": {
+          "expected": 15,
+          "matched": 15,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 3.7
+        },
+        "drums": {
+          "expected": 24,
+          "matched": 10,
+          "missed": 14,
+          "extra": 1,
+          "median_abs_onset_ms": 16.5
+        },
+        "viola": {
+          "expected": 8,
+          "matched": 8,
+          "missed": 0,
+          "extra": 4,
+          "median_abs_onset_ms": 15.9
+        },
+        "cello": {
+          "expected": 8,
+          "matched": 8,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 19.9
+        },
+        "violin_1": {
+          "expected": 8,
+          "matched": 6,
+          "missed": 2,
+          "extra": null,
+          "voiced_majority": 8,
+          "in_tune_majority": 6,
+          "half_level_detected": 8,
+          "correct_pitch": 6,
+          "hand_contact_fraction": 1.0,
+          "max_frog_slip_mm": 15.556521205837393,
+          "median_abs_onset_ms": 23.6
+        },
+        "violin_2": {
+          "expected": 8,
+          "matched": 5,
+          "missed": 3,
+          "extra": null,
+          "voiced_majority": 8,
+          "in_tune_majority": 6,
+          "half_level_detected": 8,
+          "correct_pitch": 6,
+          "hand_contact_fraction": 1.0,
+          "max_frog_slip_mm": 14.503328360016747,
+          "median_abs_onset_ms": 37.7
+        }
+      },
+      "shared_attacks": {
+        "written_groups": 16,
+        "complete_correct_groups": 5,
+        "complete_within_50ms": 4,
+        "complete_p90_all_arrivals_ms": 64.6,
+        "complete_median_spread_ms": 45.2,
+        "complete_p90_spread_ms": 64.6,
+        "detected_groups": 16,
+        "median_spread_ms": 46.7,
+        "p90_spread_ms": 116.8
+      },
+      "piano_pedals": {},
+      "audio": {
+        "filename": "demonstration-free-ode.flac",
+        "sha256": "644b013ad01d73b8ba589093ebfb3a175417de4f8c8ca19c83e1922fcfed78e2",
+        "rate_hz": 48000,
+        "channels": 2,
+        "frames": 610440,
+        "linear_gain": 0.17035697551564943,
+        "verified_max_sample_error": 1.1897532203875016e-07
+      }
+    },
+    {
+      "checkpoint": "reward-fit",
+      "mode": "one Newton world",
+      "score": "saints-backbeat",
+      "source_score_sha256": "b1aa9af053c9f889eceebe36f250d08a561974022bfafd7cae43420e89657a8c",
+      "normalized_midi_sha256": "b1aa9af053c9f889eceebe36f250d08a561974022bfafd7cae43420e89657a8c",
+      "actor_sha256": {
+        "cello.npz": "c74a0e38b4dbbe8fe23ee5a19054a95f60e7dd1456a917065d03042dc4e93912",
+        "drums.npz": "63290da893a65ec61fe1d5c09a36b92c939c3c1e8af32f9a81698d6c5bcfa1c7",
+        "piano.npz": "c23f318ba84c3bb3b42399b5c47efbea8f23d149e2f5a9a035003790f21b04ed",
+        "viola.npz": "dbd3347e01eec4c6be9f1e6be7ac0457dab911affec3abe283aefc4f5774188d",
+        "violin_1.npz": "a3db7f6cd4bd79593b76773890927ae07a1d059bd3fee1d669f7d7deac015aa5",
+        "violin_2.npz": "b0a142c0bb68bb25c5d0e4c724426534a1533647e43ed6a4254852028c87f60e"
+      },
+      "duration_s": 9.6925,
+      "expected": 56,
+      "matched": 56,
+      "measured_extras": 29,
+      "ungraded_extras": [],
+      "stick_contact_fraction": [
+        1.0,
+        1.0
+      ],
+      "stick_max_grip_drift_mm": [
+        10.46,
+        13.56
+      ],
+      "instruments": {
+        "piano": {
+          "expected": 8,
+          "matched": 8,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 1.8
+        },
+        "drums": {
+          "expected": 16,
+          "matched": 16,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 7.0
+        },
+        "violin_1": {
+          "expected": 8,
+          "matched": 8,
+          "missed": 0,
+          "extra": 17,
+          "median_abs_onset_ms": 84.7
+        },
+        "violin_2": {
+          "expected": 8,
+          "matched": 8,
+          "missed": 0,
+          "extra": 8,
+          "median_abs_onset_ms": 3.1
+        },
+        "viola": {
+          "expected": 8,
+          "matched": 8,
+          "missed": 0,
+          "extra": 4,
+          "median_abs_onset_ms": 3.6
+        },
+        "cello": {
+          "expected": 8,
+          "matched": 8,
+          "missed": 0,
+          "extra": 0,
+          "median_abs_onset_ms": 29.7
+        }
+      },
+      "shared_attacks": {
+        "written_groups": 20,
+        "complete_correct_groups": 20,
+        "complete_within_50ms": 8,
+        "complete_p90_all_arrivals_ms": 131.3,
+        "complete_median_spread_ms": 50.5,
+        "complete_p90_spread_ms": 131.3,
+        "detected_groups": 20,
+        "median_spread_ms": 50.5,
+        "p90_spread_ms": 131.3
+      },
+      "piano_pedals": {},
+      "audio": {
+        "filename": "demonstration-free-saints-backbeat.flac",
+        "sha256": "43a07b5b7dd3263a725cade5cc355a1ecdb06127d68b6b89f96cd19925a35558",
+        "rate_hz": 48000,
+        "channels": 2,
+        "frames": 561240,
+        "linear_gain": 1.0,
+        "verified_max_sample_error": 1.1897282092832029e-07
+      }
+    }
+  ]
+}

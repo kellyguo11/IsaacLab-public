@@ -82,6 +82,7 @@ def register_cap(hand, robot, shape):
     point = vertices[reach > reach.max() - 0.00025].mean(axis=0)
     hand.offset = cap_origin + cap_axes @ point
     hand.clearance = 0.0
+    hand.cap_origin, hand.cap_axes = cap_origin, cap_axes
     hand.cap_vertices = vertices
     hand.cap_outward = outward
 
@@ -449,6 +450,15 @@ class Hand:
         self.stroke_height = 0.008 if piano else -0.008
         self.clearance = PAD_HALF[2] if piano else MALLET_RADIUS
 
+    def roll_plucking_finger(self, angle):
+        """Register the lowest point of the native fingertip for a learned wrist approach angle."""
+        self.rotation = Rotation.from_rotvec(angle * np.cross(self.lateral, self.normal)) * self.rotation
+        outward = self.cap_axes.T @ self.rotation.inv().apply(-self.normal)
+        height = self.cap_vertices @ outward
+        point = self.cap_vertices[height > height.max() - 0.00025].mean(axis=0)
+        self.offset = self.cap_origin + self.cap_axes @ point
+        self.cap_outward = outward
+
     def withdraw(self, command, elapsed):
         """Pause the stroke while opening, then lift the empty hand clear of the kit."""
         if self.withdrawal is None:
@@ -482,24 +492,47 @@ class Hand:
         offset = wrist.inv().apply(head - wrist_pose[:3])
         center = stick_pose[:3] + stick.apply(self.grip)
         if np.linalg.norm(center - wrist_pose[:3] - wrist.apply(self.grip)) > 0.040:
+            if head_target is not None and hasattr(self, "servo_angles"):
+                self.servo_velocity.fill(0)
+                self.previous_head_target = head_target.copy()
+                return self.servo_angles
             self.aim_correction *= np.exp(-dt / 0.12)
             return np.clip(command + self.aim_correction, *self.limits)
         self.measured_offset += (1 - np.exp(-dt / 0.045)) * (offset - self.measured_offset)
+        if head_target is not None:
+            if not hasattr(self, "servo_angles"):
+                self.servo_angles = command.copy()
+                self.servo_velocity = np.zeros_like(command)
+                self.previous_head_target = head_target.copy()
+            command = self.servo_angles
         self.data.qpos[self.qidx] = command
         mujoco.mj_kinematics(self.model, self.data)
         mujoco.mj_comPos(self.model, self.data)
         frame = self.data.xmat[self.body].reshape(3, 3)
         point = self.data.xpos[self.body] + frame @ self.measured_offset
-        jac = np.zeros((3, self.model.nv))
-        mujoco.mj_jac(self.model, self.data, jac, None, point, self.body)
+        jac, angular = np.zeros((2, 3, self.model.nv))
+        mujoco.mj_jac(self.model, self.data, jac, angular if head_target is not None else None, point, self.body)
         arm_jac = jac[:, self.dofidx]
-        error = frame @ (self.offset - self.measured_offset)
         if head_target is not None:
-            error = head_target - point
+            # Follow a continuous IK branch even when two adjacent surfaces have different offline solutions.
+            # Servo the physical striking head and use orientation only as a soft secondary objective.
+            measured = head - [0, self.base_y, self.base_z]
+            velocity = (
+                (head_target - self.previous_head_target) / dt + 24 * (head_target - point) + 3 * (point - measured)
+            )
+            velocity *= min(1.0, 1.3 / max(np.linalg.norm(velocity), 1e-8))
+            rotation = (self.transfer_orientation * Rotation.from_matrix(frame).inv()).as_rotvec()
+            task = np.vstack([arm_jac, 0.044 * angular[:, self.dofidx], 0.022 * np.eye(len(command))])
+            desired = np.r_[velocity, 0.044 * 3 * rotation, np.zeros(len(command))]
+            rate = np.clip(np.linalg.lstsq(task, desired, rcond=None)[0], -4.5, 4.5)
+            self.servo_velocity += np.clip(rate - self.servo_velocity, -55 * dt, 55 * dt)
+            self.servo_angles = np.clip(command + dt * self.servo_velocity, *self.limits)
+            self.previous_head_target = head_target.copy()
+            return self.servo_angles
+        error = frame @ (self.offset - self.measured_offset)
         delta = arm_jac.T @ np.linalg.solve(arm_jac @ arm_jac.T + 0.0004 * np.eye(3), error)
-        bound, slew = (0.30, 2.5 * dt) if head_target is not None else (0.18, dt)
-        correction = np.clip(delta, -bound, bound)
-        self.aim_correction += np.clip(correction - self.aim_correction, -slew, slew)
+        correction = np.clip(delta, -0.18, 0.18)
+        self.aim_correction += np.clip(correction - self.aim_correction, -dt, dt)
         return np.clip(command + self.aim_correction, *self.limits)
 
     def holding_torques(self, builder):

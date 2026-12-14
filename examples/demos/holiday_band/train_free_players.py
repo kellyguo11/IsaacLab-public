@@ -19,6 +19,7 @@ import numpy as np
 from free_players import DESKS, FAMILY, OWNERS
 from performance_score import read_score, strike_parts
 from scipy.optimize import linear_sum_assignment
+from scipy.spatial.transform import Rotation
 
 # Task-space exploration limits in metres, seconds, and (for the kick and pedals) radians.
 PITCHES = [[60, 62, 64, 65, 67], [42, 48], [38, 45, 51], [36], [62, 69, 76], [55, 69], [48, 55], [36, 43]]
@@ -86,6 +87,18 @@ def shared_entrances(parts, attacks, voices):
             if len(errors) and min(abs(errors)) < 0.22:
                 groups[round(note.time, 6)][desk].append(float(errors[np.argmin(abs(errors))]))
     return groups
+
+
+def handover_errors(telemetry):
+    """Measure radial displacement of each grip point on the independent tool from its palm."""
+    poses = telemetry["stick_and_wrist_xyzw"]
+    result = []
+    for side, grip in enumerate(telemetry["stick_grip_local_m"]):
+        tool, palm = poses[:, side], poses[:, side + 2]
+        a = tool[:, :3] + Rotation.from_quat(tool[:, 3:]).apply(grip)
+        b = palm[:, :3] + Rotation.from_quat(palm[:, 3:]).apply(grip)
+        result.append(np.linalg.norm(a - b, axis=1))
+    return np.stack(result)
 
 
 def train(args):
@@ -180,6 +193,7 @@ def train(args):
         terminal = report["duration_s"] if report.get("solver_failure") else np.inf
         with np.load(take / "telemetry.npz") as z:
             names = z["voices"].tolist()
+            drift = handover_errors(z) if args.track_sticks else None
             time = np.arange(len(z["pedal_down"])) * float(z["dt"])
             for p, marks in enumerate(windows):
                 wanted = np.logical_or.reduce([(time >= a) & (time < b) for a, b in marks])
@@ -229,6 +243,14 @@ def train(args):
                         - 0.45 * (collisions + len(neighbor))
                         - 0.05 * max(0, np.log(max(0.001, event["impulse_Ns"])))
                     )
+                    if i in (1, 2) and drift is not None:
+                        start = strokes[rows[r]].time
+                        window = drift[
+                            i - 1, max(0, int((start - 0.16) * 30)) : min(drift.shape[1], int((start + 0.28) * 30) + 1)
+                        ]
+                        if len(window):
+                            score -= min(3.0, float(np.maximum(0, window - 0.015).max()) / 0.025)
+                        score -= 0.40 * np.log1p(event["impulse_Ns"] / 0.12)
                     partners = shared[round(strokes[rows[r]].time, 6)]
                     ensemble = [np.median(offsets) for desk, offsets in partners.items() if desk != OWNERS[i]]
                     if ensemble:
@@ -256,13 +278,13 @@ def train(args):
                 round=gen,
                 score_sha256=hashlib.sha256(mid.read_bytes()).hexdigest(),
                 lanes=grade,
-                pedal_return=pedal_best.tolist(),
+                pedal_return=[float(value) if np.isfinite(value) else None for value in pedal_best],
                 duration_s=report["duration_s"],
                 completed=report["completed_score"],
                 solver_failure=report.get("solver_failure"),
             )
         )
-        (root / "training.json").write_text(json.dumps(history, indent=2) + "\n")
+        (root / "training.json").write_text(json.dumps(history, indent=2, allow_nan=False) + "\n")
         print(f"Round {gen}: {[(s['matched'], s['extra']) for s in grade]}", flush=True)
 
 

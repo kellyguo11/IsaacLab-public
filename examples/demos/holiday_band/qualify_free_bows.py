@@ -24,7 +24,7 @@ def qualify(args):
     root.mkdir(parents=True, exist_ok=True)
     midi = root / "qualification.mid"
     previous = midi.read_bytes() if midi.exists() else None
-    exercise(midi, args.desk, np.random.default_rng(args.seed), args.notes)
+    exercise(midi, args.desk, np.random.default_rng(args.seed), args.notes, phrases=args.phrases)
     if previous is not None and previous != midi.read_bytes():
         midi.write_bytes(previous)
         raise ValueError("Existing qualification uses a different exercise")
@@ -118,6 +118,9 @@ if __name__ == "__main__":
     parser.add_argument("--fractions", type=float, nargs="+", default=[0.9, 0.96, 1.0])
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--notes", type=int, default=8)
+    parser.add_argument(
+        "--phrases", action="store_true", help="Qualify on repeated pitches, soft dynamics and varied lengths."
+    )
     parser.add_argument("--seed", type=int, default=3829)
     parser.add_argument("--device", default="cuda:0")
     args = parser.parse_args()

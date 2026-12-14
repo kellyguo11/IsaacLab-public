@@ -1,0 +1,91 @@
+{
+  "episodes": [
+    {
+      "experiment": "contact",
+      "episode": "round-00",
+      "score_sha256": "59e3d5d031dd8d5331598239e29f62e9e653af9b59111c18b86219ed8d4806fd",
+      "completed": false,
+      "duration_s": 4.925833333333333
+    },
+    {
+      "experiment": "contact",
+      "episode": "round-01",
+      "score_sha256": "7dbe97a0956871a64acf2ab669520a7056eccb1e30d51737f36a9537e1d419b7",
+      "completed": false,
+      "duration_s": 0.9083333333333333
+    },
+    {
+      "experiment": "contact",
+      "episode": "round-02",
+      "score_sha256": "1349021b6464be480d67d8d895b8489e8a7a50d370865794973cdefdc46ab7a6",
+      "completed": true,
+      "duration_s": 6.7908333333333335
+    },
+    {
+      "experiment": "moving-training",
+      "episode": "round-00",
+      "score_sha256": "3ba879d1d6b2b4c101ccc95aa60789461e6377edaddac67a666287526bc9b501",
+      "completed": true,
+      "duration_s": 5.645
+    },
+    {
+      "experiment": "moving-training",
+      "episode": "round-01",
+      "score_sha256": "b19a17e0814e45a9a2946dbbb3f0adcefbe172d7d35fe35949966c2eb6e0eec2",
+      "completed": true,
+      "duration_s": 5.645
+    },
+    {
+      "experiment": "stage-training",
+      "episode": "round-00",
+      "score_sha256": "52b489e708709ec12438eaf9e15a6e672f6ebfe1682695af0252aa07cbbcdebb",
+      "completed": true,
+      "duration_s": 4.9525
+    },
+    {
+      "experiment": "stage-training",
+      "episode": "round-01",
+      "score_sha256": "8d285d8551e7d6aca8563e616cddeb0c3e1785f5468e2bace7f427b5fc24425e",
+      "completed": false,
+      "duration_s": 2.4975
+    },
+    {
+      "experiment": "stage-training",
+      "episode": "round-02",
+      "score_sha256": "07e8f4c6193a99d549bc4cdb949808d4d80696dc203d957da637efc63d5d2349",
+      "completed": true,
+      "duration_s": 4.629166666666666
+    },
+    {
+      "experiment": "pluck-training",
+      "episode": "round-00",
+      "score_sha256": "934063e05bea79ae4e560deb40d5b8086750488905631cbf8cfe6d95bbdc7ea9",
+      "completed": false,
+      "duration_s": 3.3108333333333335
+    },
+    {
+      "experiment": "pluck-training",
+      "episode": "round-01",
+      "score_sha256": "aa0d4f5600d6273e2f585e057fa4370ce3fa4bfc2ab36d70e48f6e23ff4db73e",
+      "completed": false,
+      "duration_s": 2.388333333333333
+    }
+  ],
+  "observations": {
+    "0/39": 14,
+    "0/41": 10,
+    "0/43": 12,
+    "0/44": 10,
+    "0/46": 12,
+    "3/93": 58,
+    "4/95": 15,
+    "4/96": 16,
+    "4/97": 19,
+    "5/98": 25,
+    "5/100": 25,
+    "6/102": 24,
+    "6/103": 26,
+    "7/106": 25,
+    "7/107": 25
+  }
+}
