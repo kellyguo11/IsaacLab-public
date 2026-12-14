@@ -1,0 +1,110 @@
+{
+  "seed": 68213,
+  "score_sha256": "d0d2b5e46e06f7cda917928d05e84a6770e1f9f4d80f8b5b20071c6fed63f478",
+  "candidates_mm": [
+    0,
+    7.5,
+    15
+  ],
+  "results": [
+    {
+      "stage": 2,
+      "velocity": 47,
+      "matched": true,
+      "offset_ms": -15.89,
+      "mic_rms": 0.004221710294302698
+    },
+    {
+      "stage": 2,
+      "velocity": 35,
+      "matched": true,
+      "offset_ms": -16.72,
+      "mic_rms": 0.005934430078509835
+    },
+    {
+      "stage": 1,
+      "velocity": 47,
+      "matched": true,
+      "offset_ms": 1.61,
+      "mic_rms": 0.0017479449402671096
+    },
+    {
+      "stage": 0,
+      "velocity": 35,
+      "matched": false,
+      "offset_ms": null,
+      "mic_rms": null
+    },
+    {
+      "stage": 2,
+      "velocity": 24,
+      "matched": true,
+      "offset_ms": -12.97,
+      "mic_rms": 0.004379407116846067
+    },
+    {
+      "stage": 1,
+      "velocity": 81,
+      "matched": true,
+      "offset_ms": 4.11,
+      "mic_rms": 0.005218869152774608
+    },
+    {
+      "stage": 0,
+      "velocity": 47,
+      "matched": false,
+      "offset_ms": null,
+      "mic_rms": null
+    },
+    {
+      "stage": 0,
+      "velocity": 24,
+      "matched": false,
+      "offset_ms": null,
+      "mic_rms": null
+    },
+    {
+      "stage": 2,
+      "velocity": 81,
+      "matched": true,
+      "offset_ms": -7.97,
+      "mic_rms": 0.006094956926975797
+    },
+    {
+      "stage": 1,
+      "velocity": 24,
+      "matched": true,
+      "offset_ms": 0.36,
+      "mic_rms": 0.003914615832037023
+    },
+    {
+      "stage": 0,
+      "velocity": 81,
+      "matched": true,
+      "offset_ms": -18.81,
+      "mic_rms": 0.015471867965487917
+    },
+    {
+      "stage": 1,
+      "velocity": 35,
+      "matched": false,
+      "offset_ms": null,
+      "mic_rms": null
+    }
+  ],
+  "selected": 2,
+  "extras": 0,
+  "demonstrations": 0,
+  "parent": "demonstration-free-release",
+  "actor_sha256": {
+    "cello.npz": "b2a4389fcf736fd84490f4b1ce1419b5423ef9c863f90ed86844cf4c240d3c74",
+    "drums.npz": "1962c70804785eb342c23a916bd76d8ba2582cd3d05aac092a788e2b7b15f0cf",
+    "piano.npz": "91f9309922a4a61b90fa654c64dae5824b2b5e34f9127cedc36ceb6d820a5a5c",
+    "viola.npz": "23fd2e8c962588fbf4c842ede3d66f67b31ee6b0e472d6d4ef7ad48c2aceac69",
+    "violin_1-bow.npz": "1dc3b374ec1da074e3d0c0c0345744e77bc6c629e256e65f180f93aa7b64cfbb",
+    "violin_1.npz": "6d1401e25dd1ff3a8cb935c17af76077c4ad61185fb6745e4d891c3209373cf8",
+    "violin_2-bow.npz": "7f02fb7f317206874574566791d23af0d462322c3f214c79c208e35542afdf90",
+    "violin_2.npz": "c44af1376ab59cffa16283dc33ad5a429be677443f952f42e77094e59bdef247"
+  },
+  "parent_drummer_sha256": "3394e5fc0f7d9a19e2c318cab307b9246f79421e7d47b2d76655a287c90778e7"
+}
