@@ -117,16 +117,13 @@ class Stage:
         with np.load(args.take / "body-poses.npz") as recording:
             self.poses = recording["world_xyzw"]
             self.pose_fps = float(recording["fps"])
-            self.string_bodies = {}
-            if "string_bodies" in recording:
-                self.string_bodies = {int(b): i for i, b in enumerate(recording["string_bodies"])}
-                self.string_motion = recording["string_world_xyzw"]
-                self.string_fps = float(recording["string_fps"])
-            self.piano_bodies = {}
-            if "piano_bodies" in recording:
-                self.piano_bodies = {int(body): i for i, body in enumerate(recording["piano_bodies"])}
-                self.piano_motion = recording["piano_world_xyzw"]
-                self.piano_fps = float(recording["piano_fps"])
+            self.detail_tracks = {}
+            for group in ("piano", "string", "drum"):
+                if group + "_bodies" in recording:
+                    rate = float(recording[group + "_fps"])
+                    tracks = recording[group + "_world_xyzw"]
+                    for index, body in enumerate(recording[group + "_bodies"]):
+                        self.detail_tracks[int(body)] = (tracks[:, index], rate)
         self.middle_e = float(self.poses[0, self.layout["bodies"].index("key_64"), 1])
         self.surfaces = {}
         recording = args.take / "surface-motion.npz"
@@ -958,12 +955,10 @@ class Stage:
                 motion = np.tile(motion[0], (len(q), 1))
                 motion[:, 4], motion[:, 6] = -np.sin(q / 2), np.cos(q / 2)
                 frames_for_body = detail_frames
-            elif j in self.string_bodies:
-                motion = self.string_motion[:, self.string_bodies[j]].copy()
-                frames_for_body = 1 + (np.arange(len(motion)) / self.string_fps - self.args.at) * playback_rate
-            elif j in self.piano_bodies:
-                motion = self.piano_motion[:, self.piano_bodies[j]].copy()
-                frames_for_body = 1 + (np.arange(len(motion)) / self.piano_fps - self.args.at) * playback_rate
+            elif j in self.detail_tracks:
+                track, rate = self.detail_tracks[j]
+                motion = track.copy()
+                frames_for_body = 1 + (np.arange(len(motion)) / rate - self.args.at) * playback_rate
             elif self.tilt is not None and name == self.args.detail:
                 # Resolve the washer hinges at their native 1,200 Hz for slow motion.
                 # At rest both hinge frames coincide with the original plate center.
@@ -1055,7 +1050,8 @@ class Stage:
             (3.78, (-1.13, self.middle_e + 0.11, 1.54), (0.28, self.middle_e, 0.68), 31),
             (8.65 if free_sticks else 7.25, (1.28, 0.67, 1.54), (0.15, 1.72, 1.08), 44),
             (7.62 if free_sticks else 9.25, (2.45, -1.74, 0.46), (1.07, 0.32, 0.43), 32),
-            (10.7, (0.305, self.middle_e - 0.208, 0.815), (0.385, self.middle_e - 0.005, 0.719), 44, 11),
+            # Look across the striking finger from the thumb side so the wrist clears the sightline.
+            (10.7, (0.245, self.middle_e + 0.300, 0.995), (0.375, self.middle_e - 0.012, 0.747), 46, 11),
             (13.30, (1.94, y - 0.55, 1.15), (0.19, y, 0.54), 29),
             (14.8, (-0.44, y + 0.02, 1.94), (0.36, y - 0.015, 0.54), 34),
             (16.4, (1.82, y - 2.28, 1.06), (0.14, y - 1.73, 0.59), 27),

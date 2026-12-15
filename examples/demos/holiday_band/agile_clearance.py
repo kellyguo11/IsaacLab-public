@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Measure and regulate clearances between the quartet and the SN's visible shells."""
+"""Measure clearances of concert instruments and hand tools against the SN exterior."""
 
 import json
 import math
@@ -58,7 +58,7 @@ def hull_slices(vertices, faces, count):
         yield v[ConvexHull(v).vertices]
 
 
-class StringClearance:
+class InstrumentClearance:
     """Distance-query model for one instrument assembly and the player's articulated exterior."""
 
     def __init__(self, xml, source, role, margin=0.006):
@@ -88,13 +88,16 @@ class StringClearance:
             if s["body"] >= 0
             and labels[s["body"]].startswith(role + "/")
             and (
-                "/instrument_case" in labels[s["body"]]
+                labels[s["body"]] in ("drums/left_stick", "drums/right_stick")
+                or "/instrument_case" in labels[s["body"]]
                 or labels[s["body"]].split("/")[-1] == "free_bow"
                 or "/string_sample_" in labels[s["body"]]
             )
         ]
         body_ids = sorted({s["body"] for _, s in selected})
-        self.case = next(index for index, body in enumerate(body_ids) if labels[body].endswith("/instrument_case"))
+        self.case = next(
+            (index for index, body in enumerate(body_ids) if labels[body].endswith("/instrument_case")), -1
+        )
         with np.load(source / "body-poses.npz") as f:
             self.tracks = f["world_xyzw"][:, body_ids]
             self.fps = float(f["fps"])
@@ -161,17 +164,21 @@ class StringClearance:
         return contacts.dist.copy(), self.model.geom_bodyid[robot], instrument, contacts.pos.copy(), outward
 
 
+# Keep the original query model name available to scripts auditing earlier quartet takes.
+StringClearance = InstrumentClearance
+
+
 def regulate_player(xml, source, role, reference, clearance=0.0027):
-    """Keep the articulated exterior outside the moving instrument and bow while preserving the playing pose."""
+    """Keep the exterior clear of the recorded instrument or mallets while tracking the playing hands."""
     import daqp
 
-    scene = StringClearance(xml, source, role)
+    scene = InstrumentClearance(xml, source, role)
     model, data = scene.model, scene.data
 
     # Smooth alternate IK solutions before imposing clearance; a torque-limited hand
     # cannot reverse its wrist on every pose sample. The torso stays in its fitted fixture.
     reference = gaussian_filter1d(reference, 1.2, axis=0, mode="nearest")
-    rate = 4 if role.startswith("violin") else 1
+    rate = 4 if role.startswith("violin") or role == "drums" else 1
     if rate > 1:
         ticks = np.arange((len(reference) - 1) * rate + 1) / rate
         reference = PchipInterpolator(np.arange(len(reference)), reference, axis=0)(ticks)
@@ -285,7 +292,7 @@ def check_playback(xml, take, role):
     """Bound relative motion over every interpolated interval, including the camera shutter."""
 
     margin = 0.012
-    scene = StringClearance(xml, take, role, margin)
+    scene = InstrumentClearance(xml, take, role, margin)
     native = scene.model
     root = scene.xml
     stage = json.loads((take / "stage.json").read_text())
@@ -295,10 +302,11 @@ def check_playback(xml, take, role):
         high = dict(zip(f["piano_bodies"], f["piano_world_xyzw"].transpose(1, 0, 2), strict=True))
         rate = float(f["fps"])
         high_rate = float(f["piano_fps"])
-        if "string_bodies" in f:
-            if not np.isclose(high_rate, float(f["string_fps"])):
-                raise ValueError("Incompatible detail sample clocks")
-            high.update(zip(f["string_bodies"], f["string_world_xyzw"].transpose(1, 0, 2), strict=True))
+        for group in ("string", "drum"):
+            if group + "_bodies" in f:
+                if not np.isclose(high_rate, float(f[group + "_fps"])):
+                    raise ValueError("Incompatible detail sample clocks")
+                high.update(zip(f[group + "_bodies"], f[group + "_world_xyzw"].transpose(1, 0, 2), strict=True))
     radii = exterior_radii(native)
     instrument_radii = radii[native.body_mocapid >= 0]
     instrument_low = (scene.tracks[:, :, :3].min(axis=0) - instrument_radii[:, None]).min(0)
@@ -421,7 +429,7 @@ def check_playback(xml, take, role):
 
 def check_solver_steps(xml, take, role):
     """Measure the exterior at each Newton state, including states between recorded film poses."""
-    scene = StringClearance(xml, take, role)
+    scene = InstrumentClearance(xml, take, role)
     with np.load(take / (role + "-newton.npz")) as recording:
         positions = recording["physics_qpos"]
         dt = float(recording["dt"])
@@ -471,3 +479,24 @@ def verify_quartet(xml, take, jobs):
         stations=stations,
     )
     path.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+
+
+def verify_drumsticks(xml, take):
+    """Check both recorded mallets and report the realized normal contact load on each."""
+    report = take / "drumstick-clearance.json"
+    report.unlink(missing_ok=True)
+    _, checks = check_station((xml, take, "drums"))
+    with np.load(take / "drums-newton.npz") as recording:
+        dt = float(recording["dt"])
+        load = recording["stick_normal_load_N"]
+    checks["scope"] = "Both driven mallets against the drummer at solver steps and all six robots during film playback"
+    checks["normal_load_N"] = {}
+    for index, side in enumerate(("left", "right")):
+        sample = load[:, index]
+        checks["normal_load_N"][side] = dict(
+            median=float(np.median(sample)),
+            p95=float(np.percentile(sample, 95)),
+            peak=float(np.max(sample)),
+            peak_time_s=float(np.argmax(sample) * dt),
+        )
+    report.write_text(json.dumps(checks, indent=2, allow_nan=False) + "\n")

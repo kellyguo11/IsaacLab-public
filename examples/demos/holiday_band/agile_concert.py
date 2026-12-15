@@ -13,7 +13,7 @@ from pathlib import Path
 
 import mujoco
 import numpy as np
-from agile_clearance import PELVIS_SHIFT, REST_POSE, regulate_player, verify_quartet
+from agile_clearance import PELVIS_SHIFT, REST_POSE, regulate_player, verify_drumsticks, verify_quartet
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
 
@@ -219,7 +219,8 @@ def fit_player(job):
         points = data.xpos[dest] + np.einsum("nij,nj->ni", data.xmat[dest].reshape(-1, 3, 3), offsets)
         errors.append(np.linalg.norm(goal - points, axis=1))
     diagnostics = dict(errors=errors, landmarks=dest, landmark_fps=fps)
-    if role in PELVIS_SHIFT:
+    has_sticks = role == "drums" and all(f"drums/{side}_stick" in all_labels for side in ("left", "right"))
+    if role in PELVIS_SHIFT or has_sticks:
         angles, diagnostics["clearance_m"], fps = regulate_player(xml, source, role, angles)
         stride = round(fps / diagnostics["landmark_fps"])
         for tick, pose in enumerate(angles[::stride]):
@@ -298,6 +299,8 @@ def assemble(xml, source, out, piano_stem):
             moving = np.flatnonzero(np.ptp(body, axis=0).max(axis=1) > 0.0001)
             if role == "piano":
                 hi.update(piano_bodies=moving + offset, piano_world_xyzw=body[:, moving], piano_fps=source_fps)
+            elif role == "drums":
+                hi.update(drum_bodies=offset + np.arange(body.shape[1]), drum_world_xyzw=body, drum_fps=source_fps)
             else:
                 # The render follows the same rapid finger and bow avoidance motion as the solver.
                 string_ids.append(offset + np.arange(body.shape[1]))
@@ -331,7 +334,8 @@ def main():
     if args.jobs < 1:
         parser.error("--jobs must be positive")
     args.output.mkdir(parents=True, exist_ok=True)
-    (args.output / "string-clearance.json").unlink(missing_ok=True)
+    for report in ("string-clearance.json", "drumstick-clearance.json"):
+        (args.output / report).unlink(missing_ok=True)
     from agile_dynamics import simulate_player
 
     jobs = [(role, args.xml, args.source, args.output) for role in DESKS]
@@ -340,6 +344,10 @@ def main():
         list(workers.map(simulate_player, jobs))
     assemble(args.xml, args.source, args.output, args.piano_stem)
     verify_quartet(args.xml, args.output, args.jobs)
+    with np.load(args.output / "drums-newton.npz") as capture:
+        has_sticks = "stick_normal_load_N" in capture
+    if has_sticks:
+        verify_drumsticks(args.xml, args.output)
 
 
 if __name__ == "__main__":

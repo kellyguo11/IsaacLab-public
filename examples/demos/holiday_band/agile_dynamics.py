@@ -15,12 +15,13 @@ from scipy.interpolate import CubicHermiteSpline
 
 
 def simulate_player(job):
-    role, xml, _, out = job
+    role, xml, stage, out = job
     keybed = role == "piano"
     source = mujoco.MjModel.from_xml_path(str(xml))
     with np.load(out / (role + "-targets.npz")) as fit:
         reference = fit["qpos"]
         fps = float(fit["fps"])
+        has_sticks = role == "drums" and "clearance_m" in fit
     root = ET.parse(xml).getroot()
     # The source concert fixes each pelvis to its station. Preserve the native inertias
     # and add the playing contacts separately from the presentation geometry.
@@ -39,9 +40,18 @@ def simulate_player(job):
         from agile_keybed import add_keybed
 
         voices, keys, skins = add_keybed(builder, source)
+    sticks = None
+    if has_sticks:
+        from agile_sticks import StickContacts
+
+        sticks = StickContacts(builder, source, stage)
     model = builder.finalize(device="cpu")
     solver = newton.solvers.SolverMuJoCo(
-        model, use_mujoco_cpu=True, integrator="implicitfast", disable_contacts=not keybed
+        model,
+        use_mujoco_cpu=True,
+        integrator="implicitfast",
+        disable_contacts=not (keybed or has_sticks),
+        update_data_interval=0 if has_sticks else None,
     )
     mapping = []
     for j, label in enumerate(builder.joint_label):
@@ -58,7 +68,7 @@ def simulate_player(job):
     if not all(solver.mj_model.joint(i).name.endswith("_" + source.joint(j).name) for i, j in enumerate(ids)):
         raise RuntimeError("Newton/MuJoCo joint order differs")
     q = reference[:, qmap]
-    dt = 1 / (1200 if keybed else 480)
+    dt = 1 / (1200 if keybed else 960 if sticks else 480)
     substeps = round(1 / (dt * fps))
     if not np.isclose(substeps * dt * fps, 1):
         raise ValueError("The tracking rate must be a multiple of the recording rate")
@@ -66,10 +76,19 @@ def simulate_player(job):
     vel = np.gradient(q, axis=0) * fps
     path = CubicHermiteSpline(times, q, vel)
     ticks = np.arange((len(q) - 1) * substeps + 1) * dt
+    if sticks:
+        sticks.bind(solver, ticks)
     target = path(ticks)
     speed = path(ticks, 1)
     acceleration = path(ticks, 2)
     stiffness = np.full(len(ids), 112.0)
+    if sticks:
+        # The gripped mallet can deflect the hand. Limit finger effort and
+        # acceleration feedforward during a rapid transfer between kit pieces.
+        finger = np.array([source.joint(j).name.startswith(("r_", "l_")) for j in ids])
+        stiffness[finger] = 48.0
+        limits[finger] = np.minimum(limits[finger], 0.35)
+        acceleration[:, finger] *= 0.15
     if keybed:
         for i, j in enumerate(ids):
             name = source.joint(j).name
@@ -94,7 +113,7 @@ def simulate_player(job):
         grand = GrandRecording(solver, control, builder, voices, keys, skins, len(ids), len(ticks))
 
     measured = reference.copy()
-    physics_q = np.repeat(reference[:1], len(ticks), axis=0) if role in QUARTET else None
+    physics_q = np.repeat(reference[:1], len(ticks), axis=0) if role in QUARTET or has_sticks else None
     max_ratio = np.zeros(len(ids))
     saturated = np.zeros(len(ids), dtype=int)
     for i in range(len(ticks) - 1):
@@ -114,7 +133,11 @@ def simulate_player(job):
         if grand is not None:
             torque[len(ids) :] = grand.step_efforts(state)
         control.joint_f.assign(torque.astype(np.float32))
+        if sticks:
+            sticks.set_pose(i + 1)
         solver.step(state, next_state, control, None, dt)
+        if sticks:
+            sticks.record(i + 1)
         state, next_state = next_state, state
         if grand is not None:
             grand.record(i + 1, state)
@@ -132,6 +155,7 @@ def simulate_player(job):
         **({"physics_qpos": physics_q} if physics_q is not None else {}),
         fps=fps,
         dt=dt,
+        **({"stick_normal_load_N": sticks.normal_load} if sticks else {}),
         joint_names=[source.joint(j).name for j in ids],
         saturation_ticks=saturated,
         peak_requested_torque_ratio=max_ratio,
