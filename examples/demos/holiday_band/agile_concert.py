@@ -13,6 +13,7 @@ from pathlib import Path
 
 import mujoco
 import numpy as np
+from agile_clearance import PELVIS_SHIFT, REST_POSE, regulate_player, verify_quartet
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
 
@@ -32,6 +33,10 @@ def landmarks(model, data, role, labels, poses):
             # The Hand 2 skin extends past its sensor origin. Clear the neighboring
             # keytops with the resting fingers during a lateral transfer.
             world[:, 2] += 0.0025 if "index_finger" in body else 0.006
+        if role in PELVIS_SHIFT and ("ankle" in body or "knee" in body):
+            world[:, :2] += PELVIS_SHIFT[role][:2]
+            if role == "cello":
+                world[:, 1] += 0.135 if body.startswith("left") else -0.135
         dest.append(model.body(body).id)
         local.append(offset)
         targets.append(world)
@@ -93,10 +98,15 @@ def fit_player(job):
     dest, offsets, targets, weights = landmarks(model, data, role, labels, poses)
     pelvis = next(i for i, name in enumerate(labels) if name.startswith(role + "/") and name.endswith("/pelvis"))
     data.qpos[:3] = poses[0, pelvis, :3] + [0, 0, 0.008]
+    if role in PELVIS_SHIFT:
+        data.qpos[:3] += PELVIS_SHIFT[role]
     if role == "drums":
         data.qpos[0] += 0.040
         data.qpos[model.jnt_qposadr[model.joint("waist_pitch_joint").id]] = 0.24
     data.qpos[3:7] = np.roll(poses[0, pelvis, 3:], 1)
+    if role in REST_POSE:
+        measured = Rotation.from_quat(poses[0, pelvis, 3:])
+        data.qpos[3:7] = np.roll((measured * Rotation.from_euler("z", REST_POSE[role][0])).as_quat(), 1)
     del poses
     active = [j for j in range(1, model.njnt) if not model.joint(j).name.startswith(("waist", "head"))]
     active = np.array(active)
@@ -119,6 +129,9 @@ def fit_player(job):
             q[i] = 0.45
     # Point the optical head toward the working area while the torso remains at its fixture.
     data.qpos[model.jnt_qposadr[model.joint("head_pitch_joint").id]] = 0.22
+    if role in REST_POSE:
+        for joint, value in zip(("head_pitch_joint", "head_yaw_joint"), REST_POSE[role][1:], strict=True):
+            data.qpos[model.jnt_qposadr[model.joint(joint).id]] = value
     angles = np.empty((len(targets), model.nq))
     errors = []
     joint_names = [model.joint(j).name for j in active]
@@ -205,7 +218,16 @@ def fit_player(job):
         angles[n] = data.qpos
         points = data.xpos[dest] + np.einsum("nij,nj->ni", data.xmat[dest].reshape(-1, 3, 3), offsets)
         errors.append(np.linalg.norm(goal - points, axis=1))
-    np.savez(out / (role + "-targets.npz"), qpos=angles, fps=fps, errors=errors, landmarks=dest)
+    diagnostics = dict(errors=errors, landmarks=dest, landmark_fps=fps)
+    if role in PELVIS_SHIFT:
+        angles, diagnostics["clearance_m"], fps = regulate_player(xml, source, role, angles)
+        stride = round(fps / diagnostics["landmark_fps"])
+        for tick, pose in enumerate(angles[::stride]):
+            data.qpos[:] = pose
+            mujoco.mj_kinematics(model, data)
+            points = data.xpos[dest] + np.einsum("nij,nj->ni", data.xmat[dest].reshape(-1, 3, 3), offsets)
+            errors[tick] = np.linalg.norm(targets[tick] - points, axis=1)
+    np.savez(out / (role + "-targets.npz"), qpos=angles, fps=fps, **diagnostics)
 
 
 def reference_geometry(model, buffers):
@@ -241,6 +263,9 @@ def assemble(xml, source, out, piano_stem):
     names = [layout["bodies"][i] for i in keep]
     remap = {old: new for new, old in enumerate(keep)}
     shapes = [dict(s, body=remap.get(s["body"], -1)) for s in layout["shapes"] if s["body"] < 0 or s["body"] in remap]
+    for s in shapes:
+        if s["body"] == -1 and s["label"] in ("cello_cushion", "cello_chair_leg"):
+            s["pose"][:3] = (np.asarray(s["pose"][:3]) + PELVIS_SHIFT["cello"]).tolist()
     with np.load(source / "geometry.npz") as geometry:
         mesh_keys = {s.get("mesh") for s in shapes}
         buffers = {k: geometry[k] for k in geometry if k.rsplit("_", 1)[0] in mesh_keys or k.endswith("_basis")}
@@ -249,6 +274,7 @@ def assemble(xml, source, out, piano_stem):
         motion = [original["world_xyzw"][:, keep]]
         fps = float(original["fps"])
     hi = {}
+    string_ids, string_poses = [], []
     for role in DESKS:
         with np.load(out / (role + "-newton.npz")) as track:
             frames = track["qpos"]
@@ -270,9 +296,17 @@ def assemble(xml, source, out, piano_stem):
         if source_fps != fps:
             step = round(source_fps / fps)
             moving = np.flatnonzero(np.ptp(body, axis=0).max(axis=1) > 0.0001)
-            hi = dict(piano_bodies=moving + offset, piano_world_xyzw=body[:, moving], piano_fps=source_fps)
+            if role == "piano":
+                hi.update(piano_bodies=moving + offset, piano_world_xyzw=body[:, moving], piano_fps=source_fps)
+            else:
+                # The render follows the same rapid finger and bow avoidance motion as the solver.
+                string_ids.append(offset + np.arange(body.shape[1]))
+                string_poses.append(body)
+                hi["string_fps"] = source_fps
             body = body[::step]
         motion.append(body)
+    if string_poses:
+        hi.update(string_bodies=np.concatenate(string_ids), string_world_xyzw=np.concatenate(string_poses, axis=1))
     from agile_keybed import record_piano
 
     record_piano(source, out, piano_stem, motion[0], names[: len(keep)], fps)
@@ -297,6 +331,7 @@ def main():
     if args.jobs < 1:
         parser.error("--jobs must be positive")
     args.output.mkdir(parents=True, exist_ok=True)
+    (args.output / "string-clearance.json").unlink(missing_ok=True)
     from agile_dynamics import simulate_player
 
     jobs = [(role, args.xml, args.source, args.output) for role in DESKS]
@@ -304,6 +339,7 @@ def main():
         list(workers.map(fit_player, jobs))
         list(workers.map(simulate_player, jobs))
     assemble(args.xml, args.source, args.output, args.piano_stem)
+    verify_quartet(args.xml, args.output, args.jobs)
 
 
 if __name__ == "__main__":

@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 import mujoco
 import newton
 import numpy as np
+from agile_clearance import QUARTET
 from scipy.interpolate import CubicHermiteSpline
 
 
@@ -93,6 +94,7 @@ def simulate_player(job):
         grand = GrandRecording(solver, control, builder, voices, keys, skins, len(ids), len(ticks))
 
     measured = reference.copy()
+    physics_q = np.repeat(reference[:1], len(ticks), axis=0) if role in QUARTET else None
     max_ratio = np.zeros(len(ids))
     saturated = np.zeros(len(ids), dtype=int)
     for i in range(len(ticks) - 1):
@@ -116,6 +118,8 @@ def simulate_player(job):
         state, next_state = next_state, state
         if grand is not None:
             grand.record(i + 1, state)
+        if physics_q is not None:
+            physics_q[i + 1, qmap] = state.joint_q.numpy()[: len(ids)]
         if (i + 1) % substeps == 0:
             measured[(i + 1) // substeps, qmap] = state.joint_q.numpy()[: len(ids)]
     if grand is not None:
@@ -125,6 +129,7 @@ def simulate_player(job):
     np.savez_compressed(
         out / (role + "-newton.npz"),
         qpos=measured,
+        **({"physics_qpos": physics_q} if physics_q is not None else {}),
         fps=fps,
         dt=dt,
         joint_names=[source.joint(j).name for j in ids],

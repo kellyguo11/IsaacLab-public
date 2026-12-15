@@ -117,6 +117,11 @@ class Stage:
         with np.load(args.take / "body-poses.npz") as recording:
             self.poses = recording["world_xyzw"]
             self.pose_fps = float(recording["fps"])
+            self.string_bodies = {}
+            if "string_bodies" in recording:
+                self.string_bodies = {int(b): i for i, b in enumerate(recording["string_bodies"])}
+                self.string_motion = recording["string_world_xyzw"]
+                self.string_fps = float(recording["string_fps"])
             self.piano_bodies = {}
             if "piano_bodies" in recording:
                 self.piano_bodies = {int(body): i for i, body in enumerate(recording["piano_bodies"])}
@@ -953,17 +958,12 @@ class Stage:
                 motion = np.tile(motion[0], (len(q), 1))
                 motion[:, 4], motion[:, 6] = -np.sin(q / 2), np.cos(q / 2)
                 frames_for_body = detail_frames
+            elif j in self.string_bodies:
+                motion = self.string_motion[:, self.string_bodies[j]].copy()
+                frames_for_body = 1 + (np.arange(len(motion)) / self.string_fps - self.args.at) * playback_rate
             elif j in self.piano_bodies:
-                track = self.piano_motion[:, self.piano_bodies[j]]
-                ticks = np.clip(times * self.piano_fps, 0, len(track) - 1)
-                a = ticks.astype(int)
-                b = np.minimum(a + 1, len(track) - 1)
-                # Adjacent quaternion samples must share a hemisphere before interpolation.
-                end = track[b].copy()
-                end[np.sum(track[a, 3:] * end[:, 3:], axis=1) < 0, 3:] *= -1
-                motion = track[a] + (ticks - a)[:, None] * (end - track[a])
-                motion[:, 3:] /= np.linalg.norm(motion[:, 3:], axis=1, keepdims=True)
-                frames_for_body = detail_frames
+                motion = self.piano_motion[:, self.piano_bodies[j]].copy()
+                frames_for_body = 1 + (np.arange(len(motion)) / self.piano_fps - self.args.at) * playback_rate
             elif self.tilt is not None and name == self.args.detail:
                 # Resolve the washer hinges at their native 1,200 Hz for slow motion.
                 # At rest both hinge frames coincide with the original plate center.
@@ -984,7 +984,10 @@ class Stage:
             signs = np.where(np.sum(quaternion[1:] * quaternion[:-1], axis=1) < 0, -1, 1)
             quaternion[1:] *= np.cumprod(signs)[:, None]
             obj.rotation_mode = "QUATERNION"
-            obj.matrix_world = matrix(motion[0])
+            # Assign the stored hemisphere explicitly. Matrix decomposition may negate
+            # a quaternion, which breaks a rotation when only some channels have curves.
+            obj.location = motion[0, :3]
+            obj.rotation_quaternion = quaternion[0, [3, 0, 1, 2]]
             curves = None
             for path, values in (("location", motion[:, :3]), ("rotation_quaternion", quaternion[:, [3, 0, 1, 2]])):
                 for axis, channel in enumerate(values.T):
@@ -998,7 +1001,7 @@ class Stage:
                         animation = obj.animation_data_create()
                         animation.action = action
                         animation.action_slot = slot
-                    changed = np.abs(np.diff(channel)) > 1e-7
+                    changed = np.diff(channel) != 0
                     keep = np.r_[True, changed] | np.r_[changed, True]
                     keep[[0, -1]] = True
                     curve = curves.new(path, index=axis)

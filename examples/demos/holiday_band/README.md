@@ -10,11 +10,13 @@ The Agile variant starts from a captured bowed concert. It fits the six players�
 
 The pianist runs in contact with the 88-key grand at 1,200 Hz. Newton’s MuJoCo CPU solver integrates both the SN and the key, jack, hammer and pedal mechanisms. Hammer contact loads drive the checkpoint’s CUDA string-mode solver and grand radiation model. The stereo mix replaces the original piano stem at the original microphone positions. The other five SNs track their movements at 480 Hz. Their instruments, bows, sticks, vibrating surfaces and microphone signals use the source recording. The original instruments and SN motions share a clock. Independent SN grasps for the bows and sticks still need development.
 
+The quartet retargeting places the violin and viola shoulder rests next to the SN collar and widens the seated cellist’s knees around the lower bout. A constrained joint fit clears the instrument exteriors while tracking the playing hands. The bowed violin hands use 120 Hz targets through changes in bow direction. The quartet clearance check covers the cases, necks, fittings, vibrating wires and bows against the robot exterior meshes. It checks every 480 Hz string-player state and bounds the movement between film poses against all six players. The output is `string-clearance.json`. These geometric clearances do not measure grip forces.
+
 Use the venue capture and matching isolated piano stem from the same take. The score runner below produces these under `audience/` and `players/stems/` when called with `--film --strings bowed`. Supply an authorized Agile ONE SN full-hands Wuji MJCF and its accompanying mesh directory.
 
 ```bash
 band=examples/demos/holiday_band
-OPENBLAS_NUM_THREADS=1 uv run --no-sync python "$band/agile_concert.py" \
+OPENBLAS_NUM_THREADS=1 uv run --no-sync --with daqp python "$band/agile_concert.py" \
     "$take/audience" "$agile_mjcf" "$take/agile" --piano-stem "$take/players/stems/grand.wav"
 uv run --no-sync python "$band/photograph.py" "$take/agile" --engine eevee --samples 8 --fps 24
 ```
