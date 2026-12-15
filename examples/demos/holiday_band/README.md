@@ -4,6 +4,23 @@ Six fixture-mounted Unitree G1 humanoids fitted with first-generation Wuji hands
 
 [Watch the full 38.5-second performance](media/jingle-bells-ensemble-phrasing.mp4) · [Earlier recital staging](media/jingle-bells-recital.mp4) · [Compare frames from the two films](media/recital-comparison.jpg) · [Original bowed concert](media/jingle-bells-bowed-concert.mp4) · [All-pizzicato arrangement](media/jingle-bells-full-kit.mp4)
 
+## Agile ONE SN concert
+
+The Agile variant starts from a captured bowed concert. It fits the six players’ native Wuji Hand 2 fingertips, elbows and soles to the recorded performance, then tracks the fitted joint angles under the SN model’s motor torque limits. Each pelvis uses the station fixture from the checkpoint.
+
+The pianist runs in contact with the 88-key grand at 1,200 Hz. Newton’s MuJoCo CPU solver integrates both the SN and the key, jack, hammer and pedal mechanisms. Hammer contact loads drive the checkpoint’s CUDA string-mode solver and grand radiation model. The stereo mix replaces the original piano stem at the original microphone positions. The other five SNs track their movements at 480 Hz. Their instruments, bows, sticks, vibrating surfaces and microphone signals use the source recording. The original instruments and SN motions share a clock. Independent SN grasps for the bows and sticks still need development.
+
+Use the venue capture and matching isolated piano stem from the same take. The score runner below produces these under `audience/` and `players/stems/` when called with `--film --strings bowed`. Supply an authorized Agile ONE SN full-hands Wuji MJCF and its accompanying mesh directory.
+
+```bash
+band=examples/demos/holiday_band
+OPENBLAS_NUM_THREADS=1 uv run --no-sync python "$band/agile_concert.py" \
+    "$take/audience" "$agile_mjcf" "$take/agile" --piano-stem "$take/players/stems/grand.wav"
+uv run --no-sync python "$band/photograph.py" "$take/agile" --engine eevee --samples 8 --fps 24
+```
+
+The output includes the full stereo film, an isolated `agile-grand.wav`, per-player joint recordings, and `piano-contact.npz` with fingertip normal loads, hammer-to-wire forces, damper states and action travel. Newton’s `SensorTactile` samples 49 positions on each of the ten native distal collision skins against the moving keytops at 120 Hz. Its postprocessed deformation and status flags are in `piano-taxels.npz`. The new *Jingle Bells* take produced 51 of 51 written hammer strikes, zero extras and 13.2 ms median absolute onset error. Peak fingertip normal force was 5.34 N.
+
 ## Score-conditioned robot policies
 
 [Watch the full policy-driven Jingle Bells film](media/jingle-bells-policy.mp4) · [Hear the lossless recording](media/policy-jingle-bells.flac) · [Inspect the note-by-note criteria and instrument results](media/policy-concert-evaluation.json)

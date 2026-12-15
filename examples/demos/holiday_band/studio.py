@@ -383,7 +383,11 @@ class Stage:
             return
         if body < 0 and ((z < 0 and kind != "MESH") or x < -0.88):
             return
-        if leaf == "free_bow":
+        if "/agile_one_sn/" in parent:
+            mat = "Agile ONE SN " + " ".join(f"{channel:.2f}" for channel in color)
+            if mat not in self.materials:
+                self.materials[mat] = material(mat, tuple(color), 0.34 if color.max() > 0.1 else 0.43, 0.12)
+        elif leaf == "free_bow":
             mat = (
                 "ivory"
                 if color.min() > 0.55
