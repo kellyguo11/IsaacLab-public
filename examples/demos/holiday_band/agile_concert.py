@@ -9,6 +9,7 @@ import argparse
 import json
 import shutil
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 
 import mujoco
@@ -327,6 +328,12 @@ def main():
     parser.add_argument(
         "--piano-stem", required=True, type=Path, help="Isolated grand.wav from the same accompaniment take"
     )
+    parser.add_argument(
+        "--piano-device",
+        choices=("cpu", "cuda:0"),
+        default="cpu",
+        help="Rigid-body solver for the Agile pianist and grand action (CUDA uses MJWarp).",
+    )
     parser.add_argument("--jobs", type=int, default=6)
     args = parser.parse_args()
     if args.output.resolve() == args.source.resolve():
@@ -341,7 +348,7 @@ def main():
     jobs = [(role, args.xml, args.source, args.output) for role in DESKS]
     with ProcessPoolExecutor(args.jobs) as workers:
         list(workers.map(fit_player, jobs))
-        list(workers.map(simulate_player, jobs))
+        list(workers.map(partial(simulate_player, piano_device=args.piano_device), jobs))
     assemble(args.xml, args.source, args.output, args.piano_stem)
     verify_quartet(args.xml, args.output, args.jobs)
     with np.load(args.output / "drums-newton.npz") as capture:

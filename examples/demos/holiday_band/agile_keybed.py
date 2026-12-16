@@ -74,7 +74,7 @@ class GrandRecording:
     def __init__(self, solver, control, builder, voices, keys, skins, robot_dofs, count):
         from resonance import ModalContacts
 
-        # NewtonWaves advances on a captured CUDA graph, alongside the CPU rigid solver.
+        # NewtonWaves advances on a captured CUDA graph, alongside the rigid solver.
         backend = SimpleNamespace(control=control, model=SimpleNamespace(device="cuda:0"))
         self.modal = ModalContacts(backend, voices, builder)
         self.solver = solver
@@ -108,11 +108,18 @@ class GrandRecording:
         self.modal.efforts[self.modal.key_dofs] -= KEY_RETURN_DAMPING * key_felt * key_speed
         return self.modal.efforts[self.start :]
 
-    def record(self, tick, state):
+    def record(self, tick, state, loads=None):
         pos = state.joint_q.numpy()
         self.angle[tick] = pos[self.key_ids]
         self.travel[tick] = pos[self.start :]
         self.closed[tick, : len(self.modal.closed)] = self.modal.closed
+        if loads is None:
+            self.record_cpu_contacts(tick)
+        else:
+            self.key_force[tick], self.wire_force[tick], self.fingertip_force[tick] = loads
+        self.modal.after_step(self.wire_force[tick].astype(float), None, pos[self.modal.coords])
+
+    def record_cpu_contacts(self, tick):
         data = self.solver.mj_data
         force = np.empty(6)
         for c in range(data.ncon):
@@ -128,7 +135,6 @@ class GrandRecording:
             if hit is not None and hammer == hit[1]:
                 mujoco.mj_contactForce(self.solver.mj_model, data, c, force)
                 self.wire_force[tick, hit[0]] += sign * (data.contact.frame[c].reshape(3, 3).T @ force[:3])[2]
-        self.modal.after_step(self.wire_force[tick].astype(float), None, pos[self.modal.coords])
 
     def save(self, output, dt):
         np.savez_compressed(

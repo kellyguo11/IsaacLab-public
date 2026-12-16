@@ -23,6 +23,8 @@ OPENBLAS_NUM_THREADS=1 uv run --no-sync --with daqp python "$band/agile_concert.
 uv run --no-sync python "$band/photograph.py" "$take/agile" --engine cycles --samples 32 --fps 24
 ```
 
+Pass `--piano-device cuda:0` to `agile_concert.py` to run the Agile pianist and the full grand action in Newton MJWarp on the GPU. The CPU reference is the default. The CUDA run uses the same joint targets, torque limits, timestep, instrument and microphone model. MJWarp supplies the inertia, bias forces and solved contact forces for each step. Python coordinates the tracking and modal force exchange. Both modes produce the same output format for rendering and tactile replay. The other five players use their checkpoint solvers. On the 112 BPM concert, both backends produced all 51 written hammer attacks with zero extras. Each GPU hammer onset fell on the same 1,200 Hz tick as its CPU counterpart. Peak fingertip force was 5.340 N on GPU and 5.342 N on CPU.
+
 The output includes the full stereo film, an isolated `agile-grand.wav`, per-player joint recordings, and `piano-contact.npz` with fingertip normal loads, hammer-to-wire forces, damper states and action travel. Newton’s `SensorTactile` samples 49 positions on each of the ten native distal collision skins against the moving keytops at 120 Hz. Its postprocessed deformation and status flags are in `piano-taxels.npz`. The new *Jingle Bells* take produced 51 of 51 written hammer strikes, zero extras and 13.2 ms median absolute onset error. Peak fingertip normal force was 5.34 N.
 
 ## Score-conditioned robot policies
