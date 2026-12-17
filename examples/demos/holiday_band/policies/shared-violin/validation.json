@@ -1,0 +1,948 @@
+{
+  "physics_backend": "Newton MJWarp on CUDA",
+  "physics_hz": 1200,
+  "timing_window_ms": 35,
+  "match_window_ms": 120,
+  "video_seconds": 54.4,
+  "video_sha256": "2a87969489d5d1f33a1084db1c0aa486f147a7cef546f4a223639d76c977ae7a",
+  "training_seed": 1429,
+  "progress": [
+    {
+      "training_notes": 0,
+      "checkpoint_sha256": "f73f8122c03260e78098ae34fb4479250e6e1753feaf87d7727b84e4d89ffb70",
+      "filmed": true,
+      "expected": 16,
+      "precise_hits": 0,
+      "penalties": 16,
+      "points": -16,
+      "judgments": [
+        {
+          "time_s": 0.92,
+          "desk": "violin_1",
+          "midi": 62,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 1.2030189999999998,
+          "desk": "violin_2",
+          "midi": 55,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 2.0520759999999996,
+          "desk": "violin_1",
+          "midi": 69,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 2.335095,
+          "desk": "violin_2",
+          "midi": 69,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 3.1841519999999996,
+          "desk": "violin_1",
+          "midi": 69,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 3.4671709999999996,
+          "desk": "violin_2",
+          "midi": 69,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 4.316228,
+          "desk": "violin_1",
+          "midi": 62,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 4.599247,
+          "desk": "violin_2",
+          "midi": 55,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 5.448304000000001,
+          "desk": "violin_1",
+          "midi": 62,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 5.7313230000000015,
+          "desk": "violin_2",
+          "midi": 55,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 6.580380000000003,
+          "desk": "violin_1",
+          "midi": 69,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 6.863399000000003,
+          "desk": "violin_2",
+          "midi": 69,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 7.712456000000004,
+          "desk": "violin_1",
+          "midi": 62,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 7.995475000000004,
+          "desk": "violin_2",
+          "midi": 55,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 8.844532000000003,
+          "desk": "violin_1",
+          "midi": 69,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 9.127551000000002,
+          "desk": "violin_2",
+          "midi": 69,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        }
+      ]
+    },
+    {
+      "training_notes": 2,
+      "checkpoint_sha256": "2e6d17bd84036562a65d0c1e3875c0d54550b686915aeec23f0335f5bc6e7ba4",
+      "filmed": true,
+      "expected": 16,
+      "precise_hits": 8,
+      "penalties": 8,
+      "points": 0,
+      "judgments": [
+        {
+          "time_s": 0.92,
+          "desk": "violin_1",
+          "midi": 62,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 1.2030189999999998,
+          "desk": "violin_2",
+          "midi": 55,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 1.9316666666666669,
+          "desk": "violin_1",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.4093333333328175
+        },
+        {
+          "time_s": 2.2150000000000003,
+          "desk": "violin_2",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.09499999999951214
+        },
+        {
+          "time_s": 3.064166666666667,
+          "desk": "violin_1",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.014666666667384476
+        },
+        {
+          "time_s": 3.3466666666666667,
+          "desk": "violin_2",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.5043333333327737
+        },
+        {
+          "time_s": 4.316228,
+          "desk": "violin_1",
+          "midi": 62,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 4.599247,
+          "desk": "violin_2",
+          "midi": 55,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 5.448304000000001,
+          "desk": "violin_1",
+          "midi": 62,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 5.7313230000000015,
+          "desk": "violin_2",
+          "midi": 55,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 6.460000000000001,
+          "desk": "violin_1",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.3800000000016013
+        },
+        {
+          "time_s": 6.743333333333334,
+          "desk": "violin_2",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.06566666666873999
+        },
+        {
+          "time_s": 7.712456000000004,
+          "desk": "violin_1",
+          "midi": 62,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 7.995475000000004,
+          "desk": "violin_2",
+          "midi": 55,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 8.724166666666667,
+          "desk": "violin_1",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.36533333333643725
+        },
+        {
+          "time_s": 9.0075,
+          "desk": "violin_2",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.051000000002687784
+        }
+      ]
+    },
+    {
+      "training_notes": 6,
+      "checkpoint_sha256": "4ebc09b6a82ed5485732b819a018a39ca0df2fe076f9c59f3853dad633d47a40",
+      "filmed": true,
+      "expected": 16,
+      "precise_hits": 12,
+      "penalties": 4,
+      "points": 8,
+      "judgments": [
+        {
+          "time_s": 0.92,
+          "desk": "violin_1",
+          "midi": 62,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 1.0833333333333335,
+          "desk": "violin_2",
+          "midi": 55,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.3143333333335274
+        },
+        {
+          "time_s": 1.9316666666666669,
+          "desk": "violin_1",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.4093333333328175
+        },
+        {
+          "time_s": 2.2150000000000003,
+          "desk": "violin_2",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.09499999999951214
+        },
+        {
+          "time_s": 3.064166666666667,
+          "desk": "violin_1",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.014666666667384476
+        },
+        {
+          "time_s": 3.3466666666666667,
+          "desk": "violin_2",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.5043333333327737
+        },
+        {
+          "time_s": 4.316228,
+          "desk": "violin_1",
+          "midi": 62,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 4.479166666666667,
+          "desk": "violin_2",
+          "midi": 55,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.08033333333301584
+        },
+        {
+          "time_s": 5.448304000000001,
+          "desk": "violin_1",
+          "midi": 62,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 5.611666666666667,
+          "desk": "violin_2",
+          "midi": 55,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.3436666666658539
+        },
+        {
+          "time_s": 6.460000000000001,
+          "desk": "violin_1",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.3800000000016013
+        },
+        {
+          "time_s": 6.743333333333334,
+          "desk": "violin_2",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.06566666666873999
+        },
+        {
+          "time_s": 7.712456000000004,
+          "desk": "violin_1",
+          "midi": 62,
+          "result": "MISS",
+          "points": -1,
+          "error_ms": null
+        },
+        {
+          "time_s": 7.8758333333333335,
+          "desk": "violin_2",
+          "midi": 55,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.35833333332924155
+        },
+        {
+          "time_s": 8.724166666666667,
+          "desk": "violin_1",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.36533333333643725
+        },
+        {
+          "time_s": 9.0075,
+          "desk": "violin_2",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.051000000002687784
+        }
+      ]
+    },
+    {
+      "training_notes": 8,
+      "checkpoint_sha256": "5cedd6e42c550fcbb18dd7210132b17468a90188ebafec2bf730894e7ab1a277",
+      "filmed": false,
+      "expected": 16,
+      "precise_hits": 16,
+      "penalties": 0,
+      "points": 16,
+      "judgments": [
+        {
+          "time_s": 0.8,
+          "desk": "violin_1",
+          "midi": 62,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.0
+        },
+        {
+          "time_s": 1.0833333333333335,
+          "desk": "violin_2",
+          "midi": 55,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.3143333333335274
+        },
+        {
+          "time_s": 1.9316666666666669,
+          "desk": "violin_1",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.4093333333328175
+        },
+        {
+          "time_s": 2.2150000000000003,
+          "desk": "violin_2",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.09499999999951214
+        },
+        {
+          "time_s": 3.064166666666667,
+          "desk": "violin_1",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.014666666667384476
+        },
+        {
+          "time_s": 3.3466666666666667,
+          "desk": "violin_2",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.5043333333327737
+        },
+        {
+          "time_s": 4.195833333333334,
+          "desk": "violin_1",
+          "midi": 62,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.39466666666587713
+        },
+        {
+          "time_s": 4.479166666666667,
+          "desk": "violin_2",
+          "midi": 55,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.08033333333301584
+        },
+        {
+          "time_s": 5.327500000000001,
+          "desk": "violin_1",
+          "midi": 62,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.804000000000471
+        },
+        {
+          "time_s": 5.611666666666667,
+          "desk": "violin_2",
+          "midi": 55,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.3436666666658539
+        },
+        {
+          "time_s": 6.460000000000001,
+          "desk": "violin_1",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.3800000000016013
+        },
+        {
+          "time_s": 6.743333333333334,
+          "desk": "violin_2",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.06566666666873999
+        },
+        {
+          "time_s": 7.5925,
+          "desk": "violin_1",
+          "midi": 62,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.04399999999638027
+        },
+        {
+          "time_s": 7.8758333333333335,
+          "desk": "violin_2",
+          "midi": 55,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.35833333332924155
+        },
+        {
+          "time_s": 8.724166666666667,
+          "desk": "violin_1",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.36533333333643725
+        },
+        {
+          "time_s": 9.0075,
+          "desk": "violin_2",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.051000000002687784
+        }
+      ]
+    },
+    {
+      "training_notes": 32,
+      "checkpoint_sha256": "c970a4e439cc3c501066e12925e93cbd0999b9531c76350f078ed2efedc119f5",
+      "filmed": false,
+      "expected": 16,
+      "precise_hits": 16,
+      "penalties": 0,
+      "points": 16,
+      "judgments": [
+        {
+          "time_s": 0.8,
+          "desk": "violin_1",
+          "midi": 62,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.0
+        },
+        {
+          "time_s": 1.0833333333333335,
+          "desk": "violin_2",
+          "midi": 55,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.3143333333335274
+        },
+        {
+          "time_s": 1.9325,
+          "desk": "violin_1",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.42400000000042404
+        },
+        {
+          "time_s": 2.2150000000000003,
+          "desk": "violin_2",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.09499999999951214
+        },
+        {
+          "time_s": 3.064166666666667,
+          "desk": "violin_1",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.014666666667384476
+        },
+        {
+          "time_s": 3.3475,
+          "desk": "violin_2",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.32900000000068985
+        },
+        {
+          "time_s": 4.195833333333334,
+          "desk": "violin_1",
+          "midi": 62,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.39466666666587713
+        },
+        {
+          "time_s": 4.479166666666667,
+          "desk": "violin_2",
+          "midi": 55,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.08033333333301584
+        },
+        {
+          "time_s": 5.328333333333334,
+          "desk": "violin_1",
+          "midi": 62,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.029333333332992595
+        },
+        {
+          "time_s": 5.611666666666667,
+          "desk": "violin_2",
+          "midi": 55,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.3436666666658539
+        },
+        {
+          "time_s": 6.460833333333333,
+          "desk": "violin_1",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.45333333333097414
+        },
+        {
+          "time_s": 6.743333333333334,
+          "desk": "violin_2",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.06566666666873999
+        },
+        {
+          "time_s": 7.5925,
+          "desk": "violin_1",
+          "midi": 62,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.04399999999638027
+        },
+        {
+          "time_s": 7.8758333333333335,
+          "desk": "violin_2",
+          "midi": 55,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.35833333332924155
+        },
+        {
+          "time_s": 8.725000000000001,
+          "desk": "violin_1",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.46799999999791453
+        },
+        {
+          "time_s": 9.0075,
+          "desk": "violin_2",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.051000000002687784
+        }
+      ]
+    },
+    {
+      "training_notes": 288,
+      "checkpoint_sha256": "7228a4c4960377a451d6656bfb8f2638555aeceb7235239c9f8197a4618f727b",
+      "filmed": true,
+      "expected": 16,
+      "precise_hits": 16,
+      "penalties": 0,
+      "points": 16,
+      "judgments": [
+        {
+          "time_s": 0.8,
+          "desk": "violin_1",
+          "midi": 62,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.0
+        },
+        {
+          "time_s": 1.0825,
+          "desk": "violin_2",
+          "midi": 55,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.5189999999999362
+        },
+        {
+          "time_s": 1.9325,
+          "desk": "violin_1",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.42400000000042404
+        },
+        {
+          "time_s": 2.2150000000000003,
+          "desk": "violin_2",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.09499999999951214
+        },
+        {
+          "time_s": 3.064166666666667,
+          "desk": "violin_1",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.014666666667384476
+        },
+        {
+          "time_s": 3.3475,
+          "desk": "violin_2",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.32900000000068985
+        },
+        {
+          "time_s": 4.196666666666667,
+          "desk": "violin_1",
+          "midi": 62,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.43866666666758647
+        },
+        {
+          "time_s": 4.479166666666667,
+          "desk": "violin_2",
+          "midi": 55,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.08033333333301584
+        },
+        {
+          "time_s": 5.329166666666667,
+          "desk": "violin_1",
+          "midi": 62,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.862666666665568
+        },
+        {
+          "time_s": 5.610833333333334,
+          "desk": "violin_2",
+          "midi": 55,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.4896666666676097
+        },
+        {
+          "time_s": 6.460833333333333,
+          "desk": "violin_1",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.45333333333097414
+        },
+        {
+          "time_s": 6.743333333333334,
+          "desk": "violin_2",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.06566666666873999
+        },
+        {
+          "time_s": 7.5925,
+          "desk": "violin_1",
+          "midi": 62,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": 0.04399999999638027
+        },
+        {
+          "time_s": 7.875000000000001,
+          "desk": "violin_2",
+          "midi": 55,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.47500000000333387
+        },
+        {
+          "time_s": 8.724166666666667,
+          "desk": "violin_1",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.36533333333643725
+        },
+        {
+          "time_s": 9.0075,
+          "desk": "violin_2",
+          "midi": 69,
+          "result": "HIT",
+          "points": 1,
+          "error_ms": -0.051000000002687784
+        }
+      ]
+    }
+  ],
+  "transfer": [
+    {
+      "desk": "violin_1",
+      "score": "lightly-row-backbeat.mid",
+      "midi_sha256": "96b4f06b9a16d0554f45a585b7cd36759c3fba385192003fb5e03837001b4258",
+      "channel": null,
+      "expected": 8,
+      "precise_hits": 8,
+      "extras": 0,
+      "max_abs_error_ms": 0.862666666665568
+    },
+    {
+      "desk": "violin_2",
+      "score": "lightly-row-backbeat.mid",
+      "midi_sha256": "96b4f06b9a16d0554f45a585b7cd36759c3fba385192003fb5e03837001b4258",
+      "channel": null,
+      "expected": 8,
+      "precise_hits": 8,
+      "extras": 0,
+      "max_abs_error_ms": 0.5189999999999362
+    },
+    {
+      "desk": "violin_1",
+      "score": "sight-reading-violin-duet.mid",
+      "midi_sha256": "1b780e360a2a0200e5ebf172d0d2d550ea03de4eda4c57f615e3d5cb40dcfd47",
+      "channel": 13,
+      "expected": 18,
+      "precise_hits": 18,
+      "extras": 0,
+      "max_abs_error_ms": 2.758500000000552
+    },
+    {
+      "desk": "violin_2",
+      "score": "sight-reading-violin-duet.mid",
+      "midi_sha256": "1b780e360a2a0200e5ebf172d0d2d550ea03de4eda4c57f615e3d5cb40dcfd47",
+      "channel": 13,
+      "expected": 18,
+      "precise_hits": 18,
+      "extras": 0,
+      "max_abs_error_ms": 2.758500000000552
+    },
+    {
+      "desk": "violin_1",
+      "score": "sight-reading-violin-duet.mid",
+      "midi_sha256": "1b780e360a2a0200e5ebf172d0d2d550ea03de4eda4c57f615e3d5cb40dcfd47",
+      "channel": 7,
+      "expected": 18,
+      "precise_hits": 18,
+      "extras": 0,
+      "max_abs_error_ms": 2.758500000000552
+    },
+    {
+      "desk": "violin_2",
+      "score": "sight-reading-violin-duet.mid",
+      "midi_sha256": "1b780e360a2a0200e5ebf172d0d2d550ea03de4eda4c57f615e3d5cb40dcfd47",
+      "channel": 7,
+      "expected": 18,
+      "precise_hits": 18,
+      "extras": 0,
+      "max_abs_error_ms": 2.758500000000552
+    },
+    {
+      "desk": "violin_1",
+      "score": "hot-cross-buns-pizzicato.mid",
+      "midi_sha256": "5a965679a07375da65f04d942639173cae2570904a711e7aaae0b6447e1396ad",
+      "channel": null,
+      "expected": 8,
+      "precise_hits": 8,
+      "extras": 0,
+      "max_abs_error_ms": 2.4999999999999467
+    },
+    {
+      "desk": "violin_2",
+      "score": "hot-cross-buns-pizzicato.mid",
+      "midi_sha256": "5a965679a07375da65f04d942639173cae2570904a711e7aaae0b6447e1396ad",
+      "channel": null,
+      "expected": 8,
+      "precise_hits": 8,
+      "extras": 0,
+      "max_abs_error_ms": 0.4340000000038202
+    },
+    {
+      "desk": "violin_1",
+      "score": "jingle-bells-pizzicato.mid",
+      "midi_sha256": "7ce941b55fd3226806db6129e0815b6813609ceba52821500a58e3746fbe4b1d",
+      "channel": null,
+      "expected": 16,
+      "precise_hits": 16,
+      "extras": 0,
+      "max_abs_error_ms": 2.7306666666699897
+    },
+    {
+      "desk": "violin_2",
+      "score": "jingle-bells-pizzicato.mid",
+      "midi_sha256": "7ce941b55fd3226806db6129e0815b6813609ceba52821500a58e3746fbe4b1d",
+      "channel": null,
+      "expected": 16,
+      "precise_hits": 16,
+      "extras": 0,
+      "max_abs_error_ms": 1.5613333333277524
+    }
+  ],
+  "transfer_weights_sha256": "7228a4c4960377a451d6656bfb8f2638555aeceb7235239c9f8197a4618f727b"
+}

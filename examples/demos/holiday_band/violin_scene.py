@@ -48,7 +48,7 @@ def dress_fingerboard(vertices):
     vertices[:, 2] += correction * np.clip((-0.02 * LENGTH - vertices[:, 0]) / (0.45 * LENGTH), 0, 1)
 
 
-def visual_violin(root):
+def visual_violin(root, *, concert_geometry=False):
     """Reuse the concert luthier's carved shell, scroll, bridge and fingerboard."""
     b = newton.ModelBuilder()
     case = b.add_body(label="violin_1/instrument_case")
@@ -66,7 +66,7 @@ def visual_violin(root):
         if b.shape_body[i] != case or not flags & int(newton.ShapeFlags.VISIBLE):
             continue
         label = b.shape_label[i]
-        if "speaking_string" in label:
+        if "speaking_string" in label and not concert_geometry:
             continue
         kind = newton.GeoType(b.shape_type[i]).name.lower()
         pose = np.asarray(b.shape_transform[i])
@@ -84,7 +84,7 @@ def visual_violin(root):
             mesh = b.shape_source[i]
             name = f"luthier_{i}"
             vertices = np.array(mesh.vertices, copy=True)
-            if label.endswith("_fingerboard"):
+            if label.endswith("_fingerboard") and not concert_geometry:
                 dress_fingerboard(vertices)
             ET.SubElement(
                 root.find("asset"),
@@ -98,6 +98,8 @@ def visual_violin(root):
         else:
             attrs["size"] = text(size[: {"sphere": 1, "cylinder": 2, "capsule": 2, "box": 3, "ellipsoid": 3}[kind]])
         ET.SubElement(body, "geom", **attrs)
+    if concert_geometry:
+        return
     for j, y in enumerate(string_offsets(0)):
         z = (Y**2 - y**2) / (2 * CROWN)
         ET.SubElement(

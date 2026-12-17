@@ -1,0 +1,2481 @@
+{
+  "seed": 1429,
+  "snapshots": [
+    0,
+    2,
+    6,
+    8,
+    32,
+    288
+  ],
+  "actions": [
+    [
+      0.02,
+      0.0,
+      -0.0012180175491295145,
+      -0.005458775937413701,
+      -0.009000000000000001,
+      -0.005458775937413701,
+      -0.0012180175491295145
+    ],
+    [
+      0.032,
+      0.0,
+      -0.0012180175491295145,
+      -0.005458775937413701,
+      -0.009000000000000001,
+      -0.005458775937413701,
+      -0.0012180175491295145
+    ],
+    [
+      0.047,
+      0.0,
+      -0.0012180175491295145,
+      -0.005458775937413701,
+      -0.009000000000000001,
+      -0.005458775937413701,
+      -0.0012180175491295145
+    ],
+    [
+      0.02,
+      0.0,
+      -0.0015157551722500622,
+      -0.006793143388781495,
+      -0.0112,
+      -0.006793143388781495,
+      -0.0015157551722500622
+    ],
+    [
+      0.032,
+      0.0,
+      -0.0015157551722500622,
+      -0.006793143388781495,
+      -0.0112,
+      -0.006793143388781495,
+      -0.0015157551722500622
+    ],
+    [
+      0.047,
+      0.0,
+      -0.0015157551722500622,
+      -0.006793143388781495,
+      -0.0112,
+      -0.006793143388781495,
+      -0.0015157551722500622
+    ],
+    [
+      0.02,
+      0.0,
+      -0.00170522456878132,
+      -0.007642286312379181,
+      -0.0126,
+      -0.007642286312379181,
+      -0.00170522456878132
+    ],
+    [
+      0.032,
+      0.0,
+      -0.00170522456878132,
+      -0.007642286312379181,
+      -0.0126,
+      -0.007642286312379181,
+      -0.00170522456878132
+    ],
+    [
+      0.047,
+      0.0,
+      -0.00170522456878132,
+      -0.007642286312379181,
+      -0.0126,
+      -0.007642286312379181,
+      -0.00170522456878132
+    ],
+    [
+      0.02,
+      0.0,
+      -0.0018676269086652553,
+      -0.00837012310403434,
+      -0.0138,
+      -0.00837012310403434,
+      -0.0018676269086652553
+    ],
+    [
+      0.032,
+      0.0,
+      -0.0018676269086652553,
+      -0.00837012310403434,
+      -0.0138,
+      -0.00837012310403434,
+      -0.0018676269086652553
+    ],
+    [
+      0.047,
+      0.0,
+      -0.0018676269086652553,
+      -0.00837012310403434,
+      -0.0138,
+      -0.00837012310403434,
+      -0.0018676269086652553
+    ],
+    [
+      0.02,
+      0.0,
+      -0.0020435627768728517,
+      -0.009158612961660765,
+      -0.0151,
+      -0.009158612961660765,
+      -0.0020435627768728517
+    ],
+    [
+      0.032,
+      0.0,
+      -0.0020435627768728517,
+      -0.009158612961660765,
+      -0.0151,
+      -0.009158612961660765,
+      -0.0020435627768728517
+    ],
+    [
+      0.047,
+      0.0,
+      -0.0020435627768728517,
+      -0.009158612961660765,
+      -0.0151,
+      -0.009158612961660765,
+      -0.0020435627768728517
+    ],
+    [
+      0.02,
+      0.0,
+      -0.0023683674566407223,
+      -0.010614286544971086,
+      -0.0175,
+      -0.010614286544971086,
+      -0.0023683674566407223
+    ],
+    [
+      0.032,
+      0.0,
+      -0.0023683674566407223,
+      -0.010614286544971086,
+      -0.0175,
+      -0.010614286544971086,
+      -0.0023683674566407223
+    ],
+    [
+      0.047,
+      0.0,
+      -0.0023683674566407223,
+      -0.010614286544971086,
+      -0.0175,
+      -0.010614286544971086,
+      -0.0023683674566407223
+    ]
+  ],
+  "trials": [
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 8,
+      "extra": 0,
+      "lag": 0.016666666666666607,
+      "impulse": 0.004291538614779711
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 0,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 4,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 0,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 15,
+      "extra": 0,
+      "lag": 0.016145286789071456,
+      "impulse": 0.005048808176070452
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 16,
+      "extra": 0,
+      "lag": 0.01618972679830266,
+      "impulse": 0.04489954560995102
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 13,
+      "extra": 0,
+      "lag": 0.017310926684325656,
+      "impulse": 0.017150282859802246
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 8,
+      "extra": 0,
+      "lag": 0.014564792391045911,
+      "impulse": 0.013602985069155693
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 12,
+      "extra": 0,
+      "lag": 0.015681182972834495,
+      "impulse": 0.005461016204208136
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 4,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 1,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 5,
+      "extra": 0,
+      "lag": 0.012824162105915082,
+      "impulse": 0.0019029234535992146
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 6,
+      "extra": 0,
+      "lag": 0.007666645252065507,
+      "impulse": 0.0004221258277539164
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 16,
+      "extra": 0,
+      "lag": 0.028311636487484915,
+      "impulse": 0.008123528212308884
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 16,
+      "extra": 0,
+      "lag": 0.021823654806284676,
+      "impulse": 0.02883845753967762
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 11,
+      "extra": 0,
+      "lag": 0.02580107185496683,
+      "impulse": 0.008048377931118011
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 8,
+      "extra": 0,
+      "lag": 0.014254045681158622,
+      "impulse": 0.001927830628119409
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 8,
+      "extra": 0,
+      "lag": 0.01655543458648978,
+      "impulse": 0.008255344815552235
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 6,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 1,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 17,
+      "extra": 0,
+      "lag": 0.03675420465923995,
+      "impulse": 0.01216404139995575
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 7,
+      "extra": 0,
+      "lag": 0.01574075309861378,
+      "impulse": 0.0028836007695645094
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 0,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 10,
+      "extra": 0,
+      "lag": 0.015895010594852543,
+      "impulse": 0.0027222568169236183
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 11,
+      "extra": 0,
+      "lag": 0.021508905880610385,
+      "impulse": 0.003795572556555271
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 10,
+      "extra": 0,
+      "lag": 0.016464867548561912,
+      "impulse": 0.01115517970174551
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 15,
+      "extra": 0,
+      "lag": 0.014012599928879155,
+      "impulse": 0.03439334034919739
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 8,
+      "extra": 0,
+      "lag": 0.016015346820012155,
+      "impulse": 0.004263832699507475
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 2,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 5,
+      "extra": 0,
+      "lag": 0.010655739467647862,
+      "impulse": 0.0004267114563845098
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 6,
+      "extra": 0,
+      "lag": 0.010389181128839908,
+      "impulse": 0.0009310412569902837
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 5,
+      "extra": 0,
+      "lag": 0.012003795561049913,
+      "impulse": 0.0011108979815617204
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 3,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 11,
+      "extra": 0,
+      "lag": 0.025895818065062137,
+      "impulse": 0.008081948384642601
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 3,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 17,
+      "extra": 0,
+      "lag": 0.036545744052489226,
+      "impulse": 0.012142238207161427
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 11,
+      "extra": 0,
+      "lag": 0.01606575096889884,
+      "impulse": 0.022927550598978996
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 3,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 17,
+      "extra": 0,
+      "lag": 0.029823435662732933,
+      "impulse": 0.060667701065540314
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 4,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 12,
+      "extra": 0,
+      "lag": 0.014443716400929674,
+      "impulse": 0.01022559404373169
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 3,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 11,
+      "extra": 0,
+      "lag": 0.0156474468765051,
+      "impulse": 0.022898437455296516
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 6,
+      "extra": 0,
+      "lag": 0.011061884683677192,
+      "impulse": 0.0015875473618507385
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 1,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 2,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 2,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 14,
+      "extra": 0,
+      "lag": 0.03243712714476743,
+      "impulse": 0.006750861182808876
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 10,
+      "extra": 0,
+      "lag": 0.016993594233403186,
+      "impulse": 0.005812696646898985
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 9,
+      "extra": 0,
+      "lag": 0.011571683105483288,
+      "impulse": 0.00818569865077734
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 9,
+      "extra": 0,
+      "lag": 0.011773593302576657,
+      "impulse": 0.00822032243013382
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 9,
+      "extra": 0,
+      "lag": 0.013870694576263887,
+      "impulse": 0.0011044867569580674
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 13,
+      "extra": 0,
+      "lag": 0.017061292897523117,
+      "impulse": 0.0171007439494133
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 6,
+      "extra": 0,
+      "lag": 0.010767936188148752,
+      "impulse": 0.0007784513873048127
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 1,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 6,
+      "extra": 0,
+      "lag": 0.006681389776913349,
+      "impulse": 0.00015486775373574346
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 0,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 13,
+      "extra": 0,
+      "lag": 0.018158688393667077,
+      "impulse": 0.009079262614250183
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 7,
+      "extra": 0,
+      "lag": 0.013492245517991108,
+      "impulse": 0.009271054528653622
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 10,
+      "extra": 0,
+      "lag": 0.016775919714397958,
+      "impulse": 0.005818754434585571
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 12,
+      "extra": 0,
+      "lag": 0.015157478554886694,
+      "impulse": 0.002510981634259224
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 13,
+      "extra": 0,
+      "lag": 0.017793284094597794,
+      "impulse": 0.009078881703317165
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 8,
+      "extra": 0,
+      "lag": 0.016479355747302193,
+      "impulse": 0.008251473307609558
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 12,
+      "extra": 0,
+      "lag": 0.012585132340594996,
+      "impulse": 0.017611728981137276
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 3,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 7,
+      "extra": 0,
+      "lag": 0.013396552500022807,
+      "impulse": 0.009282112121582031
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 4,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 13,
+      "extra": 0,
+      "lag": 0.01666802880694007,
+      "impulse": 0.004314557649195194
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 4,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 7,
+      "extra": 0,
+      "lag": 0.015769794742002574,
+      "impulse": 0.005592386703938246
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 11,
+      "extra": 0,
+      "lag": 0.025806508706221365,
+      "impulse": 0.008048354648053646
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 13,
+      "extra": 0,
+      "lag": 0.015372249643721858,
+      "impulse": 0.02829424850642681
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 2,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 2,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 4,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 12,
+      "extra": 0,
+      "lag": 0.013898608823939895,
+      "impulse": 0.010182954370975494
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 13,
+      "extra": 0,
+      "lag": 0.0173248611448642,
+      "impulse": 0.00433826819062233
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 14,
+      "extra": 0,
+      "lag": 0.030199970245636365,
+      "impulse": 0.023717448115348816
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 8,
+      "extra": 0,
+      "lag": 0.0167837710759855,
+      "impulse": 0.008248531259596348
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 0,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 7,
+      "extra": 0,
+      "lag": 0.013774189408866988,
+      "impulse": 0.009289496578276157
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 8,
+      "extra": 0,
+      "lag": 0.01448157067919098,
+      "impulse": 0.0019340157741680741
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 16,
+      "extra": 0,
+      "lag": 0.028154401613544877,
+      "impulse": 0.008065727539360523
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 9,
+      "extra": 0,
+      "lag": 0.01376390259713034,
+      "impulse": 0.0025650488678365946
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 17,
+      "extra": 0,
+      "lag": 0.03665666444705096,
+      "impulse": 0.012144758366048336
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 0,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 9,
+      "extra": 0,
+      "lag": 0.011445868955110683,
+      "impulse": 0.008853379637002945
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 14,
+      "extra": 0,
+      "lag": 0.025907490874008232,
+      "impulse": 0.034920379519462585
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 14,
+      "extra": 0,
+      "lag": 0.030251726946811885,
+      "impulse": 0.023720640689134598
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 6,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 10,
+      "extra": 0,
+      "lag": 0.01575117445607077,
+      "impulse": 0.018856626003980637
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 5,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 2,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 14,
+      "extra": 0,
+      "lag": 0.03214938741232842,
+      "impulse": 0.006721331272274256
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 10,
+      "extra": 0,
+      "lag": 0.016908613142064155,
+      "impulse": 0.00581689877435565
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 8,
+      "extra": 0,
+      "lag": 0.016600235848006406,
+      "impulse": 0.004296590108424425
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 15,
+      "extra": 0,
+      "lag": 0.016945705341775863,
+      "impulse": 0.010597433894872665
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 11,
+      "extra": 0,
+      "lag": 0.02120110839208067,
+      "impulse": 0.003796805627644062
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 9,
+      "extra": 0,
+      "lag": 0.013580712596901634,
+      "impulse": 0.0025597182102501392
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 10,
+      "extra": 0,
+      "lag": 0.016744836418226328,
+      "impulse": 0.0057928855530917645
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 1,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 16,
+      "extra": 0,
+      "lag": 0.028374219403886514,
+      "impulse": 0.016277631744742393
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 11,
+      "extra": 0,
+      "lag": 0.025915098740227904,
+      "impulse": 0.008047359064221382
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 3,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 1,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 11,
+      "extra": 0,
+      "lag": 0.016306309579643852,
+      "impulse": 0.02293177880346775
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 1,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 7,
+      "extra": 0,
+      "lag": 0.014270592499290302,
+      "impulse": 0.001246642554178834
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 2,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 15,
+      "extra": 0,
+      "lag": 0.01608820353165541,
+      "impulse": 0.02035219594836235
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 7,
+      "extra": 0,
+      "lag": 0.01605282932378671,
+      "impulse": 0.005640220828354359
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 3,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 10,
+      "extra": 0,
+      "lag": 0.015705596624368212,
+      "impulse": 0.0027209396939724684
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 16,
+      "extra": 0,
+      "lag": 0.022321991190803914,
+      "impulse": 0.028905844315886497
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 15,
+      "extra": 0,
+      "lag": 0.01611672482380655,
+      "impulse": 0.020301934331655502
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 11,
+      "extra": 0,
+      "lag": 0.022574723097829263,
+      "impulse": 0.01453641802072525
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 16,
+      "extra": 0,
+      "lag": 0.02813832554603124,
+      "impulse": 0.016233086585998535
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 1,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 9,
+      "extra": 0,
+      "lag": 0.012707529774065307,
+      "impulse": 0.0049549187533557415
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 9,
+      "extra": 0,
+      "lag": 0.012598629485651713,
+      "impulse": 0.005150749813765287
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 0,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 15,
+      "extra": 0,
+      "lag": 0.016388875287248084,
+      "impulse": 0.02039213478565216
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 11,
+      "extra": 0,
+      "lag": 0.022597163846405977,
+      "impulse": 0.014533017762005329
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 8,
+      "extra": 0,
+      "lag": 0.016205674664171,
+      "impulse": 0.008252045139670372
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 5,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 8,
+      "extra": 0,
+      "lag": 0.013934302614224237,
+      "impulse": 0.001906899269670248
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 15,
+      "extra": 0,
+      "lag": 0.01710774008524396,
+      "impulse": 0.010667840018868446
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 17,
+      "extra": 0,
+      "lag": 0.03592968919329209,
+      "impulse": 0.0121175367385149
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 17,
+      "extra": 0,
+      "lag": 0.032834535115672026,
+      "impulse": 0.04165355861186981
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 6,
+      "extra": 0,
+      "lag": 0.010545616299015848,
+      "impulse": 0.0016845244681462646
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 13,
+      "extra": 0,
+      "lag": 0.017143676763311078,
+      "impulse": 0.004332417156547308
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 4,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 12,
+      "extra": 0,
+      "lag": 0.012836579231013445,
+      "impulse": 0.017900962382555008
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 12,
+      "extra": 0,
+      "lag": 0.015288612673057145,
+      "impulse": 0.005429958924651146
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 14,
+      "extra": 0,
+      "lag": 0.03099594114100057,
+      "impulse": 0.02373398467898369
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 16,
+      "extra": 0,
+      "lag": 0.028877494231466017,
+      "impulse": 0.008093580603599548
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 3,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 14,
+      "extra": 0,
+      "lag": 0.03089740287233056,
+      "impulse": 0.023747723549604416
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 5,
+      "extra": 0,
+      "lag": 0.012110642303198915,
+      "impulse": 0.0011100401170551777
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 0,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 0,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 12,
+      "extra": 0,
+      "lag": 0.015171717517429073,
+      "impulse": 0.002537563443183899
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 14,
+      "extra": 0,
+      "lag": 0.033017059584466324,
+      "impulse": 0.013534513302147388
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 1,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 3,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 12,
+      "extra": 0,
+      "lag": 0.015096755044638144,
+      "impulse": 0.0053050522692501545
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 3,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 14,
+      "extra": 0,
+      "lag": 0.025959058031958193,
+      "impulse": 0.03484012186527252
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 6,
+      "extra": 0,
+      "lag": 0.01011902946479637,
+      "impulse": 0.0011338299373164773
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 6,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 7,
+      "extra": 0,
+      "lag": 0.015957031149014256,
+      "impulse": 0.005643661133944988
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 5,
+      "extra": 0,
+      "lag": 0.012512579730497464,
+      "impulse": 0.0011369612766429782
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 14,
+      "extra": 0,
+      "lag": 0.02561116340273628,
+      "impulse": 0.034859977662563324
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 7,
+      "extra": 0,
+      "lag": 0.016024442154304097,
+      "impulse": 0.0028688577003777027
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 13,
+      "extra": 0,
+      "lag": 0.01740408535145832,
+      "impulse": 0.009050795808434486
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 7,
+      "extra": 0,
+      "lag": 0.014054501244132211,
+      "impulse": 0.009322430938482285
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 15,
+      "extra": 0,
+      "lag": 0.016496685084526064,
+      "impulse": 0.005092037376016378
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 13,
+      "extra": 0,
+      "lag": 0.01703335087556468,
+      "impulse": 0.01712075062096119
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 10,
+      "extra": 0,
+      "lag": 0.016398941199454953,
+      "impulse": 0.011154179461300373
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 1,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 16,
+      "extra": 0,
+      "lag": 0.027966145817792665,
+      "impulse": 0.01620802842080593
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 10,
+      "extra": 0,
+      "lag": 0.016962149179668984,
+      "impulse": 0.011173908598721027
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 7,
+      "extra": 0,
+      "lag": 0.01435265095683036,
+      "impulse": 0.0012527825310826302
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 10,
+      "extra": 0,
+      "lag": 0.015447815947297272,
+      "impulse": 0.018830403685569763
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 0,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 3,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 10,
+      "extra": 0,
+      "lag": 0.015366562035019626,
+      "impulse": 0.0026900870725512505
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 12,
+      "extra": 0,
+      "lag": 0.014510850628255412,
+      "impulse": 0.010394271463155746
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 12,
+      "extra": 0,
+      "lag": 0.012501746287199467,
+      "impulse": 0.017747407779097557
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 9,
+      "extra": 0,
+      "lag": 0.011612747686598368,
+      "impulse": 0.008491342887282372
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 15,
+      "extra": 0,
+      "lag": 0.01458959480288513,
+      "impulse": 0.034594856202602386
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 12,
+      "extra": 0,
+      "lag": 0.015220990207950535,
+      "impulse": 0.0025118300691246986
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 16,
+      "extra": 0,
+      "lag": 0.028471888299435477,
+      "impulse": 0.008062013424932957
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 15,
+      "extra": 0,
+      "lag": 0.016171872120310127,
+      "impulse": 0.0050484249368309975
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 12,
+      "extra": 0,
+      "lag": 0.01536554132920287,
+      "impulse": 0.00253518158569932
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 16,
+      "extra": 0,
+      "lag": 0.015908205962972488,
+      "impulse": 0.0448915921151638
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 13,
+      "extra": 0,
+      "lag": 0.01531080379648131,
+      "impulse": 0.028316456824541092
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 7,
+      "extra": 0,
+      "lag": 0.015717388393305498,
+      "impulse": 0.005583413410931826
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 17,
+      "extra": 0,
+      "lag": 0.03601032886213318,
+      "impulse": 0.024020355194807053
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 15,
+      "extra": 0,
+      "lag": 0.01597772919095064,
+      "impulse": 0.005072195082902908
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 8,
+      "extra": 0,
+      "lag": 0.014291662547762485,
+      "impulse": 0.01360485889017582
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 17,
+      "extra": 0,
+      "lag": 0.029916207089350166,
+      "impulse": 0.0606737919151783
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 17,
+      "extra": 0,
+      "lag": 0.03641196491791732,
+      "impulse": 0.02405099757015705
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 8,
+      "extra": 0,
+      "lag": 0.01458072837146318,
+      "impulse": 0.013603274710476398
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 8,
+      "extra": 0,
+      "lag": 0.014724661765939118,
+      "impulse": 0.013601127080619335
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 1,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 7,
+      "extra": 0,
+      "lag": 0.014697761812527688,
+      "impulse": 0.0012481046142056584
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 2,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 6,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 1,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 17,
+      "extra": 0,
+      "lag": 0.029120870553875022,
+      "impulse": 0.060639046132564545
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 12,
+      "extra": 0,
+      "lag": 0.012717775257648611,
+      "impulse": 0.017398186028003693
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 6,
+      "extra": 0,
+      "lag": 0.006859280902709486,
+      "impulse": 0.0003141920315101743
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 11,
+      "extra": 0,
+      "lag": 0.015955027550184298,
+      "impulse": 0.022925758734345436
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 5,
+      "extra": 0,
+      "lag": 0.012661875575602721,
+      "impulse": 0.0019016353180631995
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 17,
+      "extra": 0,
+      "lag": 0.029677737222705503,
+      "impulse": 0.060640450567007065
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 6,
+      "extra": 0,
+      "lag": 0.010769715010368941,
+      "impulse": 0.0019510238198563457
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 2,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 14,
+      "extra": 0,
+      "lag": 0.03313044384938735,
+      "impulse": 0.013539813458919525
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 14,
+      "extra": 0,
+      "lag": 0.0330720270099647,
+      "impulse": 0.01354033313691616
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 4,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 6,
+      "extra": 0,
+      "lag": 0.00808342094574499,
+      "impulse": 0.0004515975888352841
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 3,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 2,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 4,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 17,
+      "extra": 0,
+      "lag": 0.03585894884614049,
+      "impulse": 0.024022599682211876
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 2,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 1,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 17,
+      "extra": 0,
+      "lag": 0.03345572898677318,
+      "impulse": 0.04168146476149559
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 4,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 10,
+      "extra": 0,
+      "lag": 0.016373882071988533,
+      "impulse": 0.011182500049471855
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 13,
+      "extra": 0,
+      "lag": 0.015160160615216967,
+      "impulse": 0.028282999992370605
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 14,
+      "extra": 0,
+      "lag": 0.02590707767537026,
+      "impulse": 0.034872546792030334
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 4,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 5,
+      "extra": 0,
+      "lag": 0.012039726027978759,
+      "impulse": 0.001112886588089168
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 3,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 9,
+      "extra": 0,
+      "lag": 0.012361948881263629,
+      "impulse": 0.005084694363176823
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 17,
+      "extra": 0,
+      "lag": 0.036117908496628104,
+      "impulse": 0.024017471820116043
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 16,
+      "extra": 0,
+      "lag": 0.02287447282506605,
+      "impulse": 0.028941716998815536
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 3,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 8,
+      "extra": 0,
+      "lag": 0.013908426547168062,
+      "impulse": 0.0019063940271735191
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 5,
+      "extra": 0,
+      "lag": 0.010290759060190169,
+      "impulse": 0.00042332420707680285
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 7,
+      "extra": 0,
+      "lag": 0.015632720137787715,
+      "impulse": 0.0028658935334533453
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 14,
+      "extra": 0,
+      "lag": 0.03331323125767938,
+      "impulse": 0.013535703532397747
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 12,
+      "extra": 0,
+      "lag": 0.015136293261875267,
+      "impulse": 0.005273330491036177
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 15,
+      "extra": 0,
+      "lag": 0.01699240988254047,
+      "impulse": 0.010619904845952988
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 14,
+      "extra": 0,
+      "lag": 0.03234023088364779,
+      "impulse": 0.006749230436980724
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 5,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 0,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 15,
+      "extra": 0,
+      "lag": 0.016562577055481142,
+      "impulse": 0.010623167268931866
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 9,
+      "extra": 0,
+      "lag": 0.013471723530479096,
+      "impulse": 0.0011270558461546898
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 6,
+      "extra": 0,
+      "lag": 0.010213907675449718,
+      "impulse": 0.0010644490830600262
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 14,
+      "extra": 0,
+      "lag": 0.03259597433861927,
+      "impulse": 0.006753390654921532
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 10,
+      "extra": 0,
+      "lag": 0.016056362622052234,
+      "impulse": 0.002723068231716752
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 5,
+      "extra": 0,
+      "lag": 0.010305117227332516,
+      "impulse": 0.0004195751389488578
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 17,
+      "extra": 0,
+      "lag": 0.03291626516418944,
+      "impulse": 0.04167798534035683
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 4,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 0,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 16,
+      "extra": 0,
+      "lag": 0.016778559144597693,
+      "impulse": 0.04483118653297424
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 17,
+      "extra": 0,
+      "lag": 0.033378461690688255,
+      "impulse": 0.04168180748820305
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 5,
+      "extra": 0,
+      "lag": 0.010722193465916519,
+      "impulse": 0.0004251199425198138
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 9,
+      "extra": 0,
+      "lag": 0.012522006025676546,
+      "impulse": 0.004791672807186842
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 7,
+      "extra": 0,
+      "lag": 0.015948006715696295,
+      "impulse": 0.0028687429148703814
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 3,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 12,
+      "extra": 0,
+      "lag": 0.014356990383099344,
+      "impulse": 0.010388486087322235
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 11,
+      "extra": 0,
+      "lag": 0.0215913769935554,
+      "impulse": 0.0037953234277665615
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 10,
+      "extra": 0,
+      "lag": 0.015565411365180637,
+      "impulse": 0.018819160759449005
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 0,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 3,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 13,
+      "extra": 0,
+      "lag": 0.016801479556747267,
+      "impulse": 0.004330080933868885
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 16,
+      "extra": 0,
+      "lag": 0.015806635747289022,
+      "impulse": 0.044770512729883194
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 1,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 6,
+      "extra": 0,
+      "lag": 0.010343738994066598,
+      "impulse": 0.002044911263510585
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 16,
+      "extra": 0,
+      "lag": 0.02809511887343774,
+      "impulse": 0.016277216374874115
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 9,
+      "extra": 0,
+      "lag": 0.013603654517169161,
+      "impulse": 0.0025009727105498314
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 0,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 8,
+      "extra": 0,
+      "lag": 0.016304104959601773,
+      "impulse": 0.0042944131419062614
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 13,
+      "extra": 0,
+      "lag": 0.016867327985927716,
+      "impulse": 0.017119238153100014
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 2,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 2,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 5,
+      "extra": 0,
+      "lag": 0.012530891749001682,
+      "impulse": 0.001890631509013474
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 2,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 15,
+      "extra": 0,
+      "lag": 0.016307439656827682,
+      "impulse": 0.020345890894532204
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 4,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 11,
+      "extra": 0,
+      "lag": 0.021858298376258745,
+      "impulse": 0.014493049122393131
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 7,
+      "extra": 0,
+      "lag": 0.014457411808542986,
+      "impulse": 0.0012475659605115652
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 13,
+      "extra": 0,
+      "lag": 0.01821120364223816,
+      "impulse": 0.00910512637346983
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 4,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 9,
+      "extra": 0,
+      "lag": 0.012909475351520427,
+      "impulse": 0.001189190661534667
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 11,
+      "extra": 0,
+      "lag": 0.022066732465631844,
+      "impulse": 0.014543699100613594
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 62,
+      "action": 0,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 16,
+      "extra": 0,
+      "lag": 0.021514732235722533,
+      "impulse": 0.028743967413902283
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 5,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 4,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 0,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 62,
+      "action": 2,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 11,
+      "extra": 0,
+      "lag": 0.021208622132974142,
+      "impulse": 0.0037968342658132315
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 69,
+      "action": 9,
+      "extra": 0,
+      "lag": 0.013391543454609689,
+      "impulse": 0.0025642209220677614
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 4,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 5,
+      "extra": 0,
+      "lag": 0.012648199547705019,
+      "impulse": 0.0018852184293791652
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 2,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 15,
+      "extra": 0,
+      "lag": 0.013983403189598675,
+      "impulse": 0.034319937229156494
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 69,
+      "action": 1,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 15,
+      "extra": 0,
+      "lag": 0.014024236678437774,
+      "impulse": 0.034355636686086655
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 55,
+      "action": 13,
+      "extra": 0,
+      "lag": 0.01561131974396801,
+      "impulse": 0.028345974162220955
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 76,
+      "action": 9,
+      "extra": 0,
+      "lag": 0.012953461130408073,
+      "impulse": 0.001167287933640182
+    },
+    {
+      "desk": "violin_1",
+      "pitch": 76,
+      "action": 1,
+      "extra": 0,
+      "lag": null,
+      "impulse": null
+    },
+    {
+      "desk": "violin_2",
+      "pitch": 55,
+      "action": 10,
+      "extra": 0,
+      "lag": 0.015495936287123868,
+      "impulse": 0.018846100196242332
+    }
+  ]
+}

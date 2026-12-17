@@ -1,5 +1,7 @@
 # Agile ONE SN score policies
 
+This directory preserves the six-policy experiment at `c3a3d8dece`. Both violin desks now default to the [shared violin policy](../shared-violin/README.md). Use the earlier commit to reproduce its independent violin training runs.
+
 Each of the six players has a separately trained score-conditioned policy. The drummer also uses a learned Wuji Hand 2 grasp. Training uses synthetic note exercises and Newton contact rewards. The learners use zero demonstrations, zero G1 weights and zero recorded joint targets. All evaluations run the frozen policies on a common MIDI clock in independent, pelvis-mounted instrument stations.
 
 [Listen to the Jingle Bells evaluation](jingle-bells.mp3). The stereo recording includes only the parts played by the six learned policies.

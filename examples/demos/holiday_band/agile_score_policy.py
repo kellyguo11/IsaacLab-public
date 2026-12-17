@@ -6,6 +6,7 @@
 """Agile ONE SN score-conditioned motor primitives and physical-reward policy search."""
 
 import argparse
+import hashlib
 import json
 from itertools import combinations_with_replacement
 from pathlib import Path
@@ -120,6 +121,11 @@ class PlayingArm:
 
     def targets(self, notes, actions, duration):
         times = np.arange(round(duration * RATE) + 1) / RATE
+        if not notes:
+            center, direction = next(iter(self.charts.values()))
+            q = np.broadcast_to(self.home, (len(times), len(self.home))).copy()
+            q[:, self.ids] = np.clip(center + 0.012 * direction, *self.bounds)
+            return q
         onset = np.array([n.start for n in notes])
         pitches = [n.pitch for n in notes]
         actions = np.asarray(actions)
@@ -401,8 +407,9 @@ def choose_strokes(checkpoint, notes):
     """Interpolate velocity within the voice-specific action table if the policy has one."""
     table = checkpoint["actions"]
     pitches = checkpoint["pitches"].tolist()
-    if not notes or not {n.pitch for n in notes} <= set(pitches):
-        raise ValueError("Score must contain a supported part")
+    unsupported = sorted({n.pitch for n in notes} - set(pitches))
+    if unsupported:
+        raise ValueError(f"Unplayable MIDI pitches {unsupported}. This checkpoint supports {pitches}.")
     velocity = checkpoint["velocity"]
     result = []
     for note in notes:
@@ -414,16 +421,38 @@ def choose_strokes(checkpoint, notes):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("train", "refine", "calibrate", "play"))
-    parser.add_argument("desk", choices=DESKS)
+    parser.add_argument("desk", choices=(*DESKS, "violin"))
     parser.add_argument("xml", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--score", type=Path)
     parser.add_argument("--weights", type=Path)
+    parser.add_argument(
+        "--channel",
+        type=int,
+        choices=range(1, 17),
+        metavar="1-16",
+        help="Play this MIDI channel at the chosen workstation, ignoring other channels",
+    )
     parser.add_argument("--device", choices=("cpu", "cuda:0"), default="cuda:0")
-    parser.add_argument("--seed", type=int, default=713)
-    parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--seed", type=int)
+    parser.add_argument("--repeats", type=int)
     parser.add_argument("--grip", type=Path, help="Native handover reward-search checkpoint for drum training")
     args = parser.parse_args()
+    if args.desk == "violin" or (args.mode == "train" and args.desk in ("violin_1", "violin_2")):
+        if (
+            args.mode != "train"
+            or args.device != "cuda:0"
+            or any(v is not None for v in (args.channel, args.grip, args.weights, args.score, args.repeats))
+        ):
+            parser.error("Use train violin for pooled CUDA training, or play violin_1/violin_2 for playback")
+        from shared_violin import train as train_shared
+
+        train_shared(args.xml, args.output, 1429 if args.seed is None else args.seed)
+        return
+    if args.seed is None:
+        args.seed = 713
+    if args.repeats is None:
+        args.repeats = 3
     if args.grip and (args.mode != "train" or args.desk != "drums"):
         parser.error("--grip is a training input for drums")
     if args.mode == "train" and args.desk == "drums" and not args.grip:
@@ -432,11 +461,20 @@ def main():
     if args.grip:
         searched = json.loads(args.grip.read_text())
         grip = {key: searched[key] for key in ("names", "finger_targets_rad", "grip_in_palm_m")}
+    if args.channel is not None and args.mode != "play":
+        parser.error("--channel is a playback option")
+    if args.mode == "play" and args.weights is None:
+        directory = Path(__file__).parent / "policies"
+        if args.desk in ("violin_1", "violin_2"):
+            args.weights = directory / "shared-violin" / "violin-288.npz"
+        else:
+            args.weights = directory / "agile-score" / (args.desk + ".npz")
     if args.mode in ("refine", "calibrate", "play") and not args.weights:
         parser.error("Supply the instrument checkpoint using --weights")
     if args.mode in ("refine", "calibrate", "play"):
         with np.load(args.weights, allow_pickle=False) as ck:
-            if str(ck["role"]) != args.desk:
+            shared = args.mode == "play" and str(ck["role"]) == "violin" and args.desk in ("violin_1", "violin_2")
+            if str(ck["role"]) != args.desk and not shared:
                 parser.error("Checkpoint belongs to another musician")
             if "grip_json" in ck:
                 grip = json.loads(str(ck["grip_json"]))
@@ -453,8 +491,9 @@ def main():
         return
     if not args.score:
         parser.error("play requires --score")
-    parts, pedals, duration = read_score(args.score)
-    notes = parts["piano_right" if args.desk == "piano" else "drums_right" if args.desk == "drums" else args.desk]
+    lane = {"piano": "piano_right", "drums": "drums_right"}.get(args.desk, args.desk)
+    parts, pedals, duration = read_score(args.score, selected_part=(args.channel - 1, lane) if args.channel else None)
+    notes = parts[lane]
     with np.load(args.weights, allow_pickle=False) as p:
         actions = choose_strokes(p, notes)
     events = run(args.xml, args.desk, arm, notes, actions, duration, args.output, args.device)
@@ -472,6 +511,8 @@ def main():
     else:
         retention = {}
     result = dict(
+        checkpoint_sha256=hashlib.sha256(args.weights.read_bytes()).hexdigest(),
+        selected_channel=args.channel,
         excluded=excluded,
         **retention,
         desk=args.desk,

@@ -6,7 +6,7 @@ Six fixture-mounted Unitree G1 humanoids fitted with first-generation Wuji hands
 
 ## Agile ONE SN score-policy training
 
-Six demonstration-free policies play the fixture-mounted Agile ONE SN from MIDI score cues. The training notes, learned stroke and grasp parameters, held-out evaluations and reproduction commands are in the [Agile policy checkpoint](policies/agile-score/README.md).
+The first and second violin now load one [shared pizzicato checkpoint](policies/shared-violin/README.md). The part chooses the score notes. One set of weights controls both Agile hands. The [rhythm-game learning film](media/shared-violin-learning.mp4) shows the two parts replayed from measured Newton states and scored on physical string releases. The [previous six-policy checkpoint](policies/agile-score/README.md) includes the piano, drums, viola and cello used for backing.
 
 ## Agile ONE SN concert
 

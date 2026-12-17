@@ -26,11 +26,14 @@ class Note:
     velocity: float
 
 
-def read_score(path):
+def read_score(path, *, selected_part=None):
     """Apply the conductor tempo map and retain note ends, rests, and simultaneous parts.
 
     Channels 1–5 carry piano and the quartet. General MIDI percussion uses channel 10.
+    An optional (zero-based MIDI channel, lane) selects just one part from an external score.
     """
+    if selected_part is not None and (selected_part[0] not in range(16) or selected_part[1] not in LANES):
+        raise ValueError("Select a MIDI channel from 0 through 15 and a known effector lane")
     score = mido.MidiFile(path)
     if score.type == 2 or score.ticks_per_beat <= 0:
         raise ValueError("Use a synchronous MIDI file with metrical time.")
@@ -41,9 +44,18 @@ def read_score(path):
     down = {}
     for message in score:
         time += message.time
+        if selected_part is not None and getattr(message, "channel", None) != selected_part[0]:
+            continue
         if message.type == "pitchwheel" and message.pitch:
             raise ValueError(f"Continuous pitch bends are outside the trained range on channel {message.channel + 1}.")
-        if message.type == "control_change" and message.channel == 0 and message.control in (64, 66):
+        piano_channel = selected_part[0] if selected_part and selected_part[1] == "piano_right" else 0
+        piano_part = selected_part is None or selected_part[1] == "piano_right"
+        if (
+            piano_part
+            and message.type == "control_change"
+            and message.channel == piano_channel
+            and message.control in (64, 66)
+        ):
             pedal = int(message.control == 64)
             if message.value >= 64:
                 down.setdefault(pedal, time)
@@ -59,7 +71,9 @@ def read_score(path):
             raise ValueError(f"Unpaired note-off on channel {key[0] + 1}, pitch {key[1]}")
         start, strength = sounding[key].popleft()
         channel, pitch = key
-        if channel == 9 and pitch in PERCUSSION:
+        if selected_part is not None:
+            lane = selected_part[1]
+        elif channel == 9 and pitch in PERCUSSION:
             lane = "drums_foot" if pitch == 36 else "drums_left" if pitch in (42, 48) else "drums_right"
         elif channel in range(5):
             lane = ("piano_right", *QUARTET)[channel]
