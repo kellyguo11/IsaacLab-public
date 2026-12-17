@@ -4,6 +4,10 @@ Six fixture-mounted Unitree G1 humanoids fitted with first-generation Wuji hands
 
 [Watch the full 38.5-second performance](media/jingle-bells-ensemble-phrasing.mp4) · [Earlier recital staging](media/jingle-bells-recital.mp4) · [Compare frames from the two films](media/recital-comparison.jpg) · [Original bowed concert](media/jingle-bells-bowed-concert.mp4) · [All-pizzicato arrangement](media/jingle-bells-full-kit.mp4)
 
+## Agile ONE SN score-policy training
+
+Six demonstration-free policies play the fixture-mounted Agile ONE SN from MIDI score cues. The training notes, learned stroke and grasp parameters, held-out evaluations and reproduction commands are in the [Agile policy checkpoint](policies/agile-score/README.md).
+
 ## Agile ONE SN concert
 
 The Agile variant starts from a captured bowed concert. It fits the six players’ native Wuji Hand 2 fingertips, elbows and soles to the recorded performance, then tracks the fitted joint angles under the SN model’s motor torque limits. Each pelvis uses the station fixture from the checkpoint.

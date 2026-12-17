@@ -1,0 +1,865 @@
+{
+  "agile_asset_revision": "a6d31fae7f62a0178f5a35de4011c542995e6b8e",
+  "robot": "Agile ONE SN with Wuji Hand 2",
+  "physics": "Newton SolverMuJoCo / MJWarp on CUDA",
+  "versions": {
+    "python": "3.12.13",
+    "newton": "1.9.0.dev0",
+    "mujoco": "4.1.0",
+    "mujoco_warp": "4.1.0",
+    "warp": "1.20.0",
+    "scipy": "1.18.1",
+    "numpy": "2.5.1",
+    "mido": "1.3.3"
+  },
+  "hardware": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+  "physics_hz": 1200,
+  "motor_reference_hz": 120,
+  "demonstrations": 0,
+  "checkpoints": {
+    "piano": {
+      "sha256": "09b9f47c394b40cf2966134e1ac386185084cc1b5a78fe5774aa20e84452ecec",
+      "base_seed": 713,
+      "refinement_seed": 813
+    },
+    "drums": {
+      "sha256": "ba4a1d61f0c30b6d0d36f80c039647f8ee68ca02308c2311ebbb47122d23c093",
+      "base_seed": 712,
+      "refinement_seed": 812
+    },
+    "violin_1": {
+      "sha256": "9bc8cecc9cdb037458e3ba05cd86e9be347a8b5a85259b80111bfb184c4f349f",
+      "base_seed": 701,
+      "refinement_seed": 801,
+      "calibration_seed": 901
+    },
+    "violin_2": {
+      "sha256": "e46ce3be01728c486335995fc724d5f792cce64d16b779079bdd067b8b8c6e16",
+      "base_seed": 702,
+      "refinement_seed": 802,
+      "calibration_seed": 902
+    },
+    "viola": {
+      "sha256": "8dabc9c18cf5a3db3f2111c766fe4b9e3f01115d69116cff173d0b59934fc553",
+      "base_seed": 703,
+      "refinement_seed": 803,
+      "calibration_seed": 903
+    },
+    "cello": {
+      "sha256": "892203320907f326c383b06fbc122a4e027f066166471fee19711bff0bb6b6e3",
+      "base_seed": 704,
+      "refinement_seed": 804,
+      "calibration_seed": 904
+    }
+  },
+  "scores": {
+    "jingle-bells-pizzicato": {
+      "first_used_after_quartet_calibration": false,
+      "midi_sha256": "7ce941b55fd3226806db6129e0815b6813609ceba52821500a58e3746fbe4b1d",
+      "score_clock_s": 36.485918787500005,
+      "stations": {
+        "piano": {
+          "written": 51,
+          "matched": 51,
+          "extra": 0,
+          "median_abs_onset_ms": 0.8393333333316377,
+          "max_abs_onset_ms": 7.026666666668291,
+          "same_pitch_dynamics": {
+            "midi_pitch": 64,
+            "quiet": {
+              "n": 13,
+              "median_impulse_Ns": 0.0028885432984679937
+            },
+            "accented": {
+              "n": 10,
+              "median_impulse_Ns": 0.007384528871625662
+            }
+          },
+          "per_voice": {
+            "60": {
+              "written": 3,
+              "matched": 3
+            },
+            "62": {
+              "written": 6,
+              "matched": 6
+            },
+            "64": {
+              "written": 26,
+              "matched": 26
+            },
+            "65": {
+              "written": 11,
+              "matched": 11
+            },
+            "67": {
+              "written": 5,
+              "matched": 5
+            }
+          }
+        },
+        "drums": {
+          "written": 37,
+          "matched": 37,
+          "extra": 0,
+          "median_abs_onset_ms": 2.865999999993818,
+          "max_abs_onset_ms": 6.1913333333332154,
+          "peak_slip_mm": 15.617239772842783,
+          "stick_dropped": false,
+          "same_pitch_dynamics": {
+            "midi_pitch": 38,
+            "quiet": {
+              "n": 14,
+              "median_impulse_Ns": 0.026336759328842163
+            },
+            "accented": {
+              "n": 0,
+              "median_impulse_Ns": null
+            }
+          },
+          "per_voice": {
+            "38": {
+              "written": 26,
+              "matched": 26
+            },
+            "45": {
+              "written": 2,
+              "matched": 2
+            },
+            "51": {
+              "written": 9,
+              "matched": 9
+            }
+          }
+        },
+        "violin_1": {
+          "written": 16,
+          "matched": 16,
+          "extra": 0,
+          "median_abs_onset_ms": 0.5866666666680675,
+          "max_abs_onset_ms": 2.0106666666741546,
+          "same_pitch_dynamics": {
+            "midi_pitch": 76,
+            "quiet": {
+              "n": 7,
+              "median_impulse_Ns": 0.010195596143603325
+            },
+            "accented": {
+              "n": 2,
+              "median_impulse_Ns": 0.03251337632536888
+            }
+          },
+          "per_voice": {
+            "62": {
+              "written": 3,
+              "matched": 3
+            },
+            "69": {
+              "written": 2,
+              "matched": 2
+            },
+            "76": {
+              "written": 11,
+              "matched": 11
+            }
+          }
+        },
+        "violin_2": {
+          "written": 16,
+          "matched": 16,
+          "extra": 0,
+          "median_abs_onset_ms": 0.34200000000694786,
+          "max_abs_onset_ms": 0.8293333333320163,
+          "same_pitch_dynamics": {
+            "midi_pitch": 55,
+            "quiet": {
+              "n": 7,
+              "median_impulse_Ns": 0.014550885185599327
+            },
+            "accented": {
+              "n": 4,
+              "median_impulse_Ns": 0.02633999101817608
+            }
+          },
+          "per_voice": {
+            "55": {
+              "written": 14,
+              "matched": 14
+            },
+            "69": {
+              "written": 2,
+              "matched": 2
+            }
+          }
+        },
+        "viola": {
+          "written": 16,
+          "matched": 16,
+          "extra": 0,
+          "median_abs_onset_ms": 0.29733333333581413,
+          "max_abs_onset_ms": 0.8213333333415562,
+          "same_pitch_dynamics": {
+            "midi_pitch": 48,
+            "quiet": {
+              "n": 7,
+              "median_impulse_Ns": 0.013663788326084614
+            },
+            "accented": {
+              "n": 2,
+              "median_impulse_Ns": 0.03981441631913185
+            }
+          },
+          "per_voice": {
+            "48": {
+              "written": 13,
+              "matched": 13
+            },
+            "55": {
+              "written": 3,
+              "matched": 3
+            }
+          }
+        },
+        "cello": {
+          "written": 19,
+          "matched": 19,
+          "extra": 0,
+          "median_abs_onset_ms": 0.8373333333349109,
+          "max_abs_onset_ms": 2.02266666666695,
+          "same_pitch_dynamics": {
+            "midi_pitch": 36,
+            "quiet": {
+              "n": 6,
+              "median_impulse_Ns": 0.025057286024093628
+            },
+            "accented": {
+              "n": 4,
+              "median_impulse_Ns": 0.06419222801923752
+            }
+          },
+          "per_voice": {
+            "36": {
+              "written": 15,
+              "matched": 15
+            },
+            "43": {
+              "written": 4,
+              "matched": 4
+            }
+          }
+        }
+      },
+      "excluded": {
+        "drums_left": 26,
+        "drums_foot": 16,
+        "sostenuto_intervals": 2,
+        "sustain_intervals": 6
+      },
+      "simultaneous_measured_onsets": {
+        "groups": 47,
+        "median_spread_ms": 1.6666666666687036,
+        "max_spread_ms": 8.333333333333748
+      },
+      "written_in_covered_parts": 155,
+      "matched": 155,
+      "extras": 0
+    },
+    "lightly-row-backbeat": {
+      "first_used_after_quartet_calibration": false,
+      "midi_sha256": "96b4f06b9a16d0554f45a585b7cd36759c3fba385192003fb5e03837001b4258",
+      "score_clock_s": 10.343400400000002,
+      "stations": {
+        "piano": {
+          "written": 13,
+          "matched": 13,
+          "extra": 0,
+          "median_abs_onset_ms": 1.2573333333336656,
+          "max_abs_onset_ms": 3.3333333333332993,
+          "same_pitch_dynamics": {
+            "midi_pitch": 67,
+            "quiet": {
+              "n": 0,
+              "median_impulse_Ns": null
+            },
+            "accented": {
+              "n": 3,
+              "median_impulse_Ns": 0.006874451879411936
+            }
+          },
+          "per_voice": {
+            "60": {
+              "written": 1,
+              "matched": 1
+            },
+            "62": {
+              "written": 3,
+              "matched": 3
+            },
+            "64": {
+              "written": 3,
+              "matched": 3
+            },
+            "65": {
+              "written": 2,
+              "matched": 2
+            },
+            "67": {
+              "written": 4,
+              "matched": 4
+            }
+          }
+        },
+        "drums": {
+          "written": 4,
+          "matched": 4,
+          "extra": 0,
+          "median_abs_onset_ms": 1.2206666666672028,
+          "max_abs_onset_ms": 2.0320000000033644,
+          "peak_slip_mm": 13.888703342893688,
+          "stick_dropped": false,
+          "same_pitch_dynamics": {
+            "midi_pitch": 38,
+            "quiet": {
+              "n": 0,
+              "median_impulse_Ns": null
+            },
+            "accented": {
+              "n": 4,
+              "median_impulse_Ns": 0.037489889189600945
+            }
+          },
+          "per_voice": {
+            "38": {
+              "written": 4,
+              "matched": 4
+            }
+          }
+        },
+        "violin_1": {
+          "written": 8,
+          "matched": 8,
+          "extra": 0,
+          "median_abs_onset_ms": 0.20466666666640876,
+          "max_abs_onset_ms": 0.43866666666758647,
+          "same_pitch_dynamics": {
+            "midi_pitch": 62,
+            "quiet": {
+              "n": 0,
+              "median_impulse_Ns": null
+            },
+            "accented": {
+              "n": 0,
+              "median_impulse_Ns": null
+            }
+          },
+          "per_voice": {
+            "62": {
+              "written": 4,
+              "matched": 4
+            },
+            "69": {
+              "written": 4,
+              "matched": 4
+            }
+          }
+        },
+        "violin_2": {
+          "written": 8,
+          "matched": 8,
+          "extra": 0,
+          "median_abs_onset_ms": 0.212000000000101,
+          "max_abs_onset_ms": 0.5189999999999362,
+          "same_pitch_dynamics": {
+            "midi_pitch": 55,
+            "quiet": {
+              "n": 0,
+              "median_impulse_Ns": null
+            },
+            "accented": {
+              "n": 0,
+              "median_impulse_Ns": null
+            }
+          },
+          "per_voice": {
+            "55": {
+              "written": 4,
+              "matched": 4
+            },
+            "69": {
+              "written": 4,
+              "matched": 4
+            }
+          }
+        },
+        "viola": {
+          "written": 8,
+          "matched": 8,
+          "extra": 0,
+          "median_abs_onset_ms": 0.2193333333311287,
+          "max_abs_onset_ms": 0.46799999999791453,
+          "same_pitch_dynamics": {
+            "midi_pitch": 48,
+            "quiet": {
+              "n": 0,
+              "median_impulse_Ns": null
+            },
+            "accented": {
+              "n": 0,
+              "median_impulse_Ns": null
+            }
+          },
+          "per_voice": {
+            "48": {
+              "written": 4,
+              "matched": 4
+            },
+            "55": {
+              "written": 4,
+              "matched": 4
+            }
+          }
+        },
+        "cello": {
+          "written": 8,
+          "matched": 8,
+          "extra": 0,
+          "median_abs_onset_ms": 1.5276666666677041,
+          "max_abs_onset_ms": 2.141666666670261,
+          "same_pitch_dynamics": {
+            "midi_pitch": 36,
+            "quiet": {
+              "n": 0,
+              "median_impulse_Ns": null
+            },
+            "accented": {
+              "n": 0,
+              "median_impulse_Ns": null
+            }
+          },
+          "per_voice": {
+            "36": {
+              "written": 4,
+              "matched": 4
+            },
+            "43": {
+              "written": 4,
+              "matched": 4
+            }
+          }
+        }
+      },
+      "excluded": {
+        "drums_left": 8,
+        "drums_foot": 4,
+        "sostenuto_intervals": 0,
+        "sustain_intervals": 0
+      },
+      "simultaneous_measured_onsets": {
+        "groups": 16,
+        "median_spread_ms": 1.6666666666669272,
+        "max_spread_ms": 4.16666666666643
+      },
+      "written_in_covered_parts": 49,
+      "matched": 49,
+      "extras": 0
+    },
+    "saints-backbeat": {
+      "first_used_after_quartet_calibration": false,
+      "midi_sha256": "b1aa9af053c9f889eceebe36f250d08a561974022bfafd7cae43420e89657a8c",
+      "score_clock_s": 9.692406291666666,
+      "stations": {
+        "piano": {
+          "written": 8,
+          "matched": 8,
+          "extra": 0,
+          "median_abs_onset_ms": 1.3703333333335843,
+          "max_abs_onset_ms": 3.0986666666681373,
+          "same_pitch_dynamics": {
+            "midi_pitch": 60,
+            "quiet": {
+              "n": 0,
+              "median_impulse_Ns": null
+            },
+            "accented": {
+              "n": 1,
+              "median_impulse_Ns": 0.006496687885373831
+            }
+          },
+          "per_voice": {
+            "60": {
+              "written": 2,
+              "matched": 2
+            },
+            "64": {
+              "written": 2,
+              "matched": 2
+            },
+            "65": {
+              "written": 2,
+              "matched": 2
+            },
+            "67": {
+              "written": 2,
+              "matched": 2
+            }
+          }
+        },
+        "drums": {
+          "written": 4,
+          "matched": 4,
+          "extra": 0,
+          "median_abs_onset_ms": 0.7119999999993798,
+          "max_abs_onset_ms": 1.3066666666663451,
+          "peak_slip_mm": 13.743744757496374,
+          "stick_dropped": false,
+          "same_pitch_dynamics": {
+            "midi_pitch": 38,
+            "quiet": {
+              "n": 0,
+              "median_impulse_Ns": null
+            },
+            "accented": {
+              "n": 4,
+              "median_impulse_Ns": 0.03844740614295006
+            }
+          },
+          "per_voice": {
+            "38": {
+              "written": 4,
+              "matched": 4
+            }
+          }
+        },
+        "violin_1": {
+          "written": 8,
+          "matched": 8,
+          "extra": 0,
+          "median_abs_onset_ms": 0.1779999999991233,
+          "max_abs_onset_ms": 0.47733333333299655,
+          "same_pitch_dynamics": {
+            "midi_pitch": 62,
+            "quiet": {
+              "n": 0,
+              "median_impulse_Ns": null
+            },
+            "accented": {
+              "n": 0,
+              "median_impulse_Ns": null
+            }
+          },
+          "per_voice": {
+            "62": {
+              "written": 4,
+              "matched": 4
+            },
+            "69": {
+              "written": 4,
+              "matched": 4
+            }
+          }
+        },
+        "violin_2": {
+          "written": 8,
+          "matched": 8,
+          "extra": 0,
+          "median_abs_onset_ms": 0.4156666666669251,
+          "max_abs_onset_ms": 0.7129999999997416,
+          "same_pitch_dynamics": {
+            "midi_pitch": 55,
+            "quiet": {
+              "n": 0,
+              "median_impulse_Ns": null
+            },
+            "accented": {
+              "n": 0,
+              "median_impulse_Ns": null
+            }
+          },
+          "per_voice": {
+            "55": {
+              "written": 4,
+              "matched": 4
+            },
+            "69": {
+              "written": 4,
+              "matched": 4
+            }
+          }
+        },
+        "viola": {
+          "written": 8,
+          "matched": 8,
+          "extra": 0,
+          "median_abs_onset_ms": 0.1779999999991233,
+          "max_abs_onset_ms": 0.47733333333299655,
+          "same_pitch_dynamics": {
+            "midi_pitch": 48,
+            "quiet": {
+              "n": 0,
+              "median_impulse_Ns": null
+            },
+            "accented": {
+              "n": 0,
+              "median_impulse_Ns": null
+            }
+          },
+          "per_voice": {
+            "48": {
+              "written": 4,
+              "matched": 4
+            },
+            "55": {
+              "written": 4,
+              "matched": 4
+            }
+          }
+        },
+        "cello": {
+          "written": 8,
+          "matched": 8,
+          "extra": 0,
+          "median_abs_onset_ms": 1.4279999999993187,
+          "max_abs_onset_ms": 2.023666666666646,
+          "same_pitch_dynamics": {
+            "midi_pitch": 36,
+            "quiet": {
+              "n": 0,
+              "median_impulse_Ns": null
+            },
+            "accented": {
+              "n": 0,
+              "median_impulse_Ns": null
+            }
+          },
+          "per_voice": {
+            "36": {
+              "written": 4,
+              "matched": 4
+            },
+            "43": {
+              "written": 4,
+              "matched": 4
+            }
+          }
+        }
+      },
+      "excluded": {
+        "drums_left": 8,
+        "drums_foot": 4,
+        "sostenuto_intervals": 0,
+        "sustain_intervals": 0
+      },
+      "simultaneous_measured_onsets": {
+        "groups": 16,
+        "median_spread_ms": 1.2500000000004174,
+        "max_spread_ms": 3.3333333333338544
+      },
+      "written_in_covered_parts": 44,
+      "matched": 44,
+      "extras": 0
+    },
+    "hot-cross-buns-pizzicato": {
+      "first_used_after_quartet_calibration": true,
+      "midi_sha256": "5a965679a07375da65f04d942639173cae2570904a711e7aaae0b6447e1396ad",
+      "score_clock_s": 11.548099179166664,
+      "stations": {
+        "piano": {
+          "written": 17,
+          "matched": 17,
+          "extra": 0,
+          "median_abs_onset_ms": 0.9066666666619483,
+          "max_abs_onset_ms": 2.826999999994584,
+          "same_pitch_dynamics": {
+            "midi_pitch": 62,
+            "quiet": {
+              "n": 0,
+              "median_impulse_Ns": null
+            },
+            "accented": {
+              "n": 0,
+              "median_impulse_Ns": null
+            }
+          },
+          "per_voice": {
+            "60": {
+              "written": 7,
+              "matched": 7
+            },
+            "62": {
+              "written": 7,
+              "matched": 7
+            },
+            "64": {
+              "written": 3,
+              "matched": 3
+            }
+          }
+        },
+        "drums": {
+          "written": 8,
+          "matched": 8,
+          "extra": 0,
+          "median_abs_onset_ms": 1.8653333333367161,
+          "max_abs_onset_ms": 2.8260000000002172,
+          "peak_slip_mm": 14.524979531738598,
+          "stick_dropped": false,
+          "same_pitch_dynamics": {
+            "midi_pitch": 38,
+            "quiet": {
+              "n": 0,
+              "median_impulse_Ns": null
+            },
+            "accented": {
+              "n": 0,
+              "median_impulse_Ns": null
+            }
+          },
+          "per_voice": {
+            "38": {
+              "written": 4,
+              "matched": 4
+            },
+            "45": {
+              "written": 2,
+              "matched": 2
+            },
+            "51": {
+              "written": 2,
+              "matched": 2
+            }
+          }
+        },
+        "violin_1": {
+          "written": 8,
+          "matched": 8,
+          "extra": 0,
+          "median_abs_onset_ms": 0.21799999999694286,
+          "max_abs_onset_ms": 0.39733333333735743,
+          "same_pitch_dynamics": {
+            "midi_pitch": 62,
+            "quiet": {
+              "n": 0,
+              "median_impulse_Ns": null
+            },
+            "accented": {
+              "n": 2,
+              "median_impulse_Ns": 0.024458374828100204
+            }
+          },
+          "per_voice": {
+            "62": {
+              "written": 4,
+              "matched": 4
+            },
+            "69": {
+              "written": 2,
+              "matched": 2
+            },
+            "76": {
+              "written": 2,
+              "matched": 2
+            }
+          }
+        },
+        "violin_2": {
+          "written": 8,
+          "matched": 8,
+          "extra": 0,
+          "median_abs_onset_ms": 0.18133333333336665,
+          "max_abs_onset_ms": 0.5806666666607896,
+          "same_pitch_dynamics": {
+            "midi_pitch": 69,
+            "quiet": {
+              "n": 0,
+              "median_impulse_Ns": null
+            },
+            "accented": {
+              "n": 0,
+              "median_impulse_Ns": null
+            }
+          },
+          "per_voice": {
+            "55": {
+              "written": 4,
+              "matched": 4
+            },
+            "69": {
+              "written": 4,
+              "matched": 4
+            }
+          }
+        },
+        "viola": {
+          "written": 8,
+          "matched": 8,
+          "extra": 0,
+          "median_abs_onset_ms": 0.2353333333331431,
+          "max_abs_onset_ms": 0.5786666666711682,
+          "same_pitch_dynamics": {
+            "midi_pitch": 48,
+            "quiet": {
+              "n": 0,
+              "median_impulse_Ns": null
+            },
+            "accented": {
+              "n": 2,
+              "median_impulse_Ns": 0.03819846175611019
+            }
+          },
+          "per_voice": {
+            "48": {
+              "written": 4,
+              "matched": 4
+            },
+            "55": {
+              "written": 4,
+              "matched": 4
+            }
+          }
+        },
+        "cello": {
+          "written": 8,
+          "matched": 8,
+          "extra": 0,
+          "median_abs_onset_ms": 0.18133333333336665,
+          "max_abs_onset_ms": 0.5073333333331931,
+          "same_pitch_dynamics": {
+            "midi_pitch": 43,
+            "quiet": {
+              "n": 0,
+              "median_impulse_Ns": null
+            },
+            "accented": {
+              "n": 0,
+              "median_impulse_Ns": null
+            }
+          },
+          "per_voice": {
+            "36": {
+              "written": 4,
+              "matched": 4
+            },
+            "43": {
+              "written": 4,
+              "matched": 4
+            }
+          }
+        }
+      },
+      "excluded": {
+        "drums_left": 8,
+        "drums_foot": 8,
+        "sostenuto_intervals": 0,
+        "sustain_intervals": 0
+      },
+      "simultaneous_measured_onsets": {
+        "groups": 16,
+        "median_spread_ms": 0.8333333333339077,
+        "max_spread_ms": 4.166666666666652
+      },
+      "written_in_covered_parts": 57,
+      "matched": 57,
+      "extras": 0
+    }
+  }
+}
