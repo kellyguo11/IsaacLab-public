@@ -19,6 +19,7 @@ from instruments import add_piano
 from performance_score import Note, read_score
 from players import ARM_JOINTS
 from posture import QUARTET, string_frame
+from radiation import contact_groups
 from scipy.interpolate import PchipInterpolator
 from scipy.optimize import least_squares
 
@@ -37,62 +38,68 @@ def sound_points(desk):
     return contact_points(desk)
 
 
+def station_pose(xml, desk, grip=None):
+    """Register one neutral pose relative to the entire instrument before any notes are requested."""
+    model = mujoco.MjModel.from_xml_path(str(xml))
+    data = mujoco.MjData(model)
+    params = {
+        "right_shoulder_pitch_joint": -0.55,
+        "right_elbow_joint": 0.95,
+        "right_wrist_roll_joint": -1.5,
+        "r_index_finger_mcp_flex": 0.5,
+        "r_index_finger_pip": 0.3,
+        "r_index_finger_dip": 0.3,
+    }
+    if desk == "drums":
+        params.update(right_wrist_roll_joint=-1.75, right_wrist_pitch_joint=0.78)
+        for j in range(model.njnt):
+            name = model.joint(j).name
+            if name.startswith("r_") and not name.endswith("_abd"):
+                params[name] = 1.1 if "thumb" not in name else 0.68
+    if grip:
+        params.update(zip(grip["names"], grip["finger_targets_rad"], strict=True))
+    for side in ("left", "right"):
+        if desk in ("piano", "drums", "cello"):
+            params.update({side + "_hip_pitch_joint": -1.35, side + "_knee_joint": 1.65})
+    for name, value in params.items():
+        data.qpos[model.joint(name).qposadr] = value
+    mujoco.mj_forward(model, data)
+    body = model.body("r_index_finger_tip_sensor_frame").id
+    geom = next(g for g in range(model.ngeom) if model.geom_bodyid[g] == body and model.geom_group[g] == 3)
+    mesh = model.geom_dataid[geom]
+    vertices = model.mesh_vert[model.mesh_vertadr[mesh] : model.mesh_vertadr[mesh] + model.mesh_vertnum[mesh]]
+    world = vertices @ data.geom_xmat[geom].reshape(3, 3).T + data.geom_xpos[geom]
+    normal = string_frame(QUARTET.index(desk))[1][:, 2] if desk in QUARTET else np.array([0.0, 0.0, 1.0])
+    dot = world @ normal
+    point = world[dot < dot.min() + 0.00015].mean(axis=0)
+    if desk == "drums":
+        from agile_practice import AXIS, GRIP
+        from instruments import MALLET_RADIUS
+
+        body = model.body("r_wrist").id
+        point = (
+            data.xpos[body]
+            + data.xmat[body].reshape(3, 3) @ (np.asarray(grip["grip_in_palm_m"] if grip else GRIP) + 0.18 * AXIS)
+            - normal * MALLET_RADIUS
+        )
+    offset = (point - data.xpos[body]) @ data.xmat[body].reshape(3, 3)
+    points = sound_points(desk)
+    middle = np.mean(list(points.values()), axis=0)
+    data.qpos[:3] += middle - point + 0.012 * normal
+    if desk == "drums":
+        # Set the throne forward so the far ride lies inside the elbow's usable range.
+        data.qpos[:3] += [0.065, 0, -0.025]
+    home = data.qpos.copy()
+    return model, data, home, points, body, offset, normal
+
+
 class PlayingArm:
     """Fit a local inverse-kinematics chart to the native skin at each instrument voice."""
 
     def __init__(self, xml, desk, grip=None):
         self.grip = grip
         self.desk = desk
-        model = mujoco.MjModel.from_xml_path(str(xml))
-        data = mujoco.MjData(model)
-        params = {
-            "right_shoulder_pitch_joint": -0.55,
-            "right_elbow_joint": 0.95,
-            "right_wrist_roll_joint": -1.5,
-            "r_index_finger_mcp_flex": 0.5,
-            "r_index_finger_pip": 0.3,
-            "r_index_finger_dip": 0.3,
-        }
-        if desk == "drums":
-            params.update(right_wrist_roll_joint=-1.75, right_wrist_pitch_joint=0.78)
-            for j in range(model.njnt):
-                name = model.joint(j).name
-                if name.startswith("r_") and not name.endswith("_abd"):
-                    params[name] = 1.1 if "thumb" not in name else 0.68
-        if grip:
-            params.update(zip(grip["names"], grip["finger_targets_rad"], strict=True))
-        for side in ("left", "right"):
-            if desk in ("piano", "drums", "cello"):
-                params.update({side + "_hip_pitch_joint": -1.35, side + "_knee_joint": 1.65})
-        for name, value in params.items():
-            data.qpos[model.joint(name).qposadr] = value
-        mujoco.mj_forward(model, data)
-        body = model.body("r_index_finger_tip_sensor_frame").id
-        geom = next(g for g in range(model.ngeom) if model.geom_bodyid[g] == body and model.geom_group[g] == 3)
-        mesh = model.geom_dataid[geom]
-        vertices = model.mesh_vert[model.mesh_vertadr[mesh] : model.mesh_vertadr[mesh] + model.mesh_vertnum[mesh]]
-        world = vertices @ data.geom_xmat[geom].reshape(3, 3).T + data.geom_xpos[geom]
-        normal = string_frame(QUARTET.index(desk))[1][:, 2] if desk in QUARTET else np.array([0.0, 0.0, 1.0])
-        dot = world @ normal
-        point = world[dot < dot.min() + 0.00015].mean(axis=0)
-        if desk == "drums":
-            from agile_practice import AXIS, GRIP
-            from instruments import MALLET_RADIUS
-
-            body = model.body("r_wrist").id
-            point = (
-                data.xpos[body]
-                + data.xmat[body].reshape(3, 3) @ (np.asarray(grip["grip_in_palm_m"] if grip else GRIP) + 0.18 * AXIS)
-                - normal * MALLET_RADIUS
-            )
-        offset = (point - data.xpos[body]) @ data.xmat[body].reshape(3, 3)
-        self.points = sound_points(desk)
-        middle = np.mean(list(self.points.values()), axis=0)
-        data.qpos[:3] += middle - point + 0.012 * normal
-        if desk == "drums":
-            # Set the throne forward so the far ride lies inside the elbow's usable range.
-            data.qpos[:3] += [0.065, 0, -0.025]
-        self.home = data.qpos.copy()
+        model, data, self.home, self.points, body, offset, normal = station_pose(xml, desk, grip)
         joints = [model.joint("right_" + n + "_joint") for n in ARM_JOINTS]
         self.ids = np.array([int(j.qposadr[0]) for j in joints])
         self.bounds = np.stack([j.range for j in joints]).T
@@ -168,12 +175,8 @@ def detect(signal, dt, threshold, release):
     """Measure load onset on struck instruments and load release on plucked strings."""
     events = []
     for voice, trace in signal.items():
-        ids = np.flatnonzero(np.abs(trace) > threshold)
-        for group in np.split(ids, np.flatnonzero(np.diff(ids) * dt > 0.055) + 1):
-            if len(group):
-                impulse = float(np.abs(trace[group]).sum() * dt)
-                if impulse > 0.00008:
-                    events.append((voice, (group[-1] + 1 if release else group[0]) * dt, impulse))
+        for group, impulse in contact_groups(trace, dt, threshold):
+            events.append((voice, (group[-1] + 1 if release else group[0]) * dt, impulse))
     return sorted(events, key=lambda x: x[1])
 
 

@@ -1,0 +1,140 @@
+{
+  "role": "cello",
+  "generation": 0,
+  "trials": 0,
+  "score": "motor-sight-reading.mid",
+  "tempo": [
+    {
+      "score_s": 0.0,
+      "bpm": 83.99996640001343
+    },
+    {
+      "score_s": 5.714287999999999,
+      "bpm": 107.99991360006912
+    },
+    {
+      "score_s": 7.936511999999997,
+      "bpm": 137.99987580011177
+    },
+    {
+      "score_s": 9.675643999999995,
+      "bpm": 167.99993280002687
+    }
+  ],
+  "channel": null,
+  "notes": [
+    {
+      "start": 0.8,
+      "end": 1.0380953333333334,
+      "pitch": 36,
+      "velocity": 0.5984251968503937
+    },
+    {
+      "start": 1.514286,
+      "end": 1.7523813333333333,
+      "pitch": 43,
+      "velocity": 0.28346456692913385
+    },
+    {
+      "start": 2.2285719999999998,
+      "end": 2.466667333333333,
+      "pitch": 57,
+      "velocity": 0.9212598425196851
+    },
+    {
+      "start": 2.9428579999999998,
+      "end": 3.180953333333333,
+      "pitch": 50,
+      "velocity": 0.5984251968503937
+    },
+    {
+      "start": 3.6571439999999997,
+      "end": 3.895239333333333,
+      "pitch": 43,
+      "velocity": 0.9212598425196851
+    },
+    {
+      "start": 4.37143,
+      "end": 4.609525333333334,
+      "pitch": 57,
+      "velocity": 0.5984251968503937
+    },
+    {
+      "start": 5.085716000000001,
+      "end": 5.3238113333333335,
+      "pitch": 43,
+      "velocity": 0.28346456692913385
+    },
+    {
+      "start": 5.800002,
+      "end": 6.038097333333333,
+      "pitch": 36,
+      "velocity": 0.9212598425196851
+    }
+  ],
+  "judgments": [
+    {
+      "time": 0.92,
+      "pitch": 36,
+      "status": "MISS",
+      "points": -1,
+      "reward": -1.0
+    },
+    {
+      "time": 1.634286,
+      "pitch": 43,
+      "status": "MISS",
+      "points": -1,
+      "reward": -1.0
+    },
+    {
+      "time": 2.348572,
+      "pitch": 57,
+      "status": "MISS",
+      "points": -1,
+      "reward": -1.0
+    },
+    {
+      "time": 3.062858,
+      "pitch": 50,
+      "status": "MISS",
+      "points": -1,
+      "reward": -1.0
+    },
+    {
+      "time": 3.777144,
+      "pitch": 43,
+      "status": "MISS",
+      "points": -1,
+      "reward": -1.0
+    },
+    {
+      "time": 4.49143,
+      "pitch": 57,
+      "status": "MISS",
+      "points": -1,
+      "reward": -1.0
+    },
+    {
+      "time": 5.205716000000001,
+      "pitch": 43,
+      "status": "MISS",
+      "points": -1,
+      "reward": -1.0
+    },
+    {
+      "time": 5.920002,
+      "pitch": 36,
+      "status": "MISS",
+      "points": -1,
+      "reward": -1.0
+    }
+  ],
+  "written": 8,
+  "hits": 0,
+  "extras": 0,
+  "points": -8,
+  "reward": -8.0,
+  "max_slip_mm": 0.0,
+  "peak_rad_s": 0.0002632809046190232
+}

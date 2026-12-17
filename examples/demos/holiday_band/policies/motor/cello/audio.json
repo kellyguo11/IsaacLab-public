@@ -1,0 +1,107 @@
+{
+  "role": "cello",
+  "final_start_s": 13.0,
+  "peak": 0.8825421333312988,
+  "sounds": [
+    {
+      "film_s": 13.8,
+      "contact": 36,
+      "decoded_midi": 36
+    },
+    {
+      "film_s": 14.5142,
+      "contact": 43,
+      "decoded_midi": 43
+    },
+    {
+      "film_s": 15.2283,
+      "contact": 57,
+      "decoded_midi": 57
+    },
+    {
+      "film_s": 15.9425,
+      "contact": 50,
+      "decoded_midi": 50
+    },
+    {
+      "film_s": 16.6575,
+      "contact": 43,
+      "decoded_midi": 43
+    },
+    {
+      "film_s": 17.3717,
+      "contact": 57,
+      "decoded_midi": 57
+    },
+    {
+      "film_s": 18.0858,
+      "contact": 43,
+      "decoded_midi": 43
+    },
+    {
+      "film_s": 18.8,
+      "contact": 36,
+      "decoded_midi": 36
+    },
+    {
+      "film_s": 19.5142,
+      "contact": 36,
+      "decoded_midi": 36
+    },
+    {
+      "film_s": 20.07,
+      "contact": 57,
+      "decoded_midi": 57
+    },
+    {
+      "film_s": 20.625,
+      "contact": 50,
+      "decoded_midi": 50
+    },
+    {
+      "film_s": 21.1808,
+      "contact": 43,
+      "decoded_midi": 43
+    },
+    {
+      "film_s": 21.7367,
+      "contact": 57,
+      "decoded_midi": 57
+    },
+    {
+      "film_s": 22.1708,
+      "contact": 36,
+      "decoded_midi": 36
+    },
+    {
+      "film_s": 22.6058,
+      "contact": 43,
+      "decoded_midi": 43
+    },
+    {
+      "film_s": 23.0408,
+      "contact": 50,
+      "decoded_midi": 50
+    },
+    {
+      "film_s": 23.4758,
+      "contact": 57,
+      "decoded_midi": 57
+    },
+    {
+      "film_s": 23.8325,
+      "contact": 43,
+      "decoded_midi": 43
+    },
+    {
+      "film_s": 24.19,
+      "contact": 50,
+      "decoded_midi": 50
+    },
+    {
+      "film_s": 24.5467,
+      "contact": 36,
+      "decoded_midi": 36
+    }
+  ]
+}

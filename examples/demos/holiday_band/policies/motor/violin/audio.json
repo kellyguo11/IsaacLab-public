@@ -1,0 +1,107 @@
+{
+  "role": "violin",
+  "final_start_s": 13.0,
+  "peak": 0.878480851650238,
+  "sounds": [
+    {
+      "film_s": 13.8,
+      "contact": 55,
+      "decoded_midi": 55
+    },
+    {
+      "film_s": 14.5142,
+      "contact": 62,
+      "decoded_midi": 62
+    },
+    {
+      "film_s": 15.2283,
+      "contact": 69,
+      "decoded_midi": 69
+    },
+    {
+      "film_s": 15.9433,
+      "contact": 76,
+      "decoded_midi": 76
+    },
+    {
+      "film_s": 16.6575,
+      "contact": 69,
+      "decoded_midi": 69
+    },
+    {
+      "film_s": 17.3717,
+      "contact": 62,
+      "decoded_midi": 62
+    },
+    {
+      "film_s": 18.0858,
+      "contact": 55,
+      "decoded_midi": 55
+    },
+    {
+      "film_s": 18.8,
+      "contact": 62,
+      "decoded_midi": 62
+    },
+    {
+      "film_s": 19.5142,
+      "contact": 69,
+      "decoded_midi": 69
+    },
+    {
+      "film_s": 20.0692,
+      "contact": 55,
+      "decoded_midi": 55
+    },
+    {
+      "film_s": 20.625,
+      "contact": 76,
+      "decoded_midi": 76
+    },
+    {
+      "film_s": 21.1808,
+      "contact": 62,
+      "decoded_midi": 62
+    },
+    {
+      "film_s": 21.7367,
+      "contact": 55,
+      "decoded_midi": 55
+    },
+    {
+      "film_s": 22.1717,
+      "contact": 76,
+      "decoded_midi": 76
+    },
+    {
+      "film_s": 22.6058,
+      "contact": 69,
+      "decoded_midi": 69
+    },
+    {
+      "film_s": 23.0408,
+      "contact": 62,
+      "decoded_midi": 62
+    },
+    {
+      "film_s": 23.4758,
+      "contact": 55,
+      "decoded_midi": 55
+    },
+    {
+      "film_s": 23.8333,
+      "contact": 62,
+      "decoded_midi": 62
+    },
+    {
+      "film_s": 24.1892,
+      "contact": 76,
+      "decoded_midi": 76
+    },
+    {
+      "film_s": 24.5467,
+      "contact": 69,
+      "decoded_midi": 69
+    }
+  ]
+}

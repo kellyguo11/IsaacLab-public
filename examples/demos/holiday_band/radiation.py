@@ -36,7 +36,7 @@ def profiles():
 
 
 @lru_cache(maxsize=64)
-def impulse_response(profile_name, pitch_hz, variant):
+def impulse_response(profile_name, pitch_hz, variant, pluck_loss=0.0):
     """Sum damped oscillators. Only resonance parameters are loaded from the fitted bank."""
     model = profiles()[profile_name]
     t = np.arange(round(model["tail_s"] * RATE)) / RATE
@@ -56,6 +56,10 @@ def impulse_response(profile_name, pitch_hz, variant):
         phi = rng.uniform(-np.pi, np.pi, len(f))
         rise = round(band["rise_s"] * RATE)
         residues = np.asarray(band["residues"]) * np.sqrt(2 / len(f))
+        if pluck_loss and band["harmonic"] and band["frequencies"] == [1.0]:
+            # Close solo microphone mix. Preserve the fundamental when a strong body
+            # resonance at the second partial competes with the new release.
+            residues *= 1.65
         if rise:
             groups.append((len(weight), 0, rise))
             frequency.extend(f)
@@ -84,12 +88,22 @@ def impulse_response(profile_name, pitch_hz, variant):
                     pressure = pressure * np.sin(np.pi / 2 * np.arange(a, b) / end) ** 2
                 result[a:b] += pressure
     # The finite rise also starts every causal response at zero pressure.
-    result *= -np.expm1(-t / model["rise_s"])
+    result *= -np.expm1(-t / model["rise_s"]) * np.exp(-pluck_loss * t)
     result[-480:] *= np.linspace(1, 0, 480)
     return result / max(np.linalg.norm(result[:4800]) / math.sqrt(4800), 1e-12)
 
 
-def render_voice(voice, force, hz, closed=None, surface_velocity=None, positions=None):
+def contact_groups(force, dt, threshold=0.035, gap=0.055):
+    """Group contact ticks into a single audible and scoreable mechanical event."""
+    active = np.flatnonzero(np.abs(force) > threshold)
+    for group in np.split(active, np.flatnonzero(np.diff(active) * dt > gap) + 1):
+        if len(group):
+            impulse = float(np.abs(force[group]).sum() * dt)
+            if impulse >= 0.00008:
+                yield group, impulse
+
+
+def render_voice(voice, force, hz, closed=None, surface_velocity=None, positions=None, *, gap=0.085, pluck_loss=0.0):
     """Excite the radiating modes at measured contacts. A pluck speaks on release."""
     dry = np.zeros(len(force) * (RATE // hz))
     active = np.flatnonzero(np.abs(force) > 0.035)
@@ -101,12 +115,9 @@ def render_voice(voice, force, hz, closed=None, surface_velocity=None, positions
     midi = round(69 + 12 * np.log2(pitch / 440)) if pitch else None
     profile = f"{family}_{midi}" if plucked else family
     variant = int(voice.family == "violin_2")
-    response = impulse_response(profile, round(float(pitch), 4), variant)
+    response = impulse_response(profile, round(float(pitch), 4), variant, pluck_loss if plucked else 0.0)
     impulse_scale, pressure = RESPONSE[family]
-    for group in np.split(active, np.flatnonzero(np.diff(active) > 0.085 * hz) + 1):
-        impulse = np.abs(force[group]).sum() / hz
-        if impulse < 0.00008:
-            continue
+    for group, impulse in contact_groups(force, 1 / hz, gap=gap):
         first, last = group[0], group[-1]
         strength = impulse / impulse_scale
         if plucked and surface_velocity is not None:

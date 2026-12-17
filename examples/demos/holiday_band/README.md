@@ -4,6 +4,12 @@ Six fixture-mounted Unitree G1 humanoids fitted with first-generation Wuji hands
 
 [Watch the full 38.5-second performance](media/jingle-bells-ensemble-phrasing.mp4) · [Earlier recital staging](media/jingle-bells-recital.mp4) · [Compare frames from the two films](media/recital-comparison.jpg) · [Original bowed concert](media/jingle-bells-bowed-concert.mp4) · [All-pizzicato arrangement](media/jingle-bells-full-kit.mp4)
 
+## Agile ONE SN solo practice with direct motor torques
+
+[Watch the piano](media/solo-piano.mp4) · [Drum kit](media/solo-drums.mp4) · [Violin](media/solo-violin.mp4) · [Viola](media/solo-viola.mp4) · [Cello](media/solo-cello.mp4)
+
+These close-ups follow one hand from a silent first attempt to a changing-tempo exercise. The visuals, sound and points use the same Newton contact traces. The [solo practice guide](policies/motor/README.md) includes a worked note, raw recordings, training commands and the playable range of each frozen policy. This experiment uses a fixed arm station and learns joint torques without IK or motion demonstrations.
+
 ## Agile ONE SN score-policy training
 
 The first and second violin now load one [shared pizzicato checkpoint](policies/shared-violin/README.md). The part chooses the score notes. One set of weights controls both Agile hands. The [rhythm-game learning film](media/shared-violin-learning.mp4) shows the two parts replayed from measured Newton states and scored on physical string releases. The [previous six-policy checkpoint](policies/agile-score/README.md) includes the piano, drums, viola and cello used for backing.

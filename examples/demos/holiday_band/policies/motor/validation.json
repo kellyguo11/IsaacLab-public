@@ -1,0 +1,392 @@
+{
+  "violin": {
+    "policy": "violin",
+    "sha256": "d29ee74ee5f4d9457e857fc8246b94ecd4551c7fc556818363d107d742c3579c",
+    "results": [
+      {
+        "score": "motor-sight-reading.mid",
+        "written": 20,
+        "hits": 20,
+        "extras": 0,
+        "points": 20,
+        "reward": 19.767612200191873,
+        "max_slip_mm": 0.0,
+        "peak_rad_s": 1.8919706344604492,
+        "median_abs_onset_ms": 0.23766666666658054,
+        "tempo_bpm": [
+          84.0,
+          108.0,
+          138.0,
+          168.0
+        ]
+      },
+      {
+        "score": "jingle-bells-pizzicato.mid",
+        "written": 16,
+        "hits": 16,
+        "extras": 0,
+        "points": 16,
+        "reward": 14.471940899679838,
+        "max_slip_mm": 0.0,
+        "peak_rad_s": 1.9006729125976562,
+        "median_abs_onset_ms": 0.29733333333581413,
+        "tempo_bpm": [
+          112.0
+        ]
+      },
+      {
+        "score": "hot-cross-buns-pizzicato.mid",
+        "written": 8,
+        "hits": 8,
+        "extras": 0,
+        "points": 8,
+        "reward": 7.522885420099818,
+        "max_slip_mm": 0.0,
+        "peak_rad_s": 1.8870830535888672,
+        "median_abs_onset_ms": 0.21799999999694286,
+        "tempo_bpm": [
+          92.0
+        ]
+      },
+      {
+        "score": "saints-backbeat.mid",
+        "written": 8,
+        "hits": 8,
+        "extras": 0,
+        "points": 8,
+        "reward": 7.623113781616746,
+        "max_slip_mm": 0.0,
+        "peak_rad_s": 1.3149738311767578,
+        "median_abs_onset_ms": 0.1779999999991233,
+        "tempo_bpm": [
+          112.0
+        ]
+      }
+    ]
+  },
+  "viola": {
+    "policy": "viola",
+    "sha256": "b62b34098625f3962b3d09715e1b4252995147cd0d21f9060126bed45b47216a",
+    "results": [
+      {
+        "score": "motor-sight-reading.mid",
+        "written": 20,
+        "hits": 20,
+        "extras": 0,
+        "points": 20,
+        "reward": 19.7510453704315,
+        "max_slip_mm": 0.0,
+        "peak_rad_s": 2.227783203125,
+        "median_abs_onset_ms": 0.21400000000237895,
+        "tempo_bpm": [
+          84.0,
+          108.0,
+          138.0,
+          168.0
+        ]
+      },
+      {
+        "score": "jingle-bells-pizzicato.mid",
+        "written": 16,
+        "hits": 16,
+        "extras": 0,
+        "points": 16,
+        "reward": 14.503222823161863,
+        "max_slip_mm": 0.0,
+        "peak_rad_s": 1.9263781309127808,
+        "median_abs_onset_ms": 0.2346666666686037,
+        "tempo_bpm": [
+          112.0
+        ]
+      },
+      {
+        "score": "hot-cross-buns-pizzicato.mid",
+        "written": 8,
+        "hits": 8,
+        "extras": 0,
+        "points": 8,
+        "reward": 7.482574414343465,
+        "max_slip_mm": 0.0,
+        "peak_rad_s": 0.9316794872283936,
+        "median_abs_onset_ms": 0.21799999999694286,
+        "tempo_bpm": [
+          92.0
+        ]
+      },
+      {
+        "score": "saints-backbeat.mid",
+        "written": 8,
+        "hits": 8,
+        "extras": 0,
+        "points": 8,
+        "reward": 7.655883803860504,
+        "max_slip_mm": 0.0,
+        "peak_rad_s": 0.9315630793571472,
+        "median_abs_onset_ms": 0.1779999999991233,
+        "tempo_bpm": [
+          112.0
+        ]
+      }
+    ]
+  },
+  "cello": {
+    "policy": "cello",
+    "sha256": "61d093abf5db53d067c820f63f88b080d5767e69410b2ccb9daf504b4c2d0024",
+    "results": [
+      {
+        "score": "motor-sight-reading.mid",
+        "written": 20,
+        "hits": 20,
+        "extras": 0,
+        "points": 20,
+        "reward": 19.760466991721813,
+        "max_slip_mm": 0.0,
+        "peak_rad_s": 2.5595664978027344,
+        "median_abs_onset_ms": 0.17266666666948538,
+        "tempo_bpm": [
+          84.0,
+          108.0,
+          138.0,
+          168.0
+        ]
+      },
+      {
+        "score": "jingle-bells-pizzicato.mid",
+        "written": 19,
+        "hits": 19,
+        "extras": 0,
+        "points": 19,
+        "reward": 17.07211097993207,
+        "max_slip_mm": 0.0,
+        "peak_rad_s": 1.9261837005615234,
+        "median_abs_onset_ms": 0.34400000000545106,
+        "tempo_bpm": [
+          112.0
+        ]
+      },
+      {
+        "score": "hot-cross-buns-pizzicato.mid",
+        "written": 8,
+        "hits": 8,
+        "extras": 0,
+        "points": 8,
+        "reward": 7.834675403158869,
+        "max_slip_mm": 0.0,
+        "peak_rad_s": 1.7808198928833008,
+        "median_abs_onset_ms": 0.45333333333141823,
+        "tempo_bpm": [
+          92.0
+        ]
+      },
+      {
+        "score": "saints-backbeat.mid",
+        "written": 8,
+        "hits": 8,
+        "extras": 0,
+        "points": 8,
+        "reward": 7.553605061966135,
+        "max_slip_mm": 0.0,
+        "peak_rad_s": 1.7817974090576172,
+        "median_abs_onset_ms": 0.2973333333331496,
+        "tempo_bpm": [
+          112.0
+        ]
+      }
+    ]
+  },
+  "piano": {
+    "policy": "piano",
+    "sha256": "af93c89f6040e9e65a6eef56dc9471d2c41b60f9f7c8701371623b0c630111e5",
+    "results": [
+      {
+        "score": "motor-sight-reading.mid",
+        "written": 20,
+        "hits": 20,
+        "extras": 0,
+        "points": 20,
+        "reward": 16.24459556395171,
+        "max_slip_mm": 0.0,
+        "peak_rad_s": 6.667705059051514,
+        "median_abs_onset_ms": 1.4870000000013484,
+        "tempo_bpm": [
+          84.0,
+          108.0,
+          138.0,
+          168.0
+        ]
+      },
+      {
+        "score": "jingle-bells-pizzicato.mid",
+        "written": 51,
+        "hits": 51,
+        "extras": 0,
+        "points": 51,
+        "reward": 44.28212171893713,
+        "max_slip_mm": 0.0,
+        "peak_rad_s": 3.8172006607055664,
+        "median_abs_onset_ms": 1.0799999999946408,
+        "tempo_bpm": [
+          112.0
+        ]
+      },
+      {
+        "score": "hot-cross-buns-pizzicato.mid",
+        "written": 17,
+        "hits": 17,
+        "extras": 0,
+        "points": 17,
+        "reward": 15.640949329029798,
+        "max_slip_mm": 0.0,
+        "peak_rad_s": 3.8190364837646484,
+        "median_abs_onset_ms": 1.4139999999942532,
+        "tempo_bpm": [
+          92.0
+        ]
+      },
+      {
+        "score": "saints-backbeat.mid",
+        "written": 8,
+        "hits": 8,
+        "extras": 0,
+        "points": 8,
+        "reward": 7.370656828603758,
+        "max_slip_mm": 0.0,
+        "peak_rad_s": 3.805232048034668,
+        "median_abs_onset_ms": 1.2490000000001666,
+        "tempo_bpm": [
+          112.0
+        ]
+      }
+    ]
+  },
+  "drums": {
+    "policy": "drums",
+    "sha256": "93d57edbf77c4cf10170ba0f59f41d3d210b21729ddec0e7ced89624e9548907",
+    "results": [
+      {
+        "score": "motor-sight-reading.mid",
+        "written": 20,
+        "hits": 17,
+        "extras": 4,
+        "points": 10,
+        "reward": -8.847566869731398,
+        "max_slip_mm": 8.406557083129883,
+        "peak_rad_s": 2.967405319213867,
+        "median_abs_onset_ms": 18.930000000000113,
+        "tempo_bpm": [
+          84.0,
+          108.0,
+          138.0,
+          168.0
+        ]
+      },
+      {
+        "score": "jingle-bells-pizzicato.mid",
+        "written": 37,
+        "hits": 28,
+        "extras": 1,
+        "points": 18,
+        "reward": -27.492364152193016,
+        "max_slip_mm": 5.535007953643799,
+        "peak_rad_s": 2.928960084915161,
+        "median_abs_onset_ms": 11.367333333333063,
+        "tempo_bpm": [
+          112.0
+        ]
+      },
+      {
+        "score": "hot-cross-buns-pizzicato.mid",
+        "written": 8,
+        "hits": 6,
+        "extras": 1,
+        "points": 3,
+        "reward": -4.267697853999987,
+        "max_slip_mm": 4.578625202178955,
+        "peak_rad_s": 2.9630661010742188,
+        "median_abs_onset_ms": 13.080666666662744,
+        "tempo_bpm": [
+          92.0
+        ]
+      },
+      {
+        "score": "saints-backbeat.mid",
+        "written": 4,
+        "hits": 4,
+        "extras": 2,
+        "points": 2,
+        "reward": -2.7307324016749,
+        "max_slip_mm": 5.536086082458496,
+        "peak_rad_s": 1.1937618255615234,
+        "median_abs_onset_ms": 9.462000000000526,
+        "tempo_bpm": [
+          112.0
+        ]
+      }
+    ]
+  },
+  "violin_2": {
+    "policy": "violin",
+    "sha256": "d29ee74ee5f4d9457e857fc8246b94ecd4551c7fc556818363d107d742c3579c",
+    "results": [
+      {
+        "score": "motor-sight-reading.mid",
+        "written": 20,
+        "hits": 20,
+        "extras": 0,
+        "points": 20,
+        "reward": 19.72792596136509,
+        "max_slip_mm": 0.0,
+        "peak_rad_s": 1.8993139266967773,
+        "median_abs_onset_ms": 0.39250000000157215,
+        "tempo_bpm": [
+          84.0,
+          108.0,
+          138.0,
+          168.0
+        ]
+      },
+      {
+        "score": "jingle-bells-pizzicato.mid",
+        "written": 16,
+        "hits": 16,
+        "extras": 0,
+        "points": 16,
+        "reward": 14.49584832679303,
+        "max_slip_mm": 0.0,
+        "peak_rad_s": 1.4342069625854492,
+        "median_abs_onset_ms": 0.22466666667320112,
+        "tempo_bpm": [
+          112.0
+        ]
+      },
+      {
+        "score": "hot-cross-buns-pizzicato.mid",
+        "written": 8,
+        "hits": 8,
+        "extras": 0,
+        "points": 8,
+        "reward": 7.915582199293285,
+        "max_slip_mm": 0.0,
+        "peak_rad_s": 1.3128280639648438,
+        "median_abs_onset_ms": 0.30866666666451437,
+        "tempo_bpm": [
+          92.0
+        ]
+      },
+      {
+        "score": "saints-backbeat.mid",
+        "written": 8,
+        "hits": 8,
+        "extras": 0,
+        "points": 8,
+        "reward": 7.623766607724467,
+        "max_slip_mm": 0.0,
+        "peak_rad_s": 1.3149738311767578,
+        "median_abs_onset_ms": 0.2386666666676085,
+        "tempo_bpm": [
+          112.0
+        ]
+      }
+    ]
+  }
+}

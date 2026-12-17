@@ -1,0 +1,112 @@
+{
+  "role": "drums",
+  "final_start_s": 13.0,
+  "peak": 0.9180607795715332,
+  "sounds": [
+    {
+      "film_s": 13.7708,
+      "contact": 45,
+      "centroid_hz": 126
+    },
+    {
+      "film_s": 14.4983,
+      "contact": 45,
+      "centroid_hz": 127
+    },
+    {
+      "film_s": 15.9283,
+      "contact": 38,
+      "centroid_hz": 712
+    },
+    {
+      "film_s": 16.6425,
+      "contact": 38,
+      "centroid_hz": 747
+    },
+    {
+      "film_s": 16.7167,
+      "contact": 51,
+      "centroid_hz": 1205
+    },
+    {
+      "film_s": 17.3525,
+      "contact": 45,
+      "centroid_hz": 129
+    },
+    {
+      "film_s": 18.7833,
+      "contact": 38,
+      "centroid_hz": 718
+    },
+    {
+      "film_s": 19.495,
+      "contact": 45,
+      "centroid_hz": 125
+    },
+    {
+      "film_s": 20.0533,
+      "contact": 38,
+      "centroid_hz": 671
+    },
+    {
+      "film_s": 20.6175,
+      "contact": 51,
+      "centroid_hz": 2276
+    },
+    {
+      "film_s": 21.16,
+      "contact": 45,
+      "centroid_hz": 212
+    },
+    {
+      "film_s": 21.7175,
+      "contact": 38,
+      "centroid_hz": 685
+    },
+    {
+      "film_s": 22.1517,
+      "contact": 38,
+      "centroid_hz": 712
+    },
+    {
+      "film_s": 22.5958,
+      "contact": 51,
+      "centroid_hz": 2266
+    },
+    {
+      "film_s": 23.0192,
+      "contact": 45,
+      "centroid_hz": 205
+    },
+    {
+      "film_s": 23.4567,
+      "contact": 45,
+      "centroid_hz": 186
+    },
+    {
+      "film_s": 23.8242,
+      "contact": 51,
+      "centroid_hz": 1903
+    },
+    {
+      "film_s": 24.1075,
+      "contact": 51,
+      "centroid_hz": 468
+    },
+    {
+      "film_s": 24.1667,
+      "contact": 38,
+      "centroid_hz": 815
+    },
+    {
+      "film_s": 24.5,
+      "contact": 51,
+      "centroid_hz": 353
+    },
+    {
+      "film_s": 24.5267,
+      "contact": 45,
+      "centroid_hz": 225
+    }
+  ]
+}

@@ -41,7 +41,7 @@ def contact_points(desk):
     return {p: origin + axes[:, 1] * dy for p, dy in zip(OPEN_MIDI[idx], string_offsets(idx), strict=True)}
 
 
-def hand_model(xml, q, desk):
+def hand_model(xml, q, desk, *, arm_only=False):
     """Register native articulated inertias and the playing hand collision meshes."""
     native = mujoco.MjModel.from_xml_path(str(xml))
     root = ET.parse(xml).getroot()
@@ -54,6 +54,22 @@ def hand_model(xml, q, desk):
     pelvis = root.find("worldbody/body")
     pelvis.set("pos", " ".join(map(str, q[:3])))
     pelvis.set("quat", " ".join(map(str, q[3:7])))
+    if arm_only:
+        # Weld the inactive joints in their starting posture, retaining hand mass and collision frames.
+        for body in root.iter("body"):
+            joint = body.find("joint")
+            if joint is None or (desk == "drums" and joint.get("name").startswith("r_")):
+                continue
+            if joint.get("name") in {"right_" + n + "_joint" for n in ARM_JOINTS}:
+                continue
+            idx = native.joint(joint.get("name")).id
+            rot = Rotation.from_quat(native.body_quat[native.jnt_bodyid[idx]], scalar_first=True)
+            delta = Rotation.from_rotvec(q[native.jnt_qposadr[idx]] * native.jnt_axis[idx])
+            pivot = native.jnt_pos[idx]
+            pos = native.body_pos[native.jnt_bodyid[idx]] + rot.apply(pivot - delta.apply(pivot))
+            body.set("pos", " ".join(map(str, pos)))
+            body.set("quat", " ".join(map(str, (rot * delta).as_quat(scalar_first=True))))
+            body.remove(joint)
     b = newton.ModelBuilder()
     b.add_mjcf(ET.tostring(root, encoding="unicode"), floating=False, parse_sites=False)
     links = {s.rsplit("/", 1)[-1]: i for i, s in enumerate(b.body_label)}
@@ -101,7 +117,7 @@ def hand_model(xml, q, desk):
     return native, b, links, np.array(qids), np.array(dofs), skins
 
 
-def add_workstation(b, native, q, desk, skins, grip):
+def add_workstation(b, native, q, desk, skins, grip, *, kit=KIT):
     if desk == "drums":
         data = mujoco.MjData(native)
         data.qpos[:] = q
@@ -113,8 +129,8 @@ def add_workstation(b, native, q, desk, skins, grip):
         center = np.asarray(grip["grip_in_palm_m"]) if grip else GRIP
         b.body_q[hand.tool] = wp.transform(data.xpos[wrist] + angle.apply(center - GRIP), angle.as_quat())
         b.add_articulation([b.add_joint_free(hand.tool, label="stick_free")])
-        voices = [add_drum(b, name, center, r, hand.tip, family) for name, center, r, family in KIT.values()]
-        return list(KIT), voices, [hand.tip, hand.core], hand.tool
+        voices = [add_drum(b, name, center, r, hand.tip, family) for name, center, r, family in kit.values()]
+        return list(kit), voices, [hand.tip, hand.core], hand.tool
     idx = QUARTET.index(desk)
     origin, axes = string_frame(idx)
     rotation = Rotation.from_matrix(axes).as_quat()

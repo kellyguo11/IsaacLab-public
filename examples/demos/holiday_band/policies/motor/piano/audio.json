@@ -1,0 +1,107 @@
+{
+  "role": "piano",
+  "final_start_s": 13.0,
+  "peak": 0.8828706741333008,
+  "sounds": [
+    {
+      "film_s": 13.8,
+      "contact": 60,
+      "decoded_midi": 60
+    },
+    {
+      "film_s": 14.5158,
+      "contact": 64,
+      "decoded_midi": 64
+    },
+    {
+      "film_s": 15.2275,
+      "contact": 67,
+      "decoded_midi": 67
+    },
+    {
+      "film_s": 15.9433,
+      "contact": 65,
+      "decoded_midi": 65
+    },
+    {
+      "film_s": 16.6567,
+      "contact": 62,
+      "decoded_midi": 62
+    },
+    {
+      "film_s": 17.37,
+      "contact": 60,
+      "decoded_midi": 60
+    },
+    {
+      "film_s": 18.0875,
+      "contact": 64,
+      "decoded_midi": 64
+    },
+    {
+      "film_s": 18.8,
+      "contact": 60,
+      "decoded_midi": 60
+    },
+    {
+      "film_s": 19.5175,
+      "contact": 71,
+      "decoded_midi": 71
+    },
+    {
+      "film_s": 20.0725,
+      "contact": 69,
+      "decoded_midi": 69
+    },
+    {
+      "film_s": 20.625,
+      "contact": 65,
+      "decoded_midi": 65
+    },
+    {
+      "film_s": 21.1825,
+      "contact": 62,
+      "decoded_midi": 62
+    },
+    {
+      "film_s": 21.7575,
+      "contact": 57,
+      "decoded_midi": 57
+    },
+    {
+      "film_s": 22.1742,
+      "contact": 59,
+      "decoded_midi": 59
+    },
+    {
+      "film_s": 22.6008,
+      "contact": 60,
+      "decoded_midi": 60
+    },
+    {
+      "film_s": 23.0408,
+      "contact": 67,
+      "decoded_midi": 67
+    },
+    {
+      "film_s": 23.4767,
+      "contact": 64,
+      "decoded_midi": 64
+    },
+    {
+      "film_s": 23.8358,
+      "contact": 62,
+      "decoded_midi": 62
+    },
+    {
+      "film_s": 24.1867,
+      "contact": 59,
+      "decoded_midi": 59
+    },
+    {
+      "film_s": 24.5467,
+      "contact": 60,
+      "decoded_midi": 60
+    }
+  ]
+}

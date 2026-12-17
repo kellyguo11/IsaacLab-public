@@ -113,7 +113,7 @@ def white_key_face(low, high):
     return newton.Mesh(np.asarray(vertices, dtype=np.float32), triangles, compute_inertia=False)
 
 
-def add_piano(builder):
+def add_piano(builder, *, key_range=range(21, 109)):
     """Each weighted key lifts a jack that throws a hinged felt hammer against its speaking wire."""
     voices, keys = [], []
     felt = newton.ModelBuilder.ShapeConfig(density=520, ke=6e4, kd=50, gap=0.0)
@@ -122,6 +122,8 @@ def add_piano(builder):
     for i, midi in enumerate(range(21, 109)):
         black = midi % 12 in (1, 3, 6, 8, 10)
         white_index += int(not black)
+        if midi not in key_range:
+            continue
         # A0 and C8 are white keys 0 and 51. Their midpoint faces the seated pelvis.
         y = PIANO_Y + (25.5 - white_index - 0.5 * black) * KEY_PITCH
         hz = 440 * 2 ** ((midi - 69) / 12)
