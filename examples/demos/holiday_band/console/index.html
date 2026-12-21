@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Grand • Newton Piano Lab</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #f6f1e6;
+        --muted: #a6b2b6;
+        --gold: #f5c281;
+        --sea: #79dfcd;
+        --line: #3a4348;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(ellipse at 48% 0, #222b30 0, #11161a 58%, #0b0f12 100%);
+        min-height: 100vh;
+        color: var(--ink);
+        font:
+          15px system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(1260px, 94vw);
+        margin: auto;
+        padding: 26px 0 30px;
+      }
+      header,
+      .row,
+      nav,
+      section,
+      button,
+      .mark {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      header,
+      nav,
+      .row {
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      header {
+        padding-bottom: 21px;
+        border-bottom: 1px solid var(--line);
+      }
+      .logo {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        height: 46px;
+        margin-right: 5px;
+      }
+      .logo i {
+        background: var(--gold);
+        width: 4px;
+        height: 20px;
+        border-radius: 3px;
+      }
+      .logo i:nth-child(2) {
+        height: 34px;
+      }
+      .logo i:nth-child(3) {
+        height: 43px;
+      }
+      .logo i:nth-child(4) {
+        height: 27px;
+      }
+      h1 {
+        font:
+          normal 33px Georgia,
+          serif;
+        letter-spacing: -1px;
+        margin: 0 0 2px;
+      }
+      small,
+      .mono,
+      output,
+      kbd {
+        font:
+          12px ui-monospace,
+          "DejaVu Sans Mono",
+          monospace;
+        font-variant-numeric: tabular-nums;
+      }
+      small {
+        letter-spacing: 1.6px;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      button {
+        cursor: pointer;
+        color: var(--ink);
+        border: 1px solid #455158;
+        background: #222c31;
+        padding: 11px 16px;
+        border-radius: 8px;
+        font-weight: 550;
+        justify-content: center;
+        white-space: nowrap;
+      }
+      button:hover {
+        border-color: var(--gold);
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      #start {
+        background: var(--gold);
+        color: #221a13;
+        border-color: var(--gold);
+        min-width: 152px;
+      }
+      #status {
+        color: var(--muted);
+      }
+      #status.ok {
+        color: var(--sea);
+      }
+      nav {
+        margin: 20px 0 16px;
+      }
+      nav button {
+        padding: 8px 12px;
+      }
+      input {
+        accent-color: var(--gold);
+        width: clamp(75px, 10vw, 145px);
+      }
+      output {
+        font-size: 15px;
+        color: var(--gold);
+      }
+      .hint {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.8;
+      }
+      kbd {
+        display: inline-block;
+        background: #273139;
+        color: #ebe9e1;
+        border: 1px solid #465057;
+        border-bottom-width: 2px;
+        padding: 2px 6px;
+        border-radius: 5px;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        touch-action: none;
+        user-select: none;
+      }
+      #desk.arm {
+        display: grid;
+        grid-template-columns: 1fr 34%;
+        gap: 15px;
+        align-items: stretch;
+      }
+      #desk.arm #keys {
+        height: 100%;
+      }
+      #hand {
+        width: 100%;
+        aspect-ratio: 800/456;
+        object-fit: cover;
+        border-radius: 10px;
+        background: #172026;
+      }
+      #keys {
+        border-radius: 10px;
+        box-shadow: 0 12px 32px #0007;
+      }
+      .foot {
+        margin-top: 16px;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 15px;
+      }
+      .pedal {
+        position: relative;
+        overflow: hidden;
+        justify-content: space-between;
+        touch-action: none;
+        user-select: none;
+        height: 59px;
+        padding: 12px 18px;
+        background: #1d262b;
+        font-size: 15px;
+      }
+      .pedal span,
+      .pedal kbd {
+        position: relative;
+        pointer-events: none;
+      }
+      .pedal i {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 4px;
+        background: var(--gold);
+        width: 0;
+        pointer-events: none;
+      }
+      .pedal.on {
+        border-color: #e7b475;
+        background: #3f3427;
+      }
+      #scope {
+        margin-top: 19px;
+        border: 1px solid #394349;
+        border-radius: 11px;
+        background: #151c20;
+      }
+      footer {
+        padding-top: 14px;
+        color: var(--muted);
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      #alert {
+        color: #ffad91;
+        line-height: 1.7;
+      }
+      strong {
+        font-weight: 550;
+      }
+      @media (max-width: 900px) {
+        main {
+          width: 96vw;
+          padding: 12px 0;
+        }
+        .foot {
+          grid-template-columns: 1fr 1fr;
+        }
+        .foot .hint {
+          grid-column: 1/-1;
+        }
+        section {
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+        #scope {
+          margin-top: 12px;
+        }
+        h1 {
+          font-size: 26px;
+        }
+        nav {
+          margin: 14px 0;
+        }
+      }
+      @media (max-width: 580px) {
+        #desk.arm {
+          display: block;
+        }
+        #hand {
+          margin-top: 10px;
+        }
+        .pedal {
+          padding: 8px;
+          font-size: 13px;
+          gap: 5px;
+        }
+        .pedal .mono {
+          display: none;
+        }
+        #keys {
+          min-height: 150px;
+        }
+        .mono,
+        small {
+          font-size: 10px;
+        }
+        #scope {
+          min-height: 127px;
+        }
+        #status {
+          font-size: 12px;
+        }
+        .hint {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="mark">
+          <div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div>
+            <h1>Newton Piano Lab</h1>
+            <small>Isaac Lab &nbsp; / &nbsp; Interactive grand</small>
+          </div>
+        </div>
+        <section>
+          <span class="mono" id="status">Audio off</span
+          ><button id="xr" hidden style="display: none">Enter XR</button
+          ><button id="start">▶ &nbsp; Start playing</button>
+        </section>
+      </header>
+      <div id="alert" role="alert"></div>
+      <nav>
+        <section>
+          <small>Register</small><button id="down" aria-label="Lower register">−</button
+          ><strong id="register"></strong><button id="up" aria-label="Higher register">+</button>
+        </section>
+        <section>
+          <label for="force"><small>Drive</small></label
+          ><input id="force" type="range" min=".4" max="8" value="3.5" step=".1" /><output id="amount"></output>
+        </section>
+        <div class="hint">
+          <kbd>Z</kbd> <kbd>X</kbd> Octave &ensp; <kbd>⇧ Shift</kbd> Soft &ensp; <kbd>↑</kbd> <kbd>↓</kbd> Force
+        </div>
+      </nav>
+      <div id="desk">
+        <canvas
+          id="keys"
+          width="2400"
+          height="540"
+          aria-label="Playable piano keys. Press A through semicolon for white keys, W E T Y U O P for black keys."
+        ></canvas
+        ><img hidden id="hand" alt="Live Agile ONE SN hand and piano key positions" />
+      </div>
+      <div class="foot">
+        <button class="pedal" id="sost">
+          <i></i><kbd>Tab</kbd><span>Sostenuto</span><span class="mono">0 N</span>
+        </button>
+        <button class="pedal" id="sustain">
+          <i></i><kbd>Space</kbd><span>Sustain</span><span class="mono">0 N</span>
+        </button>
+        <div class="hint" id="guide">
+          Hold Tab after striking a chord to catch just those notes. Hold Space to sustain every damped string.
+        </div>
+      </div>
+      <canvas
+        id="scope"
+        width="2400"
+        height="448"
+        aria-label="Live contact telemetry and stereo microphone waveform"
+      ></canvas>
+      <footer class="mono">
+        <span id="spec">88 keys · 1,200 Hz mechanics · 48 kHz stereo</span
+        ><span id="timing">Select Start playing to connect</span>
+      </footer>
+    </main>
+    <script type="module" src="/piano.js"></script>
+  </body>
+</html>

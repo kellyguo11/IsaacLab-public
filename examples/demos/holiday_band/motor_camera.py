@@ -64,8 +64,12 @@ def add_geom(root, parent, b, i):
 
 
 class Closeup:
-    def __init__(self, xml, role):
-        b, self.home, self.ids, self.pitches, self.voices, _, _ = setup(xml, role)
+    def __init__(self, xml, role, *, live_arm=None):
+        if live_arm is None:
+            b, self.home, self.ids, self.pitches, self.voices, _, _ = setup(xml, role)
+        else:
+            b = live_arm.builder
+            self.home, self.ids = live_arm.home, live_arm.qids
         self.role = role
         root = ET.parse(xml).getroot()
         # Isolate the simulated arm for the close-up. The rest of the body is welded to its fixture.
@@ -115,8 +119,9 @@ class Closeup:
                     rgba=".045 .036 .034 1",
                     group="1",
                 )
-        self.physics = b.finalize(device="cpu")
-        self.state = self.physics.state()
+        if live_arm is None:
+            self.physics = b.finalize(device="cpu")
+            self.state = self.physics.state()
         self.model = mujoco.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
         for i, rgba in enumerate(self.model.geom_rgba):
             if self.model.geom_group[i] == 1 and rgba[:3].max() < 0.07:
@@ -144,11 +149,15 @@ class Closeup:
         return WIDTH / 2 + scale * (ray @ np.cross(forward, up)), HEIGHT / 2 - scale * (ray @ up)
 
     def image(self, q):
-        self.data.qpos[:] = self.home
-        self.data.qpos[self.ids] = q[: len(self.ids)]
         self.state.joint_q.assign(q)
         newton.eval_fk(self.physics, self.state.joint_q, self.state.joint_qd, self.state)
         poses = self.state.body_q.numpy()[list(self.bodies)]
+        return self.render_poses(q, poses)
+
+    def render_poses(self, q, poses):
+        """Render the supplied robot coordinates and measured instrument body transforms."""
+        self.data.qpos[:] = self.home
+        self.data.qpos[self.ids] = q[: len(self.ids)]
         self.data.mocap_pos[self.mocap] = poses[:, :3]
         self.data.mocap_quat[self.mocap] = poses[:, [6, 3, 4, 5]]
         mujoco.mj_forward(self.model, self.data)

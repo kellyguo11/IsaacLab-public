@@ -4,6 +4,12 @@ Six fixture-mounted Unitree G1 humanoids fitted with first-generation Wuji hands
 
 [Watch the full 38.5-second performance](media/jingle-bells-ensemble-phrasing.mp4) · [Earlier recital staging](media/jingle-bells-recital.mp4) · [Compare frames from the two films](media/recital-comparison.jpg) · [Original bowed concert](media/jingle-bells-bowed-concert.mp4) · [All-pizzicato arrangement](media/jingle-bells-full-kit.mp4)
 
+## Play the grand live
+
+[Open the interactive piano guide](LIVE_PIANO.md) · [Watch the keyboard and Agile hand](media/live-piano.mp4) · [Listen to the force and pedal comparison](media/live-piano-comparison.flac)
+
+Use keyboard, touch, pen or WebXR controllers to play the 88-key Newton grand. The optional Agile ONE SN station plays one octave with its articulated right index finger. The live console shows measured loads, tactile compression, key travel and the stereo microphone signal.
+
 ## Agile ONE SN solo practice with direct motor torques
 
 [Watch the piano](media/solo-piano.mp4) · [Drum kit](media/solo-drums.mp4) · [Violin](media/solo-violin.mp4) · [Viola](media/solo-viola.mp4) · [Cello](media/solo-cello.mp4)

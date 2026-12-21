@@ -41,7 +41,7 @@ def contact_points(desk):
     return {p: origin + axes[:, 1] * dy for p, dy in zip(OPEN_MIDI[idx], string_offsets(idx), strict=True)}
 
 
-def hand_model(xml, q, desk, *, arm_only=False):
+def hand_model(xml, q, desk, *, arm_only=False, active_index=False):
     """Register native articulated inertias and the playing hand collision meshes."""
     native = mujoco.MjModel.from_xml_path(str(xml))
     root = ET.parse(xml).getroot()
@@ -59,6 +59,8 @@ def hand_model(xml, q, desk, *, arm_only=False):
         for body in root.iter("body"):
             joint = body.find("joint")
             if joint is None or (desk == "drums" and joint.get("name").startswith("r_")):
+                continue
+            if active_index and joint.get("name").startswith("r_index_finger_"):
                 continue
             if joint.get("name") in {"right_" + n + "_joint" for n in ARM_JOINTS}:
                 continue
