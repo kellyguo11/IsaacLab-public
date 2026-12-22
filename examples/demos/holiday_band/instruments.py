@@ -11,7 +11,7 @@ from dataclasses import dataclass
 import newton
 import numpy as np
 import warp as wp
-from resonance import STRIKE_FRACTION, WIRE_DENSITY, WIRE_TENSION, Resonator
+from resonance import PHYSICS_HZ, STRIKE_FRACTION, WIRE_DENSITY, WIRE_TENSION, Resonator
 
 PIANO_Y = 0.55
 KEY_Z = 0.72
@@ -113,7 +113,7 @@ def white_key_face(low, high):
     return newton.Mesh(np.asarray(vertices, dtype=np.float32), triangles, compute_inertia=False)
 
 
-def add_piano(builder, *, key_range=range(21, 109)):
+def add_piano(builder, *, key_range=range(21, 109), physics_hz=PHYSICS_HZ):
     """Each weighted key lifts a jack that throws a hinged felt hammer against its speaking wire."""
     voices, keys = [], []
     felt = newton.ModelBuilder.ShapeConfig(density=520, ke=6e4, kd=50, gap=0.0)
@@ -248,7 +248,7 @@ def add_piano(builder, *, key_range=range(21, 109)):
         # through a thin two-sided box and come to rest above the wire.
         strike = (strike_x, y, string_z + 0.001)
         string = builder.add_link(xform=pose(*strike), label=f"string_{i}")
-        modes = Resonator(string=True, size=length, density=density)
+        modes = Resonator(string=True, size=length, density=density, physics_hz=physics_hz)
         mass = float(modes.port_mass)
         receiver = box(
             builder,
@@ -573,7 +573,7 @@ def add_drum(builder, name, center, radius, tip, family="drum", *, bass_mount=No
     return Voice(name, (x + dx, y + dy, z), (x, y, z), head, tip, radius, modes, family)
 
 
-def dress_stage(builder, drum_y):
+def dress_stage(builder, drum_y, *, piano_only=False):
     # The brass-edged riser supports the performers. Leave the floor below it.
     center_y = (PIANO_Y + drum_y) / 2
     radius = max(4.75, (PIANO_Y - drum_y) / 2 + 3.5)
@@ -607,6 +607,8 @@ def dress_stage(builder, drum_y):
 
     leather = (0.078, 0.050, 0.036)
     for role, y in (("piano", PIANO_Y), ("drums", drum_y), ("cello", quartet_stations(PIANO_Y, drum_y)[3])):
+        if piano_only and role != "piano":
+            continue
         seat = 0.639 + SEAT_Z[role]
         if role == "drums":
             builder.add_shape_cylinder(

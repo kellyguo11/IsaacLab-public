@@ -14,6 +14,7 @@ import queue
 import threading
 import time
 from contextlib import suppress
+from functools import partial
 from http import HTTPStatus
 from pathlib import Path
 
@@ -29,19 +30,28 @@ from isaaclab.app import launch_simulation
 ASSETS = {
     "": ("index.html", "text/html"),
     "piano.js": ("piano.js", "text/javascript"),
+    "stage.jpg": ("stage.jpg", "image/jpeg"),
+    "concert.js": ("concert.js", "text/javascript"),
     "receiver.js": ("receiver.js", "text/javascript"),
     "xr.js": ("xr.js", "text/javascript"),
 }
 
 
-def request(connection, req):
+def request(connection, req, *, stage=None):
     if req.path == "/play":
         return None
     entry = ASSETS.get(req.path.partition("?")[0][1:])
     if not entry:
         return connection.respond(HTTPStatus.NOT_FOUND, "Unknown asset")
     name, mime = entry
-    data = (Path(__file__).with_name("console") / name).read_bytes()
+    if name == "index.html" and stage:
+        name = "concert.html"
+    if name == "stage.jpg":
+        if not stage:
+            return connection.respond(HTTPStatus.NOT_FOUND, "No stage")
+        data = stage
+    else:
+        data = (Path(__file__).with_name("console") / name).read_bytes()
     response = connection.respond(HTTPStatus.OK, "")
     del response.headers["Content-Type"]
     del response.headers["Content-Length"]
@@ -54,7 +64,7 @@ def request(connection, req):
 
 def controls(message):
     """Accept force requests only. Neither mechanism state nor audio is writable by a client."""
-    values = json.loads(message)
+    values = json.loads(message) if isinstance(message, (str, bytes)) else message
     result = np.zeros(N + 2, dtype=np.float32)
     for midi, force in values["keys"].items():
         index = int(midi) - FIRST
@@ -68,13 +78,29 @@ def controls(message):
     return result
 
 
+DEFAULT_CAMERA = ("stage", 0.0, 0.0, 1.0)
+
+
+def directions(values):
+    """A hovering hand moves to a key without applying a stroke."""
+    view, yaw, pitch, zoom = values.get("camera", DEFAULT_CAMERA)
+    if view not in ("stage", "keys", "player", "pedals") or not (
+        -360 <= yaw <= 360 and -85 <= pitch <= 85 and 0.6 <= zoom <= 2.5
+    ):
+        raise ValueError("Invalid viewpoint")
+    left, right = values.get("aim", (None, None))
+    if (left is not None and left not in range(21, 60)) or (right is not None and right not in range(60, 109)):
+        raise ValueError("Invalid hand reach")
+    return (view, yaw, pitch, zoom), tuple(int(k) - FIRST if k is not None else None for k in (left, right))
+
+
 class Player:
     """Exclusive input lease, with independent, bounded audio delivery."""
 
     def __init__(self):
         self.lock = threading.Lock()
         self.client = None
-        self.last = (0.0, np.zeros(N + 2, np.float32))
+        self.last = (0.0, np.zeros(N + 2, np.float32), DEFAULT_CAMERA, (None, None))
 
     def connect(self, connection):
         with self.lock:
@@ -89,7 +115,8 @@ class Player:
         def receive():
             try:
                 for message in connection:
-                    self.last = (time.monotonic(), controls(message))
+                    values = json.loads(message)
+                    self.last = (time.monotonic(), controls(values), *directions(values))
             except (TypeError, ValueError, KeyError, AttributeError, OverflowError):
                 connection.close(1008, "Invalid control data")
             except ConnectionClosed:
@@ -114,14 +141,18 @@ class Player:
             connection.close()
             reader.join()
             with self.lock:
-                self.last = (0.0, np.zeros(N + 2, np.float32))
+                self.last = (0.0, np.zeros(N + 2, np.float32), DEFAULT_CAMERA, (None, None))
                 self.client = None
 
 
 class Camera:
     """Render the latest measured pose off the audio thread. Never queue stale views."""
 
-    def __init__(self, arm):
+    def __init__(self, arm, *, concert=False):
+        self.concert = concert
+        self.view = DEFAULT_CAMERA
+        self.first = threading.Event()
+        self.start = arm.start
         self.frames = queue.Queue(maxsize=1)
         self.jpeg = None
         self.ready = threading.Event()
@@ -134,11 +165,16 @@ class Camera:
 
     def render(self, arm):
         try:
-            from motor_camera import Closeup
+            if self.concert:
+                from concert_view import ConcertView
 
-            view = Closeup(arm.xml, "piano", live_arm=arm)
-            view.cam.lookat[:] = [0.406, 0.527, 0.752]
-            view.cam.distance = 0.39
+                view = ConcertView(arm)
+            else:
+                from motor_camera import Closeup
+
+                view = Closeup(arm.xml, "piano", live_arm=arm)
+                view.cam.lookat[:] = [0.406, 0.527, 0.752]
+                view.cam.distance = 0.39
             self.bodies = list(view.bodies)
             self.ready.set()
             while True:
@@ -148,7 +184,8 @@ class Camera:
                 image = view.render_poses(*snapshot)
                 with io.BytesIO() as buffer:
                     image.save(buffer, format="JPEG", quality=86)
-                    self.jpeg = base64.b64encode(buffer.getvalue()).decode("ascii")
+                    self.jpeg = (base64.b64encode(buffer.getvalue()).decode("ascii"), getattr(view, "projection", None))
+                    self.first.set()
             view.renderer.close()
         except Exception as exc:
             self.error = exc
@@ -158,7 +195,8 @@ class Camera:
         if self.error:
             raise RuntimeError("Agile camera failed") from self.error
         if not self.frames.full():
-            self.frames.put_nowait((q[grand.arm.start :].copy(), grand.be.state_0.body_q.numpy()[self.bodies]))
+            poses = grand.be.state_0.body_q.numpy()[self.bodies]
+            self.frames.put_nowait((q[self.start :].copy(), poses, *(self.view if self.concert else ())))
 
     def close(self):
         if not self.error:
@@ -190,7 +228,12 @@ class Scope:
             self.focus = int(changed[-1])
         self.previous[:] = command[:N]
         np.maximum(self.loads, g.history.numpy().max(axis=0), out=self.loads)
-        readings = [(g.sensor, slice(-2, None) if g.arm else slice(None))]
+        if g.pianist:
+            readings = [
+                (s, slice(h.index, h.index + 1)) for h, s in zip(g.pianist.hands, g.pianist.sensors, strict=True)
+            ]
+        else:
+            readings = [(g.sensor, slice(-2, None) if g.arm else slice(None))]
         if g.arm:
             readings.append((g.arm.sensor, slice(self.focus, self.focus + 1)))
         for sensor, region in readings:
@@ -233,11 +276,27 @@ class Scope:
             footDepth=self.skin[N:].max(axis=1).round(1).tolist(),
             request=float(command[i]),
         )
+        if g.pianist:
+            out["hands"] = [
+                dict(
+                    midi=h.index + FIRST,
+                    pressing=h.pressing,
+                    force=round(self.loads[h.index], 2),
+                    depth=round(float(self.skin[h.index].max()), 1),
+                    fault=bool(self.fault[h.index]),
+                    taxels=self.skin[h.index].round(1).tolist(),
+                )
+                for h in g.pianist.hands
+            ]
+            out["hits"] = {
+                str(j + FIRST): round(self.loads[N + 2 + j], 3)
+                for j in np.flatnonzero(self.loads[N + 2 : 2 * N + 2] > 0.01)
+            }
         if self.camera:
-            if self.frame % 12 == 0:
+            if self.frame % (8 if g.pianist else 12) == 0:
                 self.camera.submit(g, q)
             if self.camera.jpeg is not None:
-                out["jpeg"], self.camera.jpeg = self.camera.jpeg, None
+                (out["jpeg"], out["projection"]), self.camera.jpeg = self.camera.jpeg, None
         self.loads.fill(0)
         self.loads[4 * N + 2 :] = -np.inf
         self.skin.fill(0)
@@ -257,7 +316,7 @@ def stream(grand, player, camera):
             deadline = time.monotonic()
             continue
         tail = int(4 / DT) if frames is not None else tail - 1
-        stamp, command = player.last
+        stamp, command, view, aim = player.last
         now = time.monotonic()
         if grand.arm:
             command = command.copy()
@@ -266,6 +325,14 @@ def stream(grand, player, camera):
             command[:N] = np.minimum(command[:N], 5.5)
         if frames is None or now - stamp > 0.6:
             command = idle
+            aim = (None, None)
+        if grand.pianist:
+            camera.view = view
+            for hand, index in zip(grand.pianist.hands, aim, strict=True):
+                hand.aim = index
+            command = command.copy()
+            command[:N] = np.minimum(command[:N], 4.5)
+            command[-2:] = np.minimum(command[-2:], 10)
         sound = grand.step(command)
         if not np.isfinite(sound).all():
             raise RuntimeError("Non-finite microphone signal")
@@ -283,27 +350,42 @@ def stream(grand, player, camera):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    robot = parser.add_mutually_exclusive_group()
+    robot.add_argument(
+        "--concert-mjcf",
+        type=Path,
+        help="Teleoperate both hands and feet of the seated Agile ONE SN on the full band grand",
+    )
+    robot.add_argument(
         "--agile-mjcf", type=Path, help="Use an Agile ONE SN with Wuji Hand 2 instead of the 88 plungers"
     )
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--device", default="cuda:0")
     args = parser.parse_args()
-    cfg = config(args.device)
+    cfg = config(args.device, concert=bool(args.concert_mjcf))
     with launch_simulation(cfg, dict(viz="none")):
-        grand = Grand(cfg, args.agile_mjcf)
+        grand = Grand(cfg, args.agile_mjcf, concert_mjcf=args.concert_mjcf)
         camera = None
         try:
-            camera = Camera(grand.arm) if grand.arm else None
+            if grand.pianist:
+                camera = Camera(grand.pianist, concert=True)
+            elif grand.arm:
+                camera = Camera(grand.arm)
             for _ in range(80):
                 grand.step(np.zeros(N + 2, np.float32))
+            stage = None
+            if grand.pianist:
+                camera.submit(grand, grand.be.state_0.joint_q.numpy())
+                if not camera.first.wait(5):
+                    raise RuntimeError("No stage preview") from camera.error
+                stage = base64.b64decode(camera.jpeg[0])
             player = Player()
             origins = [f"http://{host}:{args.port}" for host in ("localhost", "127.0.0.1")]
             with serve(
                 player.connect,
                 "127.0.0.1",
                 args.port,
-                process_request=request,
+                process_request=partial(request, stage=stage),
                 origins=origins,
                 compression=None,
                 max_size=4096,

@@ -41,7 +41,7 @@ def contact_points(desk):
     return {p: origin + axes[:, 1] * dy for p, dy in zip(OPEN_MIDI[idx], string_offsets(idx), strict=True)}
 
 
-def hand_model(xml, q, desk, *, arm_only=False, active_index=False):
+def hand_model(xml, q, desk, *, arm_only=False, active_index=False, both_hands=False):
     """Register native articulated inertias and the playing hand collision meshes."""
     native = mujoco.MjModel.from_xml_path(str(xml))
     root = ET.parse(xml).getroot()
@@ -95,7 +95,9 @@ def hand_model(xml, q, desk, *, arm_only=False, active_index=False):
     skins = []
     for g in np.flatnonzero(native.geom_group == 3):
         name = native.body(native.geom_bodyid[g]).name
-        if not name.startswith("r_") or (desk != "drums" and not name.endswith("_tip_sensor_frame")):
+        if not name.startswith(("l_", "r_") if both_hands else "r_") or (
+            desk != "drums" and not name.endswith("_tip_sensor_frame")
+        ):
             continue
         mi = native.geom_dataid[g]
         if mi < 0:

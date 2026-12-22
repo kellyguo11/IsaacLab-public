@@ -30,7 +30,15 @@ def transition(frequency, decay, mass, rate):
 
 class Resonator:
     def __init__(
-        self, string, size, density=WIRE_DENSITY, tension=WIRE_TENSION, family="grand", strike=STRIKE_FRACTION
+        self,
+        string,
+        size,
+        density=WIRE_DENSITY,
+        tension=WIRE_TENSION,
+        family="grand",
+        strike=STRIKE_FRACTION,
+        *,
+        physics_hz=PHYSICS_HZ,
     ):
         self.string = string
         self.plate = family in ("hat", "ride")
@@ -62,10 +70,10 @@ class Resonator:
             elif family == "kick":
                 self.frequency *= 0.67
                 self.decay *= 0.70
-        self.qq, self.qv, self.load_q = transition(self.frequency, self.decay, self.mass, PHYSICS_HZ)
+        self.qq, self.qv, self.load_q = transition(self.frequency, self.decay, self.mass, physics_hz)
         # Semi-implicit Newton integration gives delta_x = F*h^2/m.
         # Match its loaded displacement to the modal driving-point compliance.
-        self.port_mass = 1 / (PHYSICS_HZ**2 * np.sum(self.drive**2 * self.load_q))
+        self.port_mass = 1 / (physics_hz**2 * np.sum(self.drive**2 * self.load_q))
         if not string:
             # Local moving patch attached to the bearing edge and coupled elastically
             # to the distributed modes. The solver integrates the support implicitly.

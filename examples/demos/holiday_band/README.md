@@ -6,9 +6,9 @@ Six fixture-mounted Unitree G1 humanoids fitted with first-generation Wuji hands
 
 ## Play the grand live
 
-[Open the interactive piano guide](LIVE_PIANO.md) · [Watch the keyboard and Agile hand](media/live-piano.mp4) · [Listen to the force and pedal comparison](media/live-piano-comparison.flac)
+[Teleoperate the seated Agile ONE SN](LIVE_PIANO.md) · [Watch the full grand in the browser](media/teleoperated-grand.mp4) · [Inspect the 88-key sweep](media/teleoperated-grand.json)
 
-Use keyboard, touch, pen or WebXR controllers to play the 88-key Newton grand. The optional Agile ONE SN station plays one octave with its articulated right index finger. The live console shows measured loads, tactile compression, key travel and the stereo microphone signal.
+Play the band grand with both Wuji hands and the robot's feet. Hover to reach and hold to press. The two index fingers cover A0–C8, with one note per hand. The live view shows the seated player, moving keys, tactile feedback and pedal travel. Solved hammer contacts drive the stereo audio.
 
 ## Agile ONE SN solo practice with direct motor torques
 

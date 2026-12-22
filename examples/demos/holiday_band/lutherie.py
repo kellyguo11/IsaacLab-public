@@ -74,15 +74,19 @@ def turned(builder, profile, color, label, body=-1, transform=None, hollow=False
     return builder.add_shape_mesh(body, mesh=mesh, xform=transform, color=color, cfg=passive(), label=label)
 
 
-def grand_case(builder, mid):
-    # With the brakes on, the wheels and cabinet share one free rigid body.
+def grand_case(builder, mid, *, fixed=False):
+    # The touring grand rolls on locked wheels. The live station anchors the cabinet with the action.
     # The nominal cabinet mass and principal inertias exclude the stage-mounted action.
-    case = builder.add_body(
-        com=wp.vec3(1.03, mid + 0.12, 0.72),
-        inertia=wp.mat33(43.0, 0, 0, 0, 95.0, 0, 0, 0, 121.0),
-        mass=300.0,
-        lock_inertia=True,
-        label="grand_cabinet",
+    case = (
+        -1
+        if fixed
+        else builder.add_body(
+            com=wp.vec3(1.03, mid + 0.12, 0.72),
+            inertia=wp.mat33(43.0, 0, 0, 0, 95.0, 0, 0, 0, 121.0),
+            mass=300.0,
+            lock_inertia=True,
+            label="grand_cabinet",
+        )
     )
     shell_start = builder.shape_count
     lacquer = (0.035, 0.048, 0.061)

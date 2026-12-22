@@ -20,22 +20,28 @@ from scipy import signal
 from isaaclab.sim import SimulationCfg, SimulationContext
 
 RATE = 48000
-SAMPLES = RATE // PHYSICS_HZ
 TICKS = 6
 DT = TICKS / PHYSICS_HZ
+BLOCK = round(RATE * DT)
 FIRST = 21
 N = 88
 RADIUS = 0.006
 GAP = 0.002
 
 
-def config(device):
+def config(device, *, concert=False):
     return SimulationCfg(
         dt=DT,
         device=device,
         physics=NewtonCfg(
-            num_substeps=TICKS,
-            solver_cfg=MJWarpSolverCfg(use_mujoco_contacts=True, iterations=16, njmax=1024, nconmax=280),
+            num_substeps=4 if concert else TICKS,
+            solver_cfg=MJWarpSolverCfg(
+                use_mujoco_contacts=True,
+                iterations=16,
+                tolerance=1.0e-5 if concert else 1.0e-6,
+                njmax=768 if concert else 1024,
+                nconmax=192 if concert else 280,
+            ),
         ),
     )
 
@@ -63,6 +69,7 @@ def action(
     forces: wp.array[float],
     coeff: wp.array3d[float],
     motion: wp.array2d[wp.vec2],
+    physics_hz: float,
 ):
     i = wp.tid()
     k = i * 4
@@ -106,7 +113,7 @@ def action(
         xv = motion[i, m]
         free += coeff[closed, r, 0] * xv[0] + coeff[closed, r, 1] * xv[1]
     # Apply the predicted free displacement to the finite-mass Newton contact port.
-    f[s] = mass[i] * (9.81 + float(PHYSICS_HZ) * (float(PHYSICS_HZ) * (free - q[s]) - v[s]))
+    f[s] = mass[i] * (9.81 + physics_hz * (physics_hz * (free - q[s]) - v[s]))
 
 
 @wp.kernel
@@ -117,6 +124,7 @@ def vibrate(
     coeff: wp.array3d[float],
     motion: wp.array2d[wp.vec2],
     sound: wp.array3d[float],
+    samples: int,
 ):
     i, m = wp.tid()
     r = i * motion.shape[1] + m
@@ -131,11 +139,11 @@ def vibrate(
     x = xv[0] - equilibrium
     v = xv[1]
     # Exact damped spring response under the solved tick-average hammer load.
-    for j in range(SAMPLES):
+    for j in range(samples):
         old_x = x
         x = a * old_x + b * v
         v = d * old_x + e * v
-        sound[i, m, row[0] * SAMPLES + j] = (x + equilibrium) * radiation
+        sound[i, m, row[0] * samples + j] = (x + equilibrium) * radiation
     motion[i, m] = wp.vec2(x + equilibrium, v)
 
 
@@ -159,11 +167,11 @@ def record(
 
 
 @wp.kernel
-def next_row(row: wp.array[int]):
-    row[0] = (row[0] + 1) % TICKS
+def next_row(row: wp.array[int], ticks: int):
+    row[0] = (row[0] + 1) % ticks
 
 
-def parameters(voices):
+def parameters(voices, physics_hz=PHYSICS_HZ):
     """Return open and felt-damped propagators for both clocks, with identical driving-point projection."""
     tables = []
     for extra in (0, 33):
@@ -171,7 +179,7 @@ def parameters(voices):
         for voice in voices:
             m = voice.modes
             hz, decay = m.frequency, m.decay + extra
-            qq, qv, _ = transition(hz, decay, m.mass, PHYSICS_HZ)
+            qq, qv, _ = transition(hz, decay, m.mass, physics_hz)
             a, b, _ = transition(hz, decay, m.mass, RATE)
             w2 = (2 * np.pi * hz) ** 2
             # Retain ultrasonic partials for port compliance, exclude them from the microphone.
@@ -221,17 +229,37 @@ def tactile(model, tips, surfaces):
     return SensorTactile(model, pipeline, tips, points, points / RADIUS, counterpart_shapes=surfaces, max_depth=0.005)
 
 
+@wp.kernel
+def bridge_modes(waves: wp.array3d[float], bridge: wp.array2d[float]):
+    i, t = wp.tid()
+    value = float(0.0)
+    for m in range(waves.shape[1]):
+        value += waves[i, m, t]
+    bridge[i, t] = value
+
+
 class Grand:
     """One Newton articulation model, one two-way string bank and one continuously running microphone."""
 
-    def __init__(self, cfg, agile_mjcf=None):
+    def __init__(self, cfg, agile_mjcf=None, *, concert_mjcf=None):
         self.sim = SimulationContext(cfg)
         manager = self.sim.backend_manager
         builder = manager.builder
-        self.voices, keys = add_piano(builder)
+        self.ticks = cfg.physics.num_substeps
+        self.physics_hz = round(self.ticks / DT)
+        if RATE % self.physics_hz:
+            raise ValueError("Each physics tick must generate a whole number of microphone samples")
+        self.voices, keys = add_piano(builder, physics_hz=self.physics_hz)
         pedals = grand_pedals(builder, PIANO_Y)
         self.arm = None
-        tips = add_pressers(builder, [] if agile_mjcf else self.voices, pedals)
+        self.pianist = None
+        if concert_mjcf:
+            from concert_player import Pianist
+
+            self.pianist = Pianist(concert_mjcf, builder, self.voices)
+            tips = []
+        else:
+            tips = add_pressers(builder, [] if agile_mjcf else self.voices, pedals)
         if agile_mjcf:
             from live_arm import IndexArm
 
@@ -245,12 +273,16 @@ class Grand:
         solver = self.be.solver
         model = self.be.model
         self.device = model.device
-        self.sensor = tactile(model, tips, pedals if self.arm else keys + pedals)
+        if self.pianist:
+            self.pianist.attach(self.be, keys)
+            tips = self.pianist.skins
+        else:
+            self.sensor = tactile(model, tips, pedals if self.arm else keys + pedals)
+            self.sensor.update(self.be.state_0)
         if self.arm:
             self.arm.attach(model, keys)
             self.arm.sensor.update(self.be.state_0)
             tips += self.arm.skins
-        self.sensor.update(self.be.state_0)
         self.microphone = Microphone(self.voices, self.device)
         mapping = solver.mjc_geom_to_newton_shape.numpy()[0]
         groups = [keys + pedals, [v.receiver for v in self.voices], [v.exciter for v in self.voices], tips]
@@ -259,19 +291,25 @@ class Grand:
             lookup = {s: i for i, s in enumerate(group)}
             self.tags.append(wp.array([lookup.get(s, -1) for s in mapping], dtype=int, device=self.device))
         self.mass = wp.array([float(v.modes.port_mass) for v in self.voices], dtype=float, device=self.device)
-        self.coeff = wp.array(parameters(self.voices), device=self.device)
+        self.coeff = wp.array(parameters(self.voices, self.physics_hz), device=self.device)
         modes = len(self.voices[0].modes.q)
         capacity = solver.mjw_data.contact.geom.shape[0]
         self.ids = wp.array(np.arange(capacity, dtype=np.int32), device=self.device)
         self.forces = wp.empty(capacity, dtype=wp.spatial_vector, device=self.device)
         self.target = wp.zeros(2 if self.arm else N + 2, device=self.device)
         self.motion = wp.zeros((N, modes), dtype=wp.vec2, device=self.device)
-        self.sound = wp.zeros((N, modes, TICKS * SAMPLES), device=self.device)
+        self.sound = wp.zeros((N, modes, BLOCK), device=self.device)
         self.flags = wp.zeros((N, 5), dtype=int, device=self.device)
         self.row = wp.zeros(1, dtype=int, device=self.device)
         self.error = wp.zeros(1, dtype=int, device=self.device)
         self.loads = wp.zeros(3 * (N + 2), device=self.device)
-        self.history = wp.zeros((TICKS, 5 * N + 2), device=self.device)
+        self.history = wp.zeros((self.ticks, 5 * N + 2), device=self.device)
+        self.bridge = wp.empty((N, BLOCK), device=self.device)
+        if self.pianist:
+            with wp.ScopedCapture(device=self.device, force_module_load=False) as capture:
+                self.pianist.sense(self.be.state_0)
+                wp.launch(bridge_modes, self.bridge.shape, [self.sound, self.bridge], device=self.device)
+            self.readout = capture.graph
         manager.register_state_force_callback(self.before)
         manager.register_post_solver_substep_callback(self.after)
 
@@ -279,16 +317,29 @@ class Grand:
         effort = self.be.control.joint_f
         if self.arm:
             wp.copy(effort, self.arm.effort, dest_offset=self.arm.start)
-        wp.launch(
-            actuate,
-            len(self.target),
-            [self.target, effort, 4 * N + 2, self.sensor.deformation, self.sensor.status],
-            device=self.device,
-        )
+        if self.pianist:
+            self.pianist.drive(state, effort)
+        else:
+            wp.launch(
+                actuate,
+                len(self.target),
+                [self.target, effort, 4 * N + 2, self.sensor.deformation, self.sensor.status],
+                device=self.device,
+            )
         wp.launch(
             action,
             N,
-            [state.joint_q, state.joint_qd, effort, self.mass, self.flags, self.loads, self.coeff, self.motion],
+            [
+                state.joint_q,
+                state.joint_qd,
+                effort,
+                self.mass,
+                self.flags,
+                self.loads,
+                self.coeff,
+                self.motion,
+                float(self.physics_hz),
+            ],
             device=self.device,
         )
 
@@ -306,7 +357,7 @@ class Grand:
         wp.launch(
             vibrate,
             self.motion.shape,
-            [self.row, self.flags, self.loads, self.coeff, self.motion, self.sound],
+            [self.row, self.flags, self.loads, self.coeff, self.motion, self.sound, RATE // self.physics_hz],
             device=self.device,
         )
         wp.launch(
@@ -315,19 +366,25 @@ class Grand:
             [self.row, self.loads, self.history, observables.overflow, self.error, state.joint_q],
             device=self.device,
         )
-        wp.launch(next_row, 1, [self.row], device=self.device)
+        wp.launch(next_row, 1, [self.row, self.ticks], device=self.device)
 
     def step(self, command):
         if self.arm:
             self.arm.update(self.be.state_0, command[:N])
-        self.target.assign(command[-len(self.target) :])
+        if self.pianist:
+            self.pianist.update(self.be.state_0, command)
+        else:
+            self.target.assign(command[-len(self.target) :])
         self.sim.step(render=False)
-        self.sensor.update(self.be.state_0)
+        if self.pianist:
+            wp.capture_launch(self.readout)
+        else:
+            self.sensor.update(self.be.state_0)
         if self.arm:
             self.arm.sensor.update(self.be.state_0)
         if self.error.numpy()[0]:
             raise RuntimeError("Newton constraint capacity exceeded")
-        return self.microphone.listen(self.sound.numpy().sum(axis=1))
+        return self.microphone.listen(self.bridge.numpy() if self.pianist else self.sound.numpy().sum(axis=1))
 
 
 @wp.kernel
@@ -359,7 +416,7 @@ class Soundboard:
         self.solver = newton.solvers.SolverSemiImplicit(self.model)
         self.control = self.model.control()
         self.a, self.b = self.model.state(), self.model.state()
-        self.load = wp.zeros((n, TICKS * SAMPLES), device=device)
+        self.load = wp.zeros((n, BLOCK), device=device)
         self.signal = wp.zeros_like(self.load)
         self.terms = wp.array(terms, dtype=wp.vec3, device=device)
 
@@ -370,12 +427,12 @@ class Soundboard:
                 [a.particle_q, a.particle_qd, a.particle_f, self.terms, self.load, self.signal, j],
                 device=device,
             )
-            self.solver.step(a, b, self.control, None, 1 / RATE)
+            self.solver.integrate_particles(self.model, a, b, 1 / RATE, control=self.control)
 
         step(self.a, self.b, 0)
         step(self.b, self.a, 1)
         with wp.ScopedCapture(device=device, force_module_load=False) as capture:
-            for j in range(0, TICKS * SAMPLES, 2):
+            for j in range(0, BLOCK, 2):
                 step(self.a, self.b, j)
                 step(self.b, self.a, j + 1)
         self.graph = capture.graph
@@ -414,7 +471,7 @@ class Microphone:
         delay = np.rint(distances * RATE / 343.0).astype(int)
         self.gain = 1.204 / (2 * np.pi * distances)
         self.past = np.zeros((N + 1, delay.max()))
-        self.read = np.arange(TICKS * SAMPLES)[None, None, :] + delay.max() - delay[:, :, None]
+        self.read = np.arange(BLOCK)[None, None, :] + delay.max() - delay[:, :, None]
         self.lowpass = signal.butter(2, 8500, fs=RATE, output="sos")
         self.memory = np.zeros((len(self.lowpass), 2, 2))
         self.area_mass = 1 / (rho * h)

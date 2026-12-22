@@ -8,17 +8,17 @@ const width = 1.45,
   height = (width * 270) / 1200,
   centerY = -0.2,
   plane = -1.05;
-export function hit(matrix) {
+export function hit(matrix, panelHeight = height) {
   if (matrix[10] < 1e-5) return null;
   const t = (matrix[14] - plane) / matrix[10];
   if (t <= 0) return null;
   const u = 0.5 + (matrix[12] - t * matrix[8]) / width;
-  const v = 0.5 - (matrix[13] - t * matrix[9] - centerY) / height;
+  const v = 0.5 - (matrix[13] - t * matrix[9] - centerY) / panelHeight;
   if (u < 0 || u > 1 || v < 0 || v > 1) return null;
   return [u * 1200, v * 270];
 }
 
-function display(gl) {
+function display(gl, panelHeight) {
   const program = gl.createProgram();
   const attach = (type, src) => {
     const shader = gl.createShader(type);
@@ -53,7 +53,7 @@ function display(gl) {
   const loc = gl.getAttribLocation(program, "uv");
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  gl.uniform4f(gl.getUniformLocation(program, "dims"), width, height, centerY, plane);
+  gl.uniform4f(gl.getUniformLocation(program, "dims"), width, panelHeight, centerY, plane);
   const proj = gl.getUniformLocation(program, "projection"),
     view = gl.getUniformLocation(program, "view");
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
@@ -75,7 +75,7 @@ function display(gl) {
   };
 }
 
-export async function setupXR({ button, canvas, keyAt, setNote, setFoot, clear, isLive, error, redraw }) {
+export async function setupXR({ button, canvas, keyAt, aimAt, setNote, setFoot, clear, isLive, error, redraw }) {
   if (!navigator.xr || !(await navigator.xr.isSessionSupported("immersive-vr").catch(() => false))) return;
   button.hidden = false;
   button.style.display = "flex";
@@ -92,7 +92,8 @@ export async function setupXR({ button, canvas, keyAt, setNote, setFoot, clear, 
       const gl = document.createElement("canvas").getContext("webgl", { xrCompatible: true });
       const layer = new XRWebGLLayer(session, gl);
       session.updateRenderState({ baseLayer: layer });
-      const render = display(gl);
+      const panelHeight = (width * canvas.height) / canvas.width;
+      const render = display(gl, panelHeight);
       const surface = document.createElement("canvas");
       surface.width = canvas.width;
       surface.height = canvas.height;
@@ -119,19 +120,21 @@ export async function setupXR({ button, canvas, keyAt, setNote, setFoot, clear, 
             if (previous.has(source)) release(source);
             continue;
           }
-          const xy = hit(ray.transform.matrix);
+          const xy = hit(ray.transform.matrix, panelHeight);
           const right = Number(source.handedness !== "left");
           const [trigger, grip] = source.gamepad.buttons;
           const force = Math.round(80 * (trigger?.value || 0)) / 10;
           const foot = Math.round(120 * (grip?.value || 0)) / 10;
-          const m = xy && force > 0 ? keyAt(...xy) : undefined;
+          const target = xy ? keyAt(...xy) : undefined;
+          aimAt?.(target);
+          const m = force > 0 ? target : undefined;
           const [old, load, pedal] = previous.get(source) || [];
           if (m !== old || load !== force) setNote(source, m, force);
           if (pedal !== foot) setFoot(source, right, foot);
           previous.set(source, [m, force, foot]);
           if (!xy) continue;
           ctx.beginPath();
-          ctx.arc(xy[0] * 2, xy[1] * 2, 10 + force * 1.6, 0, Math.PI * 2);
+          ctx.arc((xy[0] * canvas.width) / 1200, (xy[1] * canvas.height) / 270, 10 + force * 1.6, 0, Math.PI * 2);
           ctx.fillStyle = right ? "#dd762c" : "#2b9f93";
           ctx.fill();
           ctx.lineWidth = 3;
